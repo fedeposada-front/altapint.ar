@@ -1,51 +1,40 @@
 # ALTAPINT.AR — V2 Commerce Foundation
-Fecha: 2026-12-02. Estado: NO_IMPORT — decisión de producción no cerrada.
-## Regla obligatoria
-AGENTS.md en raíz es normativo: investigación inicial → validación → selección provisional → SEGUNDA investigación independiente/adversarial → revalidación → implementación. Si cambia la selección, repetir la revisión. No importar motores antes de decisión cerrada.
-Antes de importar cualquier motor, verificar tres dimensiones independientes: (1) madurez, licencia, mantenimiento y casos productivos; (2) integración Argentina/ARS/Mercado Pago, versión compatible y seguridad del ciclo de pago; (3) despliegue sostenible, cuotas, costos, persistencia y acceso efectivo. Registrar evidencia y límites; no dar por comprobada la ejecución si solo se leyó documentación. Si una dimensión bloquea, no importar, no crear ramas ni workflows exploratorios, no contratar nada. Una decisión, un motor, una rama de implementación temporal, un PR final. No duplicar docs. Validación breve por entrega, no auditorías recurrentes.
-## Estado y corrección
-Repositorio original React/Vite/Tailwind, catálogo editorial estático, dominio y activos conservados. Minshop se importó prematuramente; removidos commerce/, scripts/mount-commerce.sh y .github/workflows/import-commerce-v2.yml en commit b71fda02c18bbf6fa9eba7cc48d67d1598ec4b61. Readback: los tres caminos devuelven 404 y src/App.jsx permanece intacto. main no modificado. No otro motor instalado ni desplegado.
-## Decisión
-Medusa DTC oficial es candidato preferido por arquitectura y adopción (MIT, backend y storefront Next.js, APIs/módulos, admin, catálogo, inventario, carrito, pedidos). El starter inspeccionado usa Medusa 2.23.1. NicolasGorga/medusa-payment-mercadopago es WIP y sus peers declaran 2.21.0; documenta pruebas en Uruguay, no Argentina. @ia-erp/medusa-payment-mercadopago declara Checkout Pro Argentina, ARS, webhooks firmados y reembolsos; compatibilidad y comportamiento no verificados en ejecución. Medusa requiere Node persistente, PostgreSQL y Redis para despliegue productivo recomendado. Render Free desaconsejado para producción. No se ha identificado infraestructura gratuita, persistente y confiable que cumpla todos los requisitos. No se autoriza gasto. Por tanto Medusa es preferencia técnica, NO selección definitiva. Minshop y Storecraft son opciones Cloudflare de menor evidencia de adopción; no reimportar sin superar los mismos criterios. Tiendanube Inicial no permite Mercado Pago en Argentina, ni satisface propiedad del motor. Desarrollo propio descartado como primera opción porque traslada responsabilidad de inventario, pagos y pedidos a nuestro código.
-## Segunda investigación independiente — 2026-12-02
-Se buscaron alternativas omitidas y argumentos en contra de Medusa con repositorios, documentación de proveedores, issues de seguridad y discusión independiente.
-- Payload CMS: nueva alternativa relevante, starter ecommerce oficial con Next.js, Tailwind, admin, Stripe y adaptadores. El README lo marca BETA; issues #17866 y #18288 describen validación de variantes/inventario, y advisory GHSA-8r29-2mp2-pmrw sobre confirmación de órdenes. No asumir que siguen abiertos o afectan todas las versiones. Cloudflare template tiene restricciones de tamaño/CPU en Free (10 ms CPU por invocación); no se confirmó el starter ecommerce sobre Free ni adaptador Mercado Pago maduro. No supera a Medusa por motor comercial ni costo confirmado.
-- Merchant (ygwyg/merchant): API-first para Workers, inventario/checkout/pedidos y Stripe, no evidencia comparable de adopción ni adaptador MP verificado. Storecraft y Minshop mantienen ventaja de despliegue serverless, no madurez equivalente demostrada.
-- WooCommerce: alternativa madura con plugin oficial de Mercado Pago (mercadopago/cart-woocommerce), mejor evidencia para pagos argentinos; necesita servidor PHP/MySQL sostenible no identificado y exige mantener WordPress/plugins. No hay hosting existente personal confirmado. Bagisto, Saleor y Vendure también requieren infraestructura persistente; no resuelven cero costo por sí solos.
-- Oracle Always Free ofrece 2 OCPU/12 GB ARM según cuota actual; capacidad regional no garantizada y recuperación de instancias ociosas posible. No es un compromiso de continuidad. Cloud Run tiene cuota gratis y scale-to-zero, pero los workers persistentes y demás recursos tienen condiciones/costos separados. Render Free excluido para producción por recomendación del proveedor. No se validó hosting persistente gratis. Medusa publica ejemplos de producción desde USD 29/mes; no es presupuesto aprobado.
-- Caso independiente Reddit: comercio de 10–20 productos con presupuesto cercano a cero. Participantes recomiendan evitar recrear carrito/órdenes y advierten sobre el costo operativo de Medusa. Evidencia anecdótica, no garantía.
-- Mercado Pago: paquete @ia-erp declara Checkout Pro ARS, firma, monto/moneda y reembolsos, pero sin verificación de código/compatibilidad/ejecución suficiente para autorizar pagos; el plugin Nicolas Gorga declara WIP y validación Uruguay. WooCommerce sí ofrece integración oficial. MP dispone además de documentación y plugin para agentes, no sustituye verificación del flujo.
-Resultado de revalidación: Medusa DTC conserva prioridad técnica; WooCommerce es competidor si existe hosting PHP personal sin costo incremental; ninguno cumple hoy todas las restricciones comprobadas. NO_IMPORT. No ampliar el alcance con más motores o un desarrollo propio apresurado. Próxima acción decisiva: verificar alojamiento personal existente o una opción de producción sin gasto autorizado y verificar combinación de versiones MP; si no existe, elevar explícitamente el conflicto costo/madurez para decisión, sin contratar. 
-Fuentes de la segunda investigación:
-https://github.com/payloadcms/payload/blob/main/templates/ecommerce/README.md
-https://github.com/payloadcms/payload/issues/17866
-https://github.com/payloadcms/payload/issues/18288
-https://github.com/payloadcms/payload/security/advisories/GHSA-8r29-2mp2-pmrw
+Actualizado: 2026-12-03.
+Estado: arquitectura seleccionada por alcance y costo; NO_IMPORT de motores externos; acceso a Cloudflare y credenciales de pago pendientes de confirmar. No se declara implementación ni producción aprobada.
+
+## Decisión vigente
+Conservar la aplicación React + Vite + Tailwind, repositorio, identidad, dominio y activos. Evolucionarla con un módulo comercial propio acotado, reutilizando patrones y piezas compatibles bajo licencia verificable; no construir una plataforma generalista. Backend Cloudflare Pages Functions, D1 como fuente comercial única, Mercado Pago Checkout Pro mediante API oficial (Orders API como primera opción; verificar disponibilidad en cuenta de vendedor), admin protegido. Medusa DTC queda descartado para esta etapa por infraestructura y costo, no por calidad; WooCommerce requiere hosting PHP no disponible; Minshop/Storecraft/Merchant no aportan evidencia suficiente para adoptar motor completo y requerirían adaptar pagos. No reimportar motores, ni cambiar frontend, ni agregar Next.js/PostgreSQL/Redis/R2 por defecto. La decisión sustituye las evaluaciones anteriores, conservadas en historial Git (1a471d4e4dccc06fa5d0083b1916974138e6b994 y 3d08c1dd67295321878886b89ed1a8fb8f9b08ac).
+
+## Evidencia y revalidación
+- Madurez/arquitectura: catálogo existente inspeccionado en src/data/products.js: 12 SKU identificados, 12 precios, todos con etiqueta Disponible pero sin cantidad numérica. No inventar inventario. React/Vite/Tailwind confirmados en package.json; README documenta Cloudflare Pages. Minshop aporta patrones de reserva, pagos detrás de interfaces, expiración y reembolsos; Merchant API-first sobre Workers/D1; cloudshop React/Pages/D1; rc-pos React/Workers/D1 (MIT según ficha). Son referencias, no validación de su código en ejecución ni adopción comercial equivalente a Medusa. Si se incorpora código literal, verificar licencia, revisión y atribución antes de copiar; no importar plantillas completas.
+- Pagos: API oficial Argentina Checkout Pro Orders permite redirección a checkout, múltiples ítems, referencia e idempotencia; notificaciones autenticadas y lectura de estado de proveedor, reembolsos/cancelaciones. No depender de plugin Medusa de terceros. No guardar tarjetas. Verificación documental, cuenta/credenciales y recorrido mínimo real aún pendientes.
+- Infraestructura: Cloudflare Free Workers/Pages Functions 100.000 solicitudes diarias por cuenta, 10 ms CPU por solicitud, 50 subrequests; D1 5 millones filas leídas/día, 100.000 escritas/día, 5 GB totales, 10 DB según precios vigentes. Exceso de cuota causa errores, no asumir disponibilidad ilimitada. D1 batch es atómico si una sentencia falla; UPDATE sin filas afectadas no constituye error, por tanto exigir restricciones y guardas explícitas para reservas. Time Travel de 7 días en Free, exportaciones privadas adicionales. Mantener archivos actuales estáticos, no contratar R2. Acceso efectivo al proyecto Pages, cuota disponible de la cuenta y plan no comprobados desde este chat; no se encontró conector Cloudflare específico. El usuario confirma no contar con VPS conocido. No utilizar otros proyectos o cuentas laborales.
+- Segunda revisión adversarial: los límites de CPU y de cuota compartida requieren API pequeña, consultas indexadas, payload acotado y evitar renderizado servidor pesado. D1 tiene escritura serializada; no requiere Redis para este alcance. No liberar reservas de pagos pendientes sin verificar cancelación/expiración en proveedor; los cobros tardíos requieren conciliación, no sobreventa. Los callbacks no son evidencia de pago. Pages Functions no ofrece cron propio; usar expiraciones y reconciliación explícitas, y si hace falta automatizar con un único Worker cron de la misma cuenta después de confirmar cuota. Cloudflare Access como opción de administración con JWT validado en backend y política sobre todas las rutas admin, incluida ruta API y hosts alternativos. No tratar ejemplos de repositorios como prueba de seguridad. No vender antes de comprobar los controles esenciales.
+- Resultado: selección acotada compatible documentalmente con costo fijo cero dentro de cuotas y sin VPS. No equivale a motor ya validado en producción. Mantener bloqueo de implementación del contrato AGENTS.md hasta confirmar acceso efectivo a infraestructura; no activar cobros ni publicar cambios comerciales antes de validación mínima.
+
+## Arquitectura y secuencia
+1. Conservar src/ y public/catalog; migración única del catálogo comercial a D1, con IDs existentes, precios en centavos ARS y cantidades reales verificadas por propietario. Desde corte de migración, D1 manda sobre precio, stock y disponibilidad; no duplicar fuentes activas.
+2. functions/api/ como entrada HTTP; server/commerce/ para servicios de dominio, persistencia y adaptador Mercado Pago; migrations/ SQL versionadas. UI de tienda y admin en estructura React actual, Design System común. No añadir frameworks ni servicios sin necesidad. Una rama temporal existente, un PR final.
+3. Entrega comercial usable: catálogo, carrito, validación de precios y cantidades en servidor, órdenes e ítems con snapshot, reserva atómica por SKU, estados separados de pago y envío, checkout invitado y redirección oficial MP. Autenticación de webhook, lectura del estado de proveedor, comprobación de importe/moneda/referencia, idempotencia por clave y evento, conciliación, expiraciones y cobros tardíos. No usar datos de retorno como confirmación. Proteger datos personales, órdenes mediante token opaco, admin mediante identidad verificada; sin secretos en Git.
+4. Administración de precio/stock/pedidos/envíos, comprobantes y devoluciones; confirmación de pedido sin depender de correo pago, respaldo/exportación privada, legislación ARCA y arrepentimiento. Logística y costos reales a definir; no inventar.
+5. Mantener sitio público actual hasta completar recorrido utilizable, comprobaciones mínimas de integridad y configuración real. Después UX editorial premium, accesibilidad y rendimiento sobre los mismos componentes y servicios. No crear QA paralelo.
+6. Siguiente desbloqueo: confirmar acceso al proyecto Cloudflare Pages existente y plan Free, capacidad de D1 y bindings; usar acceso autorizado sin compartir tokens en chat. Solo después comenzar el módulo comercial. No crear recursos de pago ni modificar DNS.
+
+## Fuentes verificadas
+https://developers.cloudflare.com/pages/functions/
+https://developers.cloudflare.com/pages/functions/pricing/
 https://developers.cloudflare.com/workers/platform/limits/
-https://github.com/ygwyg/merchant
-https://github.com/mercadopago/cart-woocommerce
-https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
-https://cloud.google.com/run/pricing
-https://medusajs.com/kb/migrations-and-platforms/ecommerce-backend-cost
-https://www.reddit.com/r/medusajs/comments/1xgq14t/first_client_ecommerce_store_1020_products/
-## Verificación de recursos existentes — 2026-12-03
-- Vercel personal: existe el proyecto altapint-ar (framework Vite), con acceso de lectura confirmado. No se confirmó plan comercial ni capacidad de ejecutar el backend persistente de Medusa; conservarlo como recurso potencial de frontend, sin modificar despliegues ni DNS. https://vercel.com/fedeposadas-projects/altapint-ar
-- Render personal: los servicios web existentes devueltos por la API son Free; no se identificó un servicio de pago reutilizable para el backend. No tocar servicios de otros proyectos. Neon: la búsqueda por altapint no devolvió proyectos; no demuestra inexistencia de otras bases ni capacidad productiva.
-- Pagos: @ia-erp/medusa-payment-mercadopago 0.3.0 (MIT) documenta compras en entorno de pruebas de Argentina en noviembre de 2026, ARS, cuotas y Rapipago pendiente, firma y monto/moneda; el autor indica que reembolsos/anulaciones no se probaron con credenciales de prueba. Existe paquete complementario de storefront. La lectura directa del package.json del repositorio no fue posible; no se confirmó compatibilidad exacta con Medusa 2.23.1 ni ejecución propia. Preferir aplicación MP propia y secreto obligatorio si se aprueba. https://www.npmjs.com/package/@ia-erp/medusa-payment-mercadopago
-- Resultado: se confirmó acceso a recursos existentes, no infraestructura persistente de producción sin costo incremental. Sigue NO_IMPORT. Decisión necesaria: identificar VPS/hosting personal ya disponible y apto, o autorizar explícitamente un techo de gasto antes de provisionar. No se creó ni contrató ningún recurso.
-## Contrato de arquitectura tras decidir
-Un monorepo, un motor, una base comercial. Utilizar la organización nativa del starter, no forkear ni reescribir su núcleo; UI y lógica de negocio separadas, SDK/API tipada. Proveedores de pagos y logística aislados; tokens, primitives, componentes y motion centralizados. No duplicar CSS, fuentes de verdad, rutas comerciales ni dependencias. Mantener AGENTS.md y README del starter adaptados, lockfile, versiones fijadas; no crear docs dispersos. PR, revisión de cambios críticos y build; protección de main a configurar/verificar cuando corresponda. Secrets fuera del repositorio público; acceso admin restringido; backups y rollback. Mantener dominio y assets hasta reemplazo aprobado.
-## Alcance funcional
-Catálogo real, variantes, stock, carrito, checkout invitado ARS, tarifas de envío/retiro, seguimiento, panel de gestión de productos y pedidos, confirmaciones, reembolsos, conciliación, privacidad, facturación ARCA según régimen y botón de arrepentimiento. Mercado Pago Checkout Pro preferido: totales server-side, referencia de pedido, webhook autenticado y verificación contra proveedor, moneda/importe/estado, idempotencia, reservas concurrentes y expiración, aprobación tardía y contracargos. No guardar tarjetas. No confundir retorno de checkout con cobro confirmado. No habilitar cobros antes de conectar credenciales reales y verificar flujo mínimo. Transferencia opcional si se define conciliación. UX premium después de motor, respetando Brand Book, accesibilidad y rendimiento. No ciclos de QA separados; demostración usable por propietario y comprobaciones mínimas de integridad antes de cobrar.
-## Evidencia
-https://github.com/medusajs/dtc-starter
-https://github.com/medusajs/medusa/releases
-https://medusajs.com/blog/tekla
-https://docs.medusajs.com/learn/deployment/general
-https://render.com/docs/free
-https://medusajs.com/integrations/nicogorga-mercadopago
-https://github.com/NicolasGorga/medusa-payment-mercadopago
-https://www.npmjs.com/package/@ia-erp/medusa-payment-mercadopago
+https://developers.cloudflare.com/d1/platform/pricing/
+https://developers.cloudflare.com/d1/worker-api/d1-database/
+https://developers.cloudflare.com/d1/reference/time-travel/
+https://developers.cloudflare.com/d1/best-practices/retry-queries/
+https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/
+https://www.mercadopago.com.ar/developers/es/docs/checkout-pro-orders/overview
+https://www.mercadopago.com.ar/developers/es/reference/online-payments/checkout-pro/create-order/post
+https://www.mercadopago.com.ar/developers/es/docs/checkout-pro-orders/notifications
 https://github.com/ddyy/minshop
-https://github.com/store-craft/storecraft
-https://ayuda.tiendanube.com/es_AR/123482-planes/que-funcionalidades-incluye-el-plan-gratuito-de-tiendanube
+https://github.com/ygwyg/merchant
+https://github.com/jonclawson/cloudshop
+https://github.com/ranajahanzaib/rc-pos
+
+AGENTS.md sigue normativo. No crear documentación adicional, repositorios o ramas exploratorias. No sobreescribir main ni contratar servicios sin autorización.
