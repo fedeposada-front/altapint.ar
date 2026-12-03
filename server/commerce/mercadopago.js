@@ -80,7 +80,7 @@ export function verifiedTransition(remote, local, sellerId) {
     return local.inventory_state === 'held' ? ['canceled','released']
       : local.inventory_state === 'released' ? ['canceled','released'] : ['review','consumed']
   }
-  if (remote.status === 'refunded' || remote.status === 'processed' || remote.status === 'failed') return ['review',local.inventory_state]
+  if (['refunded','processed','failed','charged_back','chargeback'].includes(remote.status)) return ['review',local.inventory_state]
   return null
 }
 

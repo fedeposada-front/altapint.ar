@@ -81,7 +81,7 @@ export default function AdminCatalog() {
   return <main className="mx-auto max-w-5xl px-6 py-10 text-black">
     <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
       <div><p className="text-xs uppercase tracking-widest">ALTAPINT.AR / Administración</p><h1 className="mt-2 text-3xl">Catálogo comercial</h1></div>
-      <a href="/" className="text-sm underline">Ir a la tienda</a>
+      <nav className="flex gap-4 text-sm"><a href="/admin/orders" className="underline">Pedidos</a><a href="/" className="underline">Ir a la tienda</a></nav>
     </header>
     <p className="mb-4 text-sm text-neutral-600">Cargá el inventario real y actualizá precios. Un stock vacío significa sin confirmar. Este panel no habilita cobros.</p>
     <button className={button} type="button" onClick={() => {
