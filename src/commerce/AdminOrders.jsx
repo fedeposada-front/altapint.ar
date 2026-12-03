@@ -22,7 +22,7 @@ function Detail({data,onChange,onReload}){
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
-  const paid=order.payment_state==='paid'&&order.inventory_state==='consumed'&&order.return_state==='none'
+  const paid=order.payment_state==='paid'&&order.inventory_state==='consumed'&&order.return_state==='none'&&!order.payment_signal
   async function act(action,extra={}){
     if(busy)return
     setBusy(true);setError('');setNotice('')

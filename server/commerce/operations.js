@@ -39,7 +39,7 @@ export async function orderDetail(db,id) {
 // No admin operation can change a payment state, release stock or issue a refund.
 export async function applyOperation(db,body,actor) {
   if (!validateOperation(body) || body.action === 'reconcile' || !clean(actor,128)) throw new Error('invalid_operation')
-  const paid = "payment_state = 'paid' AND inventory_state = 'consumed' AND return_state = 'none'"
+  const paid = "payment_state = 'paid' AND inventory_state = 'consumed' AND return_state = 'none' AND NOT EXISTS(SELECT 1 FROM commerce_payment_signals WHERE order_id = commerce_orders.id)"
   let set, guard, values = []
   switch (body.action) {
     case 'prepare':
@@ -62,9 +62,9 @@ export async function reconcileOrder(db,env,id) {
   if (!validOrderId(id) || env.COMMERCE_RECONCILE_ENABLED !== '1') throw new Error('reconciliation_disabled')
   const row = await db.prepare('SELECT provider_order_id FROM commerce_orders WHERE id = ?').bind(id).first()
   if (!row?.provider_order_id) throw new Error('provider_not_linked')
-  const signal = await db.prepare('SELECT revision FROM commerce_payment_signals WHERE order_id = ?').bind(id).first()
+  const signal = await db.prepare('SELECT signal_token FROM commerce_payment_signals WHERE order_id = ?').bind(id).first()
   await reconcileProviderOrder(db,env,row.provider_order_id)
   // A newer signal arriving while GET is in flight must not be removed.
-  if (signal) await db.prepare('DELETE FROM commerce_payment_signals WHERE order_id = ? AND revision = ?').bind(id,signal.revision).run()
+  if (signal) await db.prepare('DELETE FROM commerce_payment_signals WHERE order_id = ? AND signal_token = ?').bind(id,signal.signal_token).run()
   return orderDetail(db,id)
 }

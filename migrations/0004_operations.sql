@@ -25,6 +25,7 @@ BEGIN
     THEN RAISE(ABORT,'invalid_ops_revision') END;
   SELECT CASE WHEN OLD.fulfillment_state <> NEW.fulfillment_state AND NOT (
     NEW.payment_state = 'paid' AND NEW.inventory_state = 'consumed' AND NEW.return_state = 'none'
+    AND NOT EXISTS(SELECT 1 FROM commerce_payment_signals WHERE order_id = OLD.id)
     AND ((OLD.fulfillment_state = 'unfulfilled' AND NEW.fulfillment_state = 'processing')
       OR (OLD.fulfillment_state = 'processing' AND NEW.fulfillment_state = 'fulfilled'))
     AND (NEW.fulfillment_state <> 'fulfilled' OR NEW.fulfillment_method = 'pickup'
@@ -55,6 +56,6 @@ END;
 -- At most one pending signal per already-linked order. No raw webhook or PII retained.
 CREATE TABLE commerce_payment_signals (
   order_id TEXT PRIMARY KEY NOT NULL REFERENCES commerce_orders(id),
-  revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 1),
+  signal_token TEXT NOT NULL CHECK (length(signal_token) = 36),
   received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
