@@ -1,7 +1,7 @@
 import { useEffect,useState } from 'react'
 
-const button='border border-black px-3 py-2 text-sm hover:bg-black hover:text-white disabled:opacity-50'
-const input='w-full border border-neutral-300 px-3 py-2 text-sm'
+const button='ap-button'
+const input='ap-field'
 const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(n/100)
 const payment={reserved:'Reservado',pending:'Pago pendiente',paid:'Pagado',canceled:'Cancelado',review:'Requiere revisión'}
 const delivery={unfulfilled:'Sin preparar',processing:'En preparación',fulfilled:'Entregado / despachado',canceled:'Cancelado'}

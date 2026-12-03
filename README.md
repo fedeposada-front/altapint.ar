@@ -29,6 +29,8 @@ npm run build
 
 **No cambiar la delegación de NIC antes de que Cloudflare muestre los nameservers específicos y la zona DNS esté revisada.**
 
-## Evolución futura
+## Evolución comercial
 
-El catálogo actual no necesita backend. Para incorporar pagos con Mercado Pago, utilizar funciones backend y webhooks verificados; nunca colocar credenciales secretas en el frontend. La base de datos, stock y órdenes pueden incorporarse después.
+La decisión y los lotes vigentes están en [docs/V2-COMMERCE-FOUNDATION.md](docs/V2-COMMERCE-FOUNDATION.md); las instrucciones obligatorias están en [AGENTS.md](AGENTS.md). En esta rama el storefront funciona como catálogo editorial por defecto. El backend, D1, Access y checkout no se consideran activados por el código: requieren configurar y verificar el ambiente autorizado. No publicar ni habilitar cobros antes de resolver esos bloqueos.
+
+Estilos y tokens compartidos: `src/index.css`. Componentes de producto: `src/storefront/Product.jsx`. La tienda usa los mismos datos y reglas de comercio de los lotes anteriores.

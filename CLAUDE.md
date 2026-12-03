@@ -17,6 +17,8 @@
 
 # Mission
 
+AGENTS.md is the binding contract. Read it and the current commerce decision before editing. The sections below preserve the original simplicity principles; the obsolete catalog-only milestone is superseded by the current e-commerce plan.
+
 Build altapint.ar with the same philosophy used to design the brand.
 
 Every decision should make the project:
@@ -40,39 +42,11 @@ Write only the code that today's product needs.
 
 # Product Vision
 
-altapint.ar is not an ecommerce.
-
-It is an editorial product catalog.
-
-The experience should feel closer to a design publication than to an online store.
-
-Products are curated.
-
-The interface stays quiet.
-
-The product is always the protagonist.
-
-The brand speaks with confidence, never with urgency.
-
-The objective is not maximizing clicks.
-
-The objective is creating desire through simplicity.
+altapint.ar evolves from an editorial product catalog into an independently operated e-commerce, without losing the original identity. The product is the protagonist; the interface stays quiet. Respect the existing photographs, logo masters, black/white identity and restrained typography. Use the current architecture and milestones in docs/V2-COMMERCE-FOUNDATION.md; checkout remains disabled until operational gates are met.
 
 # Current Milestone
 
-The current objective is to publish the first public version of altapint.ar.
-
-A visitor should be able to:
-
-- understand the brand
-- browse the catalog
-- open a product
-- understand the product
-- contact through WhatsApp
-
-If these five goals are achieved, the milestone is complete.
-
-Everything else belongs to future milestones.
+Follow the single current plan recorded in docs/V2-COMMERCE-FOUNDATION.md. Do not create an alternative roadmap.
 
 # Decision Framework
 
@@ -93,17 +67,7 @@ If two solutions are equally valid, always choose the one with:
 
 # Execution Role
 
-The user is the software architect.
-
-Claude Code is the implementation engineer.
-
-Claude Code does not make product, UX, architecture or business decisions.
-
-Claude Code executes previously approved decisions.
-
-When a required decision is missing, stop and ask.
-
-Never invent decisions.
+Follow the owner's approved decisions and AGENTS.md. Deliver the requested lot within the existing architecture and document material decisions or blockers. Do not invent inventory, credentials, business terms, assets, or an alternate identity.
 
 # Complexity Budget
 

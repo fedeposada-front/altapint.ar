@@ -53,8 +53,8 @@ export default function Cart({ cart, products, onClose }) {
   },[key,retry])
   const current = state.key === key ? state : { quote:null,error:false }
   const bySku = new Map((current.quote?.lines || []).map(l => [l.sku,l]))
-  return <section id="carrito" aria-label="Carrito" className="mx-auto max-w-7xl border-b border-neutral-200 px-6 py-8">
-    <div className="mb-5 flex items-center justify-between"><h2 className="text-xl">Tu carrito</h2><button type="button" className="underline text-sm" onClick={onClose}>Cerrar</button></div>
+  return <section id="carrito" aria-label="Carrito" className="ap-shell border-b border-neutral-200 py-8">
+    <div className="mb-5 flex items-center justify-between"><h2 className="text-xl">Tu carrito</h2><button type="button" className="ap-button" onClick={onClose}>Cerrar</button></div>
     {!cart.items.length && <p>Tu carrito está vacío.</p>}
     {cart.items.map(item => {
       const product = products.find(p => p.id === item.sku), line = bySku.get(item.sku)
@@ -62,17 +62,17 @@ export default function Cart({ cart, products, onClose }) {
         {product?.assets.heroFront && <img src={product.assets.heroFront} alt="" className="h-16 w-16 object-contain" />}
         <div className="min-w-32 flex-1"><p>{product?.title || item.sku}</p><p className="text-xs text-neutral-600">{line ? labels[line.status] : 'Precio y stock por confirmar'}</p></div>
         <div className="flex items-center gap-3">
-          <button type="button" className="border px-3 py-1" aria-label={'Quitar una unidad de ' + item.sku} disabled={item.quantity <= 1} onClick={() => cart.change(item.sku,item.quantity-1)}>−</button>
+          <button type="button" className="ap-button" aria-label={'Quitar una unidad de ' + item.sku} disabled={item.quantity <= 1} onClick={() => cart.change(item.sku,item.quantity-1)}>−</button>
           <span>{item.quantity}</span>
-          <button type="button" className="border px-3 py-1" aria-label={'Agregar una unidad de ' + item.sku} disabled={item.quantity >= 10} onClick={() => cart.change(item.sku,item.quantity+1)}>+</button>
-          <button type="button" className="text-sm underline" onClick={() => cart.change(item.sku,0)}>Quitar</button>
+          <button type="button" className="ap-button" aria-label={'Agregar una unidad de ' + item.sku} disabled={item.quantity >= 10} onClick={() => cart.change(item.sku,item.quantity+1)}>+</button>
+          <button type="button" className="ap-text-link" onClick={() => cart.change(item.sku,0)}>Quitar</button>
         </div>
         <p>{line ? money(line.line_total_minor) : 'A confirmar'}</p>
       </div>
     })}
     {!!cart.items.length && <div className="mt-6 space-y-3">
       {!current.quote && !current.error && <p role="status">Consultando precios y stock…</p>}
-      {current.error && <p role="alert">No se pudo verificar el carrito. <button type="button" className="underline" onClick={() => setRetry(n=>n+1)}>Reintentar</button></p>}
+      {current.error && <p role="alert">No se pudo verificar el carrito. <button type="button" className="ap-text-link" onClick={() => setRetry(n=>n+1)}>Reintentar</button></p>}
       {current.quote && <p className="text-lg">Subtotal: {money(current.quote.subtotal_minor)}</p>}
       <p className="text-sm text-neutral-600">Envío a confirmar. El carrito no reserva productos. La compra online todavía no está habilitada.</p>
     </div>}

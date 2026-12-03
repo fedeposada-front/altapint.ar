@@ -3,8 +3,8 @@ import { PRODUCTS } from '../data/products.js'
 
 const editorial = new Map(PRODUCTS.map(p => [p.id,p]))
 const endpoint = '/api/admin/catalog'
-const control = 'w-full border border-neutral-300 px-3 py-2 text-sm disabled:opacity-50'
-const button = 'border border-black px-4 py-2 text-sm hover:bg-black hover:text-white disabled:opacity-50'
+const control = 'ap-field'
+const button = 'ap-button'
 
 async function request(method = 'GET', value, signal) {
   const response = await fetch(endpoint, {
