@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { useCommercialCatalog } from './commerce/useCommercialCatalog.js'
+import { commercialEnabled, useCommercialCatalog } from './commerce/useCommercialCatalog.js'
+import Cart, { useCart } from './commerce/Cart.jsx'
 
 const WHATSAPP_NUMBER = '5491124562515'
 
@@ -11,6 +12,8 @@ const TABS = [
 
 function App() {
   const { products, loading, unavailable } = useCommercialCatalog()
+  const cart = useCart()
+  const [cartOpen,setCartOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('Todos')
   const [selectedSku, setSelectedSku] = useState(null)
   const selectedProduct = products.find(product => product.id === selectedSku) || null
@@ -33,10 +36,11 @@ function App() {
       <header className="border-b border-neutral-200">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <span className="text-sm font-medium tracking-wide">altapint.ar</span>
-          <span className="text-xs text-neutral-500">Buenos Aires · AR</span>
+          <div className="flex items-center gap-4"><span className="text-xs text-neutral-500">Buenos Aires · AR</span>{commercialEnabled && <button type="button" aria-expanded={cartOpen} className="text-sm underline" onClick={() => setCartOpen(v => !v)}>Carrito ({cart.count})</button>}</div>
         </div>
       </header>
 
+      {commercialEnabled && cartOpen && <Cart cart={cart} products={products} onClose={() => setCartOpen(false)} />}
       <div className="mx-auto max-w-7xl">
         <section className="px-6 py-20 text-center sm:py-28">
           <h1 className="text-4xl sm:text-5xl">Anteojos, nada más.</h1>
@@ -124,6 +128,7 @@ function App() {
                 >
                   Consultar
                 </a>
+                {commercialEnabled && product.price !== null && <button type="button" className="mt-2 border border-black px-4 py-2 text-sm" onClick={() => { cart.add(product.id); setCartOpen(true) }}>Agregar al carrito</button>}
                 <button
                   type="button"
                   onClick={() => handleViewDetail(product)}

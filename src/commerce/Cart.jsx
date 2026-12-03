@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react'
+import { commercialEnabled } from './useCommercialCatalog.js'
+
+const storageKey = 'altapint-cart-v1'
+const money = n => n === null ? 'A confirmar' : new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS' }).format(n / 100)
+const labels = { unavailable:'No disponible', unknown_stock:'Stock por confirmar', insufficient_stock:'Stock insuficiente', sales_disabled:'Venta online aún no habilitada', available:'Disponible' }
+
+export function useCart() {
+  const [items,setItems] = useState(() => {
+    if (!commercialEnabled) return []
+    try {
+      const raw = JSON.parse(localStorage.getItem(storageKey) || '[]')
+      if (!Array.isArray(raw)) return []
+      const seen = new Set()
+      return raw.filter(i => i && typeof i.sku === 'string' && /^[a-z0-9-]{1,100}$/.test(i.sku) && Number.isInteger(i.quantity) && i.quantity >= 1 && i.quantity <= 10 && !seen.has(i.sku) && seen.add(i.sku)).slice(0,12).map(({sku,quantity}) => ({sku,quantity}))
+    } catch { return [] }
+  })
+  useEffect(() => {
+    if (commercialEnabled) { try { localStorage.setItem(storageKey,JSON.stringify(items)) } catch {} }
+  },[items])
+  function add(sku) {
+    setItems(current => current.some(i => i.sku === sku)
+      ? current.map(i => i.sku === sku ? { ...i, quantity: Math.min(10,i.quantity+1) } : i)
+      : current.length < 12 ? [...current,{sku,quantity:1}] : current)
+  }
+  function change(sku,quantity) {
+    setItems(current => quantity === 0 ? current.filter(i => i.sku !== sku)
+      : current.map(i => i.sku === sku ? { ...i,quantity:Math.max(1,Math.min(10,quantity)) } : i))
+  }
+  return { items, add, change, count: items.reduce((sum,i) => sum+i.quantity,0) }
+}
+export default function Cart({ cart, products, onClose }) {
+  const [state,setState] = useState({ key:'', quote:null, error:false })
+  const [retry,setRetry] = useState(0)
+  const key = JSON.stringify(cart.items)
+  useEffect(() => {
+    if (!cart.items.length) return
+    const controller = new AbortController()
+    ;(async () => {
+      try {
+        const response = await fetch('/api/cart/quote', {
+          method:'POST', credentials:'same-origin', signal:controller.signal,
+          headers:{ 'Content-Type':'application/json',Accept:'application/json' },
+          body:JSON.stringify({items:JSON.parse(key)})
+        })
+        if (!response.ok) throw new Error('quote_unavailable')
+        const quote = await response.json()
+        if (quote.currency !== 'ARS' || !Array.isArray(quote.lines)) throw new Error('quote_unavailable')
+        if (!controller.signal.aborted) setState({key,quote,error:false})
+      } catch { if (!controller.signal.aborted) setState({key,quote:null,error:true}) }
+    })()
+    return () => controller.abort()
+  },[key,retry])
+  const current = state.key === key ? state : { quote:null,error:false }
+  const bySku = new Map((current.quote?.lines || []).map(l => [l.sku,l]))
+  return <section id="carrito" aria-label="Carrito" className="mx-auto max-w-7xl border-b border-neutral-200 px-6 py-8">
+    <div className="mb-5 flex items-center justify-between"><h2 className="text-xl">Tu carrito</h2><button type="button" className="underline text-sm" onClick={onClose}>Cerrar</button></div>
+    {!cart.items.length && <p>Tu carrito está vacío.</p>}
+    {cart.items.map(item => {
+      const product = products.find(p => p.id === item.sku), line = bySku.get(item.sku)
+      return <div key={item.sku} className="flex flex-wrap items-center gap-4 border-t border-neutral-200 py-4">
+        {product?.assets.heroFront && <img src={product.assets.heroFront} alt="" className="h-16 w-16 object-contain" />}
+        <div className="min-w-32 flex-1"><p>{product?.title || item.sku}</p><p className="text-xs text-neutral-600">{line ? labels[line.status] : 'Precio y stock por confirmar'}</p></div>
+        <div className="flex items-center gap-3">
+          <button type="button" className="border px-3 py-1" aria-label={'Quitar una unidad de ' + item.sku} disabled={item.quantity <= 1} onClick={() => cart.change(item.sku,item.quantity-1)}>−</button>
+          <span>{item.quantity}</span>
+          <button type="button" className="border px-3 py-1" aria-label={'Agregar una unidad de ' + item.sku} disabled={item.quantity >= 10} onClick={() => cart.change(item.sku,item.quantity+1)}>+</button>
+          <button type="button" className="text-sm underline" onClick={() => cart.change(item.sku,0)}>Quitar</button>
+        </div>
+        <p>{line ? money(line.line_total_minor) : 'A confirmar'}</p>
+      </div>
+    })}
+    {!!cart.items.length && <div className="mt-6 space-y-3">
+      {!current.quote && !current.error && <p role="status">Consultando precios y stock…</p>}
+      {current.error && <p role="alert">No se pudo verificar el carrito. <button type="button" className="underline" onClick={() => setRetry(n=>n+1)}>Reintentar</button></p>}
+      {current.quote && <p className="text-lg">Subtotal: {money(current.quote.subtotal_minor)}</p>}
+      <p className="text-sm text-neutral-600">Envío a confirmar. El carrito no reserva productos. La compra online todavía no está habilitada.</p>
+    </div>}
+  </section>
+}
