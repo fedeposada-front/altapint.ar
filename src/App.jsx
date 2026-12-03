@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { PRODUCTS } from './data'
+import { useCommercialCatalog } from './commerce/useCommercialCatalog.js'
 
 const WHATSAPP_NUMBER = '5491124562515'
 
@@ -10,12 +10,14 @@ const TABS = [
 ]
 
 function App() {
+  const { products, loading, unavailable } = useCommercialCatalog()
   const [activeTab, setActiveTab] = useState('Todos')
-  const [selectedProduct, setSelectedProduct] = useState(null)
+  const [selectedSku, setSelectedSku] = useState(null)
+  const selectedProduct = products.find(product => product.id === selectedSku) || null
   const detailRef = useRef(null)
 
   const handleViewDetail = (product) => {
-    setSelectedProduct(product)
+    setSelectedSku(product.id)
     setTimeout(() => {
       detailRef.current?.scrollIntoView({ behavior: 'smooth' })
     }, 0)
@@ -23,8 +25,8 @@ function App() {
 
   const activeCategory = TABS.find((tab) => tab.label === activeTab)?.category ?? null
   const filteredProducts = activeCategory
-    ? PRODUCTS.filter((product) => product.category === activeCategory)
-    : PRODUCTS
+    ? products.filter((product) => product.category === activeCategory)
+    : products
 
   return (
     <div className="bg-white text-black">
@@ -63,10 +65,12 @@ function App() {
         <section className="border-t border-neutral-200 px-6 pt-20 pb-10 text-center sm:pt-28">
           <h2 className="text-2xl">Catálogo</h2>
           <p className="mt-4 whitespace-pre-line text-neutral-600">
-            {`${PRODUCTS.length} modelos disponibles.\nCada uno con nombre, carácter y una razón.`}
+            {`${products.length} modelos del catálogo.\nCada uno con nombre, carácter y una razón.`}
           </p>
         </section>
 
+        {loading && <p role="status" className="px-6 pb-4 text-center text-sm">Actualizando precios y disponibilidad…</p>}
+        {unavailable && <p role="status" className="px-6 pb-4 text-center text-sm">Algunos precios o datos no están disponibles. Consultanos por WhatsApp.</p>}
         <nav className="flex justify-center gap-3 px-6 pb-16">
           {TABS.map((tab) => (
             <button
@@ -87,7 +91,7 @@ function App() {
 
         <main id="catalogo" className="grid grid-cols-1 gap-x-8 gap-y-16 px-6 pb-32 sm:grid-cols-2 sm:gap-y-20 lg:grid-cols-3 lg:gap-x-16 lg:gap-y-24 lg:pb-40">
           {filteredProducts.map((product) => {
-            const price = new Intl.NumberFormat('es-AR', {
+            const price = product.price === null ? 'Precio a consultar' : new Intl.NumberFormat('es-AR', {
               style: 'currency',
               currency: 'ARS',
             }).format(product.price)
@@ -136,7 +140,7 @@ function App() {
           <section ref={detailRef} aria-label={`Detalle de ${selectedProduct.title}`} className="border-t border-neutral-200 px-6 py-20">
             <button
               type="button"
-              onClick={() => setSelectedProduct(null)}
+              onClick={() => setSelectedSku(null)}
               className="border border-neutral-300 px-4 py-2 text-[11px] tracking-wide uppercase hover:border-black"
             >
               Cerrar detalle
@@ -200,7 +204,7 @@ function App() {
                 </p>
                 <h3 className="mt-1 text-2xl">{selectedProduct.title}</h3>
                 <p className="mt-1 text-sm">
-                  {new Intl.NumberFormat('es-AR', {
+                  {selectedProduct.price === null ? 'Precio a consultar' : new Intl.NumberFormat('es-AR', {
                     style: 'currency',
                     currency: 'ARS',
                   }).format(selectedProduct.price)}

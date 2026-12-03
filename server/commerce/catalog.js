@@ -1,0 +1,35 @@
+// The D1 catalog is the sole authority for prices and inventory after cutover.
+const columns = 'sku, currency, price_minor, stock_on_hand, stock_reserved, sales_enabled, revision, updated_at'
+const select = 'SELECT ' + columns + ' FROM catalog_skus ORDER BY sku'
+
+export function validateCatalogEdit(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const keys = Object.keys(value)
+  if (keys.length !== 4 || !['sku','price_minor','stock_on_hand','revision'].every(k => Object.hasOwn(value,k))) return false
+  return typeof value.sku === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.sku) && value.sku.length <= 100
+    && Number.isSafeInteger(value.price_minor) && value.price_minor >= 1 && value.price_minor <= 99999999999
+    && (value.stock_on_hand === null || (Number.isSafeInteger(value.stock_on_hand) && value.stock_on_hand >= 0 && value.stock_on_hand <= 1000000))
+    && Number.isSafeInteger(value.revision) && value.revision >= 0 && value.revision < 9007199254740990
+}
+
+export function publicSku(row) {
+  const stockStatus = row.stock_on_hand === null ? 'unknown'
+    : row.stock_on_hand - row.stock_reserved > 0 ? 'available' : 'out_of_stock'
+  return { sku: row.sku, currency: row.currency, price_minor: row.price_minor, stock_status: stockStatus }
+}
+
+export async function listCatalog(db, admin = false) {
+  const result = await db.prepare(select).all()
+  if (!result.success || !Array.isArray(result.results)) throw new Error('Catalog query failed')
+  return admin ? result.results : result.results.map(publicSku)
+}
+
+// One atomic, parameterized UPDATE. Revisions must also advance on future reservation writes.
+// No sales toggle is exposed here; an unknown count may never hide existing reservations.
+export async function editCatalog(db, edit, actor) {
+  if (!validateCatalogEdit(edit) || typeof actor !== 'string' || !actor || actor.length > 128) throw new Error('Invalid catalog edit')
+  const { sku, price_minor, stock_on_hand, revision } = edit
+  const sql = 'UPDATE catalog_skus SET price_minor = ?, stock_on_hand = ?, revision = revision + 1, updated_at = CURRENT_TIMESTAMP, admin_updated_by = ? '
+    + 'WHERE sku = ? AND revision = ? AND ((? IS NULL AND stock_reserved = 0 AND sales_enabled = 0) OR (? IS NOT NULL AND ? >= stock_reserved)) RETURNING ' + columns
+  return db.prepare(sql).bind(price_minor, stock_on_hand, actor, sku, revision, stock_on_hand, stock_on_hand, stock_on_hand).first()
+}
