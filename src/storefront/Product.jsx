@@ -1,3 +1,5 @@
+import { ArrowUpRight, X } from 'lucide-react'
+
 const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' })
 export const formatPrice = price => price === null ? 'Precio a consultar' : currency.format(price)
 export const categoryLabel = category => category === 'anteojos-de-sol' ? 'Anteojos de sol' : 'Armazones'
@@ -15,7 +17,7 @@ export function ProductCard({ product, onDetail, onAdd, commercialEnabled }) {
     </div>
     <p className="ap-muted text-sm">{product.status}</p>
     <div className="ap-product-actions">
-      <button type="button" className="ap-button" onClick={onDetail}>Ver detalle <span aria-hidden="true">↗</span></button>
+      <button type="button" className="ap-button" onClick={onDetail}>Ver detalle <ArrowUpRight aria-hidden="true" size={14} /></button>
       {commercialEnabled && product.price !== null
         ? <button type="button" className="ap-button ap-button-primary" onClick={onAdd}>Agregar al carrito</button>
         : <a className="ap-text-link" href={whatsapp(product.whatsappText)} target="_blank" rel="noreferrer">Consultar</a>}
@@ -31,7 +33,7 @@ export function ProductDetail({ product, onClose, onAdd, commercialEnabled, deta
     ...product.assets.lifestyle.map((url, index) => [url, 'Imagen editorial ' + (index + 1)])
   ].filter(([url]) => Boolean(url))
   return <section ref={detailRef} tabIndex={-1} className="ap-detail ap-shell" aria-labelledby="product-detail-heading">
-    <div className="ap-section-top"><p className="ap-eyebrow">Ficha de producto</p><button className="ap-button" type="button" onClick={onClose}>Cerrar detalle <span aria-hidden="true">×</span></button></div>
+    <div className="ap-section-top"><p className="ap-eyebrow">Ficha de producto</p><button className="ap-button" type="button" onClick={onClose}>Cerrar detalle <X aria-hidden="true" size={14} /></button></div>
     <div className="ap-detail-grid">
       <div className="ap-gallery">
         {images.map(([url,label], index) => <figure className={'ap-gallery-item ap-media' + (index === 0 ? ' ap-gallery-lead' : '')} key={url}>
@@ -48,7 +50,7 @@ export function ProductDetail({ product, onClose, onAdd, commercialEnabled, deta
         <p className="ap-detail-price">{formatPrice(product.price)}</p><p className="ap-muted">{product.status}</p>
         <div className="ap-detail-actions">
           {commercialEnabled && product.price !== null && <button className="ap-button ap-button-primary" type="button" onClick={onAdd}>Agregar al carrito</button>}
-          <a className={'ap-button' + (!commercialEnabled ? ' ap-button-primary' : '')} href={whatsapp(product.whatsappText)} target="_blank" rel="noreferrer">Consultar por WhatsApp <span aria-hidden="true">↗</span></a>
+          <a className={'ap-button' + (!commercialEnabled ? ' ap-button-primary' : '')} href={whatsapp(product.whatsappText)} target="_blank" rel="noreferrer">Consultar por WhatsApp <ArrowUpRight aria-hidden="true" size={14} /></a>
         </div>
         <div className="ap-description"><p className="ap-eyebrow">El carácter</p><p className="whitespace-pre-line">{product.emotionalDescription}</p></div>
         <details className="ap-specifications" open><summary>Especificaciones</summary><ul>{product.technicalDescription.map((line,index) => <li key={index}>{line}</li>)}</ul></details>

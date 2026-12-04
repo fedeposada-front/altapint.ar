@@ -1,3 +1,4 @@
+import { ArrowDownRight, ArrowUp, ArrowUpRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { commercialEnabled, useCommercialCatalog } from './commerce/useCommercialCatalog.js'
 import Cart, { useCart } from './commerce/Cart.jsx'
@@ -57,6 +58,12 @@ function App() {
     } else setCartOpen(true)
   }
   function closeCart() { setCartOpen(false); cartTrigger.current?.focus() }
+  function toggleCart(event) {
+    if (cartOpen) {
+      cartTrigger.current = event.currentTarget
+      closeCart()
+    } else showCart(event)
+  }
   function addProduct(product,event) { cart.add(product.id); showCart(event) }
 
   return <div className="ap-store" id="inicio">
@@ -66,8 +73,8 @@ function App() {
         <a className="ap-brand" href="#inicio" aria-label="altapint.ar — inicio">altapint.ar</a>
         <nav aria-label="Navegación principal" className="ap-nav">
           <a href="#catalogo">Colección</a><a href="#marca" className="ap-nav-story">Identidad</a>
-          {commercialEnabled && <button className="ap-text-link" type="button" aria-expanded={cartOpen} onClick={e=>cartOpen?closeCart():showCart(e)}>Carrito ({cart.count})</button>}
-          <a className="ap-nav-contact" href={contact} target="_blank" rel="noreferrer">Contacto <span aria-hidden="true">↗</span></a>
+          {commercialEnabled && <button className="ap-text-link" type="button" aria-expanded={cartOpen} onClick={toggleCart}>Carrito ({cart.count})</button>}
+          <a className="ap-nav-contact" href={contact} target="_blank" rel="noreferrer">Contacto <ArrowUpRight aria-hidden="true" size={14} className="inline-block" /></a>
         </nav>
       </div>
     </header>
@@ -78,11 +85,11 @@ function App() {
           <p className="ap-eyebrow">Anteojos de sol · Armazones · Buenos Aires</p>
           <h1 className="ap-display">Anteojos,<br />nada más.</h1>
           <p className="ap-lead">Una sola categoría. Hecha bien. Vista desde acá.</p>
-          <a className="ap-button ap-button-primary" href="#catalogo">Explorá la colección <span aria-hidden="true">↘</span></a>
+          <a className="ap-button ap-button-primary" href="#catalogo">Explorá la colección <ArrowDownRight aria-hidden="true" size={14} /></a>
         </div>
         {featured?.assets.heroFront && <figure className="ap-hero-figure">
           <div className="ap-media ap-hero-media"><img src={featured.assets.heroFront} alt={featured.title + ' — vista frontal'} fetchPriority="high" decoding="async" /></div>
-          <figcaption><span>En foco / {featured.title}</span><button type="button" className="ap-text-link" onClick={e=>viewDetail(featured,e)}>Conocer modelo <span aria-hidden="true">↗</span></button></figcaption>
+          <figcaption><span>En foco / {featured.title}</span><button type="button" className="ap-text-link" onClick={e=>viewDetail(featured,e)}>Conocer modelo <ArrowUpRight aria-hidden="true" size={14} className="inline-block" /></button></figcaption>
         </figure>}
       </section>
       <section id="marca" className="ap-story">
@@ -91,7 +98,7 @@ function App() {
           <div><h2 className="ap-display ap-scroll-title">No vendemos lentes.<br />Vendemos presencia.</h2><p className="ap-lead">El sistema es simple: pocas monturas, una mirada clara y nombres con carácter. El color lo pone el anteojo. El resto baja la voz.</p></div>
         </div>
       </section>
-      <section id="catalogo" className="ap-shell ap-collection" aria-labelledby="collection-heading">
+      <section id="catalogo" tabIndex={-1} className="ap-shell ap-collection" aria-labelledby="collection-heading">
         <div className="ap-section-top ap-collection-heading"><div><p className="ap-eyebrow">La colección</p><h2 className="ap-display" id="collection-heading">Marcos distintos.</h2></div><p className="ap-muted">{products.length} modelos del catálogo.</p></div>
         <nav aria-label="Filtrar por categoría" className="ap-filter">{TABS.map(tab => <button key={tab.label} type="button" className="ap-chip" aria-pressed={activeTab===tab.label} onClick={()=>setActiveTab(tab.label)}>{tab.label}</button>)}</nav>
         {loading && <p role="status" className="ap-notice">Actualizando precios y disponibilidad…</p>}
@@ -100,9 +107,9 @@ function App() {
         <div className="ap-products">{filteredProducts.map(product => <ProductCard key={product.id} product={product} commercialEnabled={commercialEnabled} onDetail={e=>viewDetail(product,e)} onAdd={e=>addProduct(product,e)} />)}</div>
       </section>
       {selectedProduct && <ProductDetail product={selectedProduct} detailRef={detailRef} commercialEnabled={commercialEnabled} onClose={closeDetail} onAdd={e=>addProduct(selectedProduct,e)} />}
-      <section className="ap-story ap-contact"><div className="ap-shell ap-section-top"><div><p className="ap-eyebrow">Hablemos</p><h2 className="ap-display">Encontrá tu marco.</h2></div><a className="ap-button ap-button-inverse" href={contact} target="_blank" rel="noreferrer">Consultar por WhatsApp <span aria-hidden="true">↗</span></a></div></section>
+      <section className="ap-story ap-contact"><div className="ap-shell ap-section-top"><div><p className="ap-eyebrow">Hablemos</p><h2 className="ap-display">Encontrá tu marco.</h2></div><a className="ap-button ap-button-inverse" href={contact} target="_blank" rel="noreferrer">Consultar por WhatsApp <ArrowUpRight aria-hidden="true" size={14} className="inline-block" /></a></div></section>
     </main>
-    <footer className="ap-shell ap-footer"><a className="ap-brand" href="#inicio">altapint.ar</a><span>Marcos distintos. · Buenos Aires, Argentina.</span><a className="ap-text-link" href="#inicio">Volver arriba ↑</a></footer>
+    <footer className="ap-shell ap-footer"><a className="ap-brand" href="#inicio">altapint.ar</a><span>Marcos distintos. · Buenos Aires, Argentina.</span><a className="ap-text-link" href="#inicio">Volver arriba <ArrowUp aria-hidden="true" size={14} /></a></footer>
   </div>
 }
 export default App
