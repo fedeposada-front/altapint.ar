@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
+import { readFile, readdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+const load = name => import(pathToFileURL(resolve(name)))
+const { onRequest: checkout } = await load('functions/api/checkout/index.js')
+const { onRequest: quote } = await load('functions/api/cart/quote.js')
+const { onRequest: webhook } = await load('functions/api/payments/webhook.js')
+const { recoverCheckout, reconcileOrder } = await load('server/commerce/operations.js')
+const sql = new DatabaseSync(':memory:')
+for (const migration of (await readdir('migrations')).sort()) sql.exec(await readFile('migrations/' + migration,'utf8'))
+const db = {
+  prepare(query) {
+    const statement = sql.prepare(query)
+    const bind = (...args) => ({
+      first: async () => statement.get(...args) ?? null,
+      all: async () => ({ success: true, results: statement.all(...args) }),
+      run: async () => ({ success: true, meta: statement.run(...args) })
+    })
+    return { ...bind(), bind }
+  },
+  async batch(statements) {
+    sql.exec('BEGIN')
+    try {
+      const results = []
+      for (const statement of statements) results.push(await statement.run())
+      sql.exec('COMMIT')
+      return results
+    } catch (error) {
+      sql.exec('ROLLBACK')
+      throw error
+    }
+  }
+}
+const origin = 'https://fixture.invalid'
+const sku = 'acuario-cian-lima'
+const getLocal = id => sql.prepare('SELECT * FROM commerce_orders WHERE id=?').get(id)
+const stock = () => sql.prepare('SELECT stock_on_hand,stock_reserved FROM catalog_skus WHERE sku=?').get(sku)
+const orderCount = () => sql.prepare('SELECT COUNT(*) AS n FROM commerce_orders').get().n
+const env = {
+  COMMERCE_ORIGIN: origin, COMMERCE_DB: db, COMMERCE_CATALOG_ENABLED: '1',
+  COMMERCE_CHECKOUT_ENABLED: '1', COMMERCE_OPERATIONS_ENABLED: '1', COMMERCE_WEBHOOK_ENABLED: '1',
+  COMMERCE_RECONCILE_ENABLED: '1', COMMERCE_CHECKOUT_RATE_SECRET: 'fixture-rate-secret'.repeat(3),
+  MP_ACCESS_TOKEN: 'TEST-fixture', MP_SELLER_ID: '123', MP_WEBHOOK_SECRET: 'fixture-webhook',
+  COMMERCE_FULFILLMENT_OPTIONS: JSON.stringify([
+    { id: 'fixture-pickup', method: 'pickup', label: 'Retiro de prueba', fee_minor: 0, instructions: 'Fixture aislado' },
+    { id: 'fixture-delivery', method: 'delivery', label: 'Envío de prueba', fee_minor: 100, instructions: 'Fixture aislado', postal_codes: ['1234'] }
+  ])
+}
+function req(route, method = 'GET', { body, token, headers = {} } = {}) {
+  return new Request(origin + route, {
+    method, headers: { Origin: origin, 'CF-Connecting-IP': '192.0.2.1',
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}), ...headers },
+    body: body ? JSON.stringify(body) : undefined
+  })
+}
+const doCheckout = (method, fields, current = env) => checkout({ request: req('/api/checkout', method, fields), env: current })
+const items = [{ sku, quantity: 1 }]
+const payload = (a, b, options = {}) => ({ items, option: 'fixture-pickup', email: 'fixture@example.invalid',
+  expected_shipping_minor: 0, expected_subtotal_minor: 4269000, idempotency_key: a.repeat(64),
+  tracking_token: b.repeat(64), ...options })
+const quoteRequest = current => quote({ request: req('/api/cart/quote', 'POST', { body: { items } }), env:current })
+const provider = new Map()
+let postCount = 0
+let loseResponse = false
+let badMatch = false
+globalThis.fetch = async (url, options) => {
+  assert.equal(new URL(url).origin,'https://api.mercadopago.com')
+  if (options.method === 'POST') {
+    postCount++
+    const data = JSON.parse(options.body)
+    assert.equal(data.currency,'ARS')
+    assert.equal(data.payer.email,'fixture@example.invalid')
+    assert.equal(data.config.online.success_url, origin + '/pedido')
+    assert.equal(options.headers['X-Idempotency-Key'],data.external_reference)
+    const id = 'ORDFIXTURE' + postCount
+    const remote = {
+      id, user_id:'123', currency:'ARS', country_code:'ARG', type:'online', processing_mode:'manual',
+      external_reference:data.external_reference, total_amount:data.total_amount, total_paid_amount:'0.00',
+      checkout_url:'https://www.mercadopago.com.ar/checkout/' + id, status:'created'
+    }
+    provider.set(id,remote)
+    if (loseResponse) throw new Error('fixture timeout')
+    return Response.json(remote)
+  }
+  const order = provider.get(url.split('/').at(-1))
+  return order ? Response.json(badMatch ? { ...order, user_id:'999' } : order) : new Response(null,{status:404})
+}
+async function notify(providerId) {
+  const ts = String(Math.floor(Date.now()/1000))
+  const manifest = 'id:' + providerId.toLowerCase() + ';request-id:fixture;ts:' + ts + ';'
+  const key = await crypto.subtle.importKey('raw',Buffer.from(env.MP_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+  const signature = Buffer.from(await crypto.subtle.sign('HMAC',key,Buffer.from(manifest))).toString('hex')
+  return webhook({ env, request:req('/api/payments/webhook?data.id='+providerId,'POST',{
+    headers:{'x-request-id':'fixture','x-signature':'ts='+ts+',v1='+signature}
+  }) })
+}
+assert.equal((await doCheckout('GET',{},{})).status,503)
+assert.equal((await doCheckout('GET',{}, {...env,COMMERCE_CHECKOUT_ENABLED:'0'})).status,503)
+assert.equal((await doCheckout('POST',{body:payload('1','2')}, {...env,MP_ACCESS_TOKEN:'APP_USR-fixture'})).status,503)
+assert.equal((await doCheckout('POST',{body:payload('1','2'),headers:{Origin:'https://other.invalid'}})).status,403)
+assert.equal((await quoteRequest(env)).status,200)
+assert.equal((await (await quoteRequest(env)).json()).checkout_available,false)
+assert.equal((await doCheckout('POST',{body:payload('1','2')})).status,409)
+assert.equal(orderCount(),0)
+sql.prepare('UPDATE catalog_skus SET stock_on_hand=4,sales_enabled=1 WHERE sku=?').run(sku)
+assert.equal((await (await quoteRequest(env)).json()).checkout_available,true)
+assert.equal((await doCheckout('POST',{body:payload('1','2',{option:'fixture-delivery',expected_shipping_minor:100,postal_code:'9999',address:'Fixture'})})).status,400)
+const first = payload('1','2')
+const responses = await Promise.all([doCheckout('POST',{body:first}),doCheckout('POST',{body:first})])
+assert.ok(responses.every(response => [200,202].includes(response.status)))
+assert.equal(postCount,1)
+assert.equal(orderCount(),1)
+const buyer = await (await doCheckout('GET',{token:first.tracking_token})).json()
+assert.equal(buyer.payment_state,'pending')
+assert.ok(buyer.checkout_url)
+assert.equal(buyer.email,undefined)
+assert.equal(buyer.tracking_hash,undefined)
+assert.equal(buyer.fulfillment_snapshot,undefined)
+assert.equal((await doCheckout('GET',{token:first.idempotency_key})).status,404)
+assert.equal((await doCheckout('GET',{token:buyer.id})).status,404)
+assert.equal((await doCheckout('POST',{body:{ ...first, email:'otro@example.invalid' }})).status,409)
+assert.equal(stock().stock_reserved,1)
+const providerId = getLocal(buyer.id).provider_order_id
+Object.assign(provider.get(providerId),{status:'processed',status_detail:'accredited',total_paid_amount:'42690.00'})
+assert.equal((await notify(providerId)).status,200)
+assert.equal((await notify(providerId)).status,200)
+assert.equal(getLocal(buyer.id).payment_state,'paid')
+assert.equal(stock().stock_on_hand,3)
+assert.equal(stock().stock_reserved,0)
+assert.equal((await doCheckout('POST',{token:first.tracking_token,headers:{Origin:'https://other.invalid'}})).status,403)
+const returned = await (await doCheckout('POST',{token:first.tracking_token})).json()
+assert.equal(returned.return_state,'open')
+assert.equal(returned.checkout_url,null)
+assert.ok(returned.events.find(event => event.kind==='payment'))
+assert.ok(returned.events.every(event => !Object.hasOwn(event,'actor')))
+await doCheckout('POST',{token:first.tracking_token})
+assert.equal(getLocal(buyer.id).ops_revision,1)
+loseResponse = true
+const second = payload('3','4',{ option:'fixture-delivery', expected_shipping_minor:100, postal_code:'1234',address:'Fixture aislado' })
+const ambiguous = await doCheckout('POST',{body:second,headers:{'CF-Connecting-IP':'192.0.2.2'}})
+assert.equal(ambiguous.status,202)
+const held = await ambiguous.json()
+assert.equal(held.payment_state,'reserved')
+assert.equal((await doCheckout('POST',{body:second})).status,202)
+assert.equal(postCount,2)
+assert.equal(stock().stock_reserved,1)
+const recovery = { id: held.id, provider_order_id: 'ORDFIXTURE2' }
+badMatch=true
+assert.equal(await recoverCheckout(db,env,recovery),null)
+assert.equal(getLocal(held.id).provider_order_id,null)
+badMatch=false
+assert.equal((await recoverCheckout(db,env,recovery)).order.payment_state,'pending')
+const remote = provider.get('ORDFIXTURE2')
+Object.assign(remote,{status:'expired',status_detail:'expired',total_paid_amount:'1.00'})
+await reconcileOrder(db,env,held.id)
+assert.equal(stock().stock_reserved,1)
+Object.assign(remote,{total_paid_amount:'0.00'})
+await reconcileOrder(db,env,held.id)
+assert.equal(getLocal(held.id).payment_state,'canceled')
+assert.equal(stock().stock_reserved,0)
+assert.equal(stock().stock_on_hand,3)
+Object.assign(remote,{status:'processed',status_detail:'accredited',total_paid_amount:'42691.00'})
+await reconcileOrder(db,env,held.id)
+assert.equal(getLocal(held.id).payment_state,'review')
+assert.equal(stock().stock_on_hand,3)
+for (const digit of ['5', '6', '7', '8']) {
+  const badPrice = payload(digit, 'a', { expected_subtotal_minor: 1 })
+  assert.equal((await doCheckout('POST', { body: badPrice, headers: { 'CF-Connecting-IP': '192.0.2.3' } })).status, 409)
+}
+assert.equal((await doCheckout('POST', {
+  body: payload('9', 'b'), headers: { 'CF-Connecting-IP': '192.0.2.3' }
+})).status, 429)
+assert.equal(orderCount(), 2)
+assert.equal(sql.prepare('PRAGMA quick_check').get().quick_check,'ok')
+console.log('L7 SQLite + Functions: flags, origen, cotización, concurrencia, recuperación, seguimiento, webhook, expiración, devolución y límites verificados')

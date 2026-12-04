@@ -1,6 +1,6 @@
 import { catalogGate,json,readSmallJson } from '../../../server/commerce/http.js'
 import { adminIdentity } from '../../../server/commerce/access.js'
-import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder } from '../../../server/commerce/operations.js'
+import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
 
 export async function onRequest(context) {
   const blocked = catalogGate(context)
@@ -28,6 +28,10 @@ export async function onRequest(context) {
   if (!validateOperation(body)) return json({error:'invalid_request'},400)
   try {
     if (body.action === 'reconcile') return json(await reconcileOrder(db,env,body.id))
+    if (body.action === 'recover_checkout') {
+      const order = await recoverCheckout(db, env, body)
+      return order ? json(order) : json({ error: 'order_conflict' }, 409)
+    }
     const changed = await applyOperation(db,body,actor.subject)
     return changed ? json(await orderDetail(db,body.id)) : json({error:'order_conflict'},409)
   } catch { return json({error:'operations_unavailable'},503) }

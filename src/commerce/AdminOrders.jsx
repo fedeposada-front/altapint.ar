@@ -16,6 +16,7 @@ async function request(query='',body,signal){
 }
 function Detail({data,onChange,onReload}){
   const {order,items,events}=data
+  const [providerId,setProviderId]=useState('')
   const [carrier,setCarrier]=useState(order.carrier||'')
   const [tracking,setTracking]=useState(order.tracking_code||'')
   const [note,setNote]=useState('')
@@ -27,7 +28,7 @@ function Detail({data,onChange,onReload}){
     if(busy)return
     setBusy(true);setError('');setNotice('')
     try{
-      const value=await request('',{id:order.id,action,...(action==='reconcile'?{}:{revision:order.ops_revision}),...extra})
+      const value=await request('',{id:order.id,action,...(['reconcile','recover_checkout'].includes(action)?{}:{revision:order.ops_revision}),...extra})
       if(value.order?.id!==order.id)throw new Error('Respuesta inválida.')
       onChange(value);setNotice(action==='reconcile'?'Consulta al proveedor realizada. Revisá el estado actual.':'Operación registrada.')
       setNote('')
@@ -48,6 +49,10 @@ function Detail({data,onChange,onReload}){
       {paid&&order.fulfillment_state==='unfulfilled'&&<button type="button" className={button} disabled={busy} onClick={()=>act('prepare')}>Preparar pedido</button>}
       {paid&&order.fulfillment_state==='processing'&&(order.fulfillment_method==='pickup'||(order.carrier&&order.tracking_code))&&<button type="button" className={button} disabled={busy} onClick={()=>{if(window.confirm('¿Confirmás el despacho o retiro?'))act('fulfill')}}>Confirmar despacho / retiro</button>}
     </div>
+    {order.checkout_started_at && !order.provider_order_id && <form className="space-y-2" onSubmit={e=>{e.preventDefault();act('recover_checkout',{provider_order_id:providerId.trim()})}}>
+      <label className="block text-sm">ID de la orden verificada en Mercado Pago<input className={input} value={providerId} maxLength={83} required onChange={e=>setProviderId(e.target.value)}/></label>
+      <button className={button} disabled={busy}>Vincular y conciliar</button>
+    </form>}
     {!!order.payment_signal&&<p role="status" className="text-sm">Notificación de pago pendiente de conciliación.</p>}
     {paid&&order.fulfillment_method==='delivery'&&['processing','fulfilled'].includes(order.fulfillment_state)&&<form className="space-y-2" onSubmit={e=>{e.preventDefault();act('tracking',{carrier,tracking_code:tracking})}}>
       <label className="block text-sm">Transportista<input className={input} value={carrier} maxLength={80} required onChange={e=>setCarrier(e.target.value)}/></label>

@@ -25,5 +25,5 @@ export async function signedOrderId(request,secret,now = Date.now()) {
 }
 export async function recordPaymentSignal(db,providerId) {
   // Coalesce by linked order, never store arbitrary bodies or signatures.
-  return db.prepare('INSERT INTO commerce_payment_signals (order_id,signal_token) SELECT id,? FROM commerce_orders WHERE provider_order_id = ? ON CONFLICT(order_id) DO UPDATE SET signal_token = excluded.signal_token,received_at = CURRENT_TIMESTAMP RETURNING order_id').bind(crypto.randomUUID(),providerId).first()
+  return db.prepare('INSERT INTO commerce_payment_signals (order_id,signal_token) SELECT id,? FROM commerce_orders WHERE provider_order_id = ? ON CONFLICT(order_id) DO UPDATE SET signal_token = excluded.signal_token,received_at = CURRENT_TIMESTAMP RETURNING order_id,signal_token').bind(crypto.randomUUID(),providerId).first()
 }

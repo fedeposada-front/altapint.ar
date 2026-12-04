@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CheckoutForm } from './Checkout.jsx'
 import { commercialEnabled } from './useCommercialCatalog.js'
 
 const storageKey = 'altapint-cart-v1'
@@ -74,7 +75,9 @@ export default function Cart({ cart, products, onClose }) {
       {!current.quote && !current.error && <p role="status">Consultando precios y stock…</p>}
       {current.error && <p role="alert">No se pudo verificar el carrito. <button type="button" className="ap-text-link" onClick={() => setRetry(n=>n+1)}>Reintentar</button></p>}
       {current.quote && <p className="text-lg">Subtotal: {money(current.quote.subtotal_minor)}</p>}
-      <p className="text-sm text-neutral-600">Envío a confirmar. El carrito no reserva productos. La compra online todavía no está habilitada.</p>
+      {current.quote?.checkout_available && Number.isSafeInteger(current.quote.subtotal_minor)
+        ? <CheckoutForm items={cart.items} subtotal={current.quote.subtotal_minor} />
+        : <p className="text-sm text-neutral-600">Envío a confirmar. El carrito no reserva productos. La compra online todavía no está habilitada.</p>}
     </div>}
   </section>
 }

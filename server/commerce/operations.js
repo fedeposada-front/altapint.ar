@@ -1,6 +1,6 @@
-import { reconcileProviderOrder } from './mercadopago.js'
+import { attachProviderOrder, getProviderOrder, matchesOrder, reconcileProviderOrder } from './mercadopago.js'
 
-const fields = 'id,currency,subtotal_minor,shipping_minor,total_minor,fulfillment_method,payment_state,inventory_state,fulfillment_state,provider_order_id,created_at,updated_at,ops_revision,carrier,tracking_code,return_state,return_note'
+const fields = 'id,currency,subtotal_minor,shipping_minor,total_minor,fulfillment_method,payment_state,inventory_state,fulfillment_state,provider_order_id,created_at,updated_at,ops_revision,carrier,tracking_code,return_state,return_note,checkout_started_at'
 export const validOrderId = id => typeof id === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)
 const paymentStates = ['reserved','pending','paid','canceled','review']
 const clean = (v,max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max && !/[\u0000-\u001f\u007f]/.test(v)
@@ -8,6 +8,8 @@ const exact = (obj,keys) => !!obj && typeof obj === 'object' && !Array.isArray(o
 
 export function validateOperation(body) {
   if (!body || !validOrderId(body.id)) return false
+  if (body.action === 'recover_checkout') return exact(body,['id','action','provider_order_id']) &&
+    typeof body.provider_order_id === 'string' && /^ORD[A-Z0-9]{5,80}$/i.test(body.provider_order_id)
   if (body.action === 'reconcile') return exact(body,['id','action'])
   if (!Number.isSafeInteger(body.revision) || body.revision < 0 || body.revision >= 9007199254740990) return false
   const common = ['id','action','revision']
@@ -63,8 +65,28 @@ export async function reconcileOrder(db,env,id) {
   const row = await db.prepare('SELECT provider_order_id FROM commerce_orders WHERE id = ?').bind(id).first()
   if (!row?.provider_order_id) throw new Error('provider_not_linked')
   const signal = await db.prepare('SELECT signal_token FROM commerce_payment_signals WHERE order_id = ?').bind(id).first()
-  await reconcileProviderOrder(db,env,row.provider_order_id)
-  // A newer signal arriving while GET is in flight must not be removed.
-  if (signal) await db.prepare('DELETE FROM commerce_payment_signals WHERE order_id = ? AND signal_token = ?').bind(id,signal.signal_token).run()
+  await reconcilePaymentSignal(db, env, id, row.provider_order_id, signal?.signal_token)
   return orderDetail(db,id)
+}
+
+export async function reconcilePaymentSignal(db, env, id, providerId, signalToken) {
+  await reconcileProviderOrder(db, env, providerId)
+  // A newer signal arriving while GET is in flight must not be removed.
+  if (signalToken) await db.prepare('DELETE FROM commerce_payment_signals WHERE order_id = ? AND signal_token = ?').bind(id,signalToken).run()
+}
+
+// Administrators supply an ID found in the provider account. The authenticated
+// provider read must identify this exact held order before it can be linked.
+export async function recoverCheckout(db, env, { id, provider_order_id: providerId }) {
+  if (env.COMMERCE_RECONCILE_ENABLED !== '1') throw new Error('reconciliation_disabled')
+  const order = await db.prepare('SELECT * FROM commerce_orders WHERE id = ? AND checkout_started_at IS NOT NULL')
+    .bind(id).first()
+  if (!order || (order.provider_order_id && order.provider_order_id !== providerId)) return null
+  if (!order.provider_order_id) {
+    const remote = await getProviderOrder(env, providerId)
+    if (!matchesOrder(remote, order, env.MP_SELLER_ID)) return null
+    const attached = await attachProviderOrder(db, id, providerId, remote.checkout_url ?? null)
+    if (!attached) return null
+  }
+  return reconcileOrder(db, env, id)
 }

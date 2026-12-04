@@ -48,7 +48,11 @@ export async function createProviderOrder(env, order, items) {
   const remote = await call(env, api, { method: 'POST', headers: {
     'Content-Type': 'application/json', 'X-Idempotency-Key': order.id
   }, body: JSON.stringify({ type: 'online', processing_mode: 'manual',
-    external_reference: order.id, total_amount: decimalAmount(order.total_minor), items: lines }) })
+    currency: 'ARS', payer: { email: JSON.parse(order.fulfillment_snapshot).email },
+    external_reference: order.id, total_amount: decimalAmount(order.total_minor), items: lines,
+    config: { online: { success_url: env.COMMERCE_ORIGIN + '/pedido',
+      pending_url: env.COMMERCE_ORIGIN + '/pedido', failure_url: env.COMMERCE_ORIGIN + '/pedido',
+      auto_return: 'all' } } }) })
   if (!matchesOrder(remote, order, env.MP_SELLER_ID)) throw new Error('payment_order_mismatch')
   return { provider_order_id: remote.id, checkout_url: checkoutUrl(remote.checkout_url) }
 }
@@ -61,10 +65,10 @@ export async function getProviderOrder(env, id) {
 }
 
 // The caller must persist the provider ID before giving its URL to the buyer.
-export async function attachProviderOrder(db, orderId, providerOrderId) {
+export async function attachProviderOrder(db, orderId, providerOrderId, url = null) {
   if (typeof providerOrderId !== 'string' || !providerId.test(providerOrderId)) throw new Error('invalid_provider_order')
-  return db.prepare("UPDATE commerce_orders SET provider_order_id = ?, payment_state = 'pending', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND payment_state IN ('reserved','pending') AND inventory_state = 'held' AND (provider_order_id IS NULL OR provider_order_id = ?) RETURNING id")
-    .bind(providerOrderId, orderId, providerOrderId).first()
+  return db.prepare("UPDATE commerce_orders SET provider_order_id = ?, checkout_url = COALESCE(?, checkout_url), payment_state = 'pending', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND payment_state IN ('reserved','pending') AND inventory_state = 'held' AND (provider_order_id IS NULL OR provider_order_id = ?) RETURNING id")
+    .bind(providerOrderId, url === null ? null : checkoutUrl(url), orderId, providerOrderId).first()
 }
 
 // Provider GET, not the browser return or webhook body, authorizes settlement.
@@ -76,7 +80,9 @@ export function verifiedTransition(remote, local, sellerId) {
     return local.inventory_state === 'held' ? ['paid','consumed']
       : local.inventory_state === 'consumed' ? ['paid','consumed'] : ['review','released']
   }
-  if (remote.status === 'canceled' && remote.status_detail === 'canceled' && amountMinor(remote.total_paid_amount) === 0) {
+  const terminalUnpaid = (remote.status === 'canceled' && remote.status_detail === 'canceled') ||
+    (remote.status === 'expired' && remote.status_detail === 'expired')
+  if (terminalUnpaid && amountMinor(remote.total_paid_amount) === 0) {
     return local.inventory_state === 'held' ? ['canceled','released']
       : local.inventory_state === 'released' ? ['canceled','released'] : ['review','consumed']
   }

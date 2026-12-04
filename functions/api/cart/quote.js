@@ -1,4 +1,5 @@
 import { catalogGate, json, readSmallJson } from '../../../server/commerce/http.js'
+import { enabledCheckoutOptions } from '../../../server/commerce/checkout.js'
 import { normalizeCart, quoteCart } from '../../../server/commerce/orders.js'
 
 export async function onRequest(context) {
@@ -15,7 +16,7 @@ export async function onRequest(context) {
   } catch { return json({ error: 'invalid_cart' }, 400) }
   try {
     const quote = await quoteCart(env.COMMERCE_DB, items)
-    // No route to create reservations or payments is exposed in this source-only lot.
-    return json({ ...quote, reservable: undefined, checkout_available: false, shipping_minor: null })
+    const { reservable, ...totals } = quote
+    return json({ ...totals, checkout_available: reservable && enabledCheckoutOptions(env).length > 0, shipping_minor: null })
   } catch { return json({ error: 'catalog_unavailable' }, 503) }
 }

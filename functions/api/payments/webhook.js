@@ -1,4 +1,5 @@
 import { catalogGate,json } from '../../../server/commerce/http.js'
+import { reconcilePaymentSignal } from '../../../server/commerce/operations.js'
 import { signedOrderId,recordPaymentSignal } from '../../../server/commerce/webhook.js'
 
 export async function onRequest(context) {
@@ -12,6 +13,10 @@ export async function onRequest(context) {
   try {
     const recorded = await recordPaymentSignal(env.COMMERCE_DB,id)
     // An event before the provider ID was linked must be retried, not lost.
-    return recorded ? json({received:true}) : json({error:'order_not_linked'},503)
+    if (!recorded) return json({error:'order_not_linked'},503)
+    if (env.COMMERCE_RECONCILE_ENABLED === '1') {
+      await reconcilePaymentSignal(env.COMMERCE_DB, env, recorded.order_id, id, recorded.signal_token)
+    }
+    return json({received:true})
   } catch { return json({error:'webhook_unavailable'},503) }
 }

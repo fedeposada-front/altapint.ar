@@ -36,37 +36,43 @@ export async function quoteCart(db, items) {
   return { currency: 'ARS', lines, subtotal_minor: subtotal, reservable: lines.every(l => l.status === 'available') && Number.isSafeInteger(subtotal) }
 }
 
-async function hash(value) {
+export async function hash(value) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('')
 }
 
 // Internal service only. Call with an authorized, server-calculated fulfillment
-// option, never a price or shipping fee taken from a client. No HTTP route yet.
-export async function reserveOrder(db, { items, idempotencyKey, expectedSubtotal, fulfillment }) {
+// option, never a price or shipping fee taken from a client.
+export async function reserveOrder(db, { items, idempotencyKey, expectedSubtotal, fulfillment, trackingToken }) {
   const cart = normalizeCart(items)
   if (typeof idempotencyKey !== 'string' || !/^[a-f0-9]{64}$/.test(idempotencyKey) ||
       !Number.isSafeInteger(expectedSubtotal) || expectedSubtotal < 1 ||
       !fulfillment || !['pickup','delivery'].includes(fulfillment.method) ||
       !Number.isSafeInteger(fulfillment.fee_minor) || fulfillment.fee_minor < 0 || fulfillment.fee_minor > 99999999999 ||
       typeof fulfillment.snapshot !== 'string' || !fulfillment.snapshot || fulfillment.snapshot.length > 4096) throw new Error('invalid_order')
+  if (trackingToken !== undefined && (typeof trackingToken !== 'string' || !/^[a-f0-9]{64}$/.test(trackingToken))) throw new Error('invalid_order')
+  const trackingHash = trackingToken === undefined ? null : await hash(trackingToken)
   const idempotencyHash = await hash(idempotencyKey)
   const requestHash = await hash(JSON.stringify([cart,expectedSubtotal,fulfillment.method,fulfillment.fee_minor,fulfillment.snapshot]))
   const existing = () => db.prepare('SELECT * FROM commerce_orders WHERE idempotency_hash = ?').bind(idempotencyHash).first()
   function same(row) {
-    if (row.request_hash !== requestHash) throw new Error('idempotency_conflict')
+    if (row.request_hash !== requestHash || row.tracking_hash !== trackingHash) throw new Error('idempotency_conflict')
     return row
   }
   const found = await existing()
   if (found) return same(found)
   const quote = await quoteCart(db, cart)
-  if (!quote.reservable || quote.subtotal_minor !== expectedSubtotal) throw new Error('stock_or_price_changed')
+  if (!quote.reservable || quote.subtotal_minor !== expectedSubtotal) {
+    const winner = await existing()
+    if (winner) return same(winner)
+    throw new Error('stock_or_price_changed')
+  }
   const id = crypto.randomUUID()
   const total = quote.subtotal_minor + fulfillment.fee_minor
   if (!Number.isSafeInteger(total)) throw new Error('invalid_total')
   const statements = [
-    db.prepare('INSERT INTO commerce_orders (id,idempotency_hash,request_hash,subtotal_minor,shipping_minor,total_minor,fulfillment_method,fulfillment_snapshot) VALUES (?,?,?,?,?,?,?,?)')
-      .bind(id,idempotencyHash,requestHash,quote.subtotal_minor,fulfillment.fee_minor,total,fulfillment.method,fulfillment.snapshot),
+    db.prepare('INSERT INTO commerce_orders (id,idempotency_hash,request_hash,subtotal_minor,shipping_minor,total_minor,fulfillment_method,fulfillment_snapshot,tracking_hash) VALUES (?,?,?,?,?,?,?,?,?)')
+      .bind(id,idempotencyHash,requestHash,quote.subtotal_minor,fulfillment.fee_minor,total,fulfillment.method,fulfillment.snapshot,trackingHash),
     ...quote.lines.map(line => db.prepare('INSERT INTO commerce_order_items (order_id,sku,title,quantity,unit_price_minor) VALUES (?,?,?,?,?)')
       .bind(id,line.sku,line.title,line.quantity,line.unit_price_minor))
   ]
