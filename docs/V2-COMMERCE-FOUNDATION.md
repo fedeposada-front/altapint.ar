@@ -127,3 +127,9 @@ AGENTS.md sigue normativo. No crear documentación adicional, repositorios o ram
 - Pendientes de acreditar: migraciones remotas, origen y audiencia de Access para la aplicación, acceso autenticado a administración y cobertura de hosts alternativos; aplicación de prueba de Mercado Pago, credencial compatible, entrega del webhook y compra completa. Checkout permanece deshabilitado.
 
 - El despliegue Preview de `d27ae97` generó https://b220a3e0.altapint-ar.pages.dev/ y producción siguió en `7f645a8`. D1 Studio aplicó los cinco archivos SQL versionados en una transacción (30/30 sentencias) exclusivamente sobre `altapint-commerce-sandbox`. Se verificaron las tablas y triggers con `sqlite_schema`. La ejecución fue por Studio, por lo que no se registró en el historial de Wrangler. No reaplicar las migraciones sobre esa base.
+
+### Validación editorial y comercial — 2026-12-07
+
+- En Chromium sobre `8ce7a03` en modo `editorial-preview`, se revisó el encuadre y la jerarquía del hero en escritorio y móvil. A 390, 768 y 1440 px, el ancho del documento coincidió con el viewport. No se registraron excepciones de página ni fallos de imagen entre las que terminaron de cargar. Agregar una unidad actualizó el carrito y mostró el acceso a checkout en los tres tamaños. Alcance local y simulado.
+- D1 remota (consulta de solo lectura): 12 SKU, 0 con ventas habilitadas, 0 pedidos y 0 señales de pago.
+- Mercado Pago Developers abrió con la cuenta ALTAPINT.AR. Integraciones indica que aún no hay aplicaciones. Al elegir Crear aplicación, el proveedor exigió verificar la titularidad por el canal registrado. El alta, la comprobación de credenciales, el webhook y la compra de prueba quedaron pendientes. Se preservó el bloqueo de checkout. La preview de Pages pidió autenticación propia de Access; la validación administrativa autenticada sigue pendiente.
