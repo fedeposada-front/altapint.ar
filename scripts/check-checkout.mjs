@@ -7,6 +7,9 @@ const load = name => import(pathToFileURL(resolve(name)))
 const { onRequest: checkout } = await load('functions/api/checkout/index.js')
 const { onRequest: quote } = await load('functions/api/cart/quote.js')
 const { onRequest: webhook } = await load('functions/api/payments/webhook.js')
+const { sandboxOrigin } = await load('server/commerce/mercadopago.js')
+const { hash } = await load('server/commerce/orders.js')
+const { onRequest: adminOrders } = await load('functions/api/admin/orders.js')
 const { recoverCheckout, reconcileOrder } = await load('server/commerce/operations.js')
 const sql = new DatabaseSync(':memory:')
 for (const migration of (await readdir('migrations')).sort()) sql.exec(await readFile('migrations/' + migration,'utf8'))
@@ -33,7 +36,8 @@ const db = {
     }
   }
 }
-const origin = 'https://fixture.invalid'
+const origin = sandboxOrigin
+const testToken = 'APP_USR-fixture'
 const sku = 'acuario-cian-lima'
 const getLocal = id => sql.prepare('SELECT * FROM commerce_orders WHERE id=?').get(id)
 const stock = () => sql.prepare('SELECT stock_on_hand,stock_reserved FROM catalog_skus WHERE sku=?').get(sku)
@@ -42,7 +46,7 @@ const env = {
   COMMERCE_ORIGIN: origin, COMMERCE_DB: db, COMMERCE_CATALOG_ENABLED: '1',
   COMMERCE_CHECKOUT_ENABLED: '1', COMMERCE_OPERATIONS_ENABLED: '1', COMMERCE_WEBHOOK_ENABLED: '1',
   COMMERCE_RECONCILE_ENABLED: '1', COMMERCE_CHECKOUT_RATE_SECRET: 'fixture-rate-secret'.repeat(3),
-  MP_ACCESS_TOKEN: 'TEST-fixture', MP_SELLER_ID: '123', MP_WEBHOOK_SECRET: 'fixture-webhook',
+  MP_ACCESS_TOKEN: testToken, MP_TEST_ACCESS_TOKEN_SHA256: await hash(testToken), MP_SELLER_ID: '123', MP_WEBHOOK_SECRET: 'fixture-webhook',
   COMMERCE_FULFILLMENT_OPTIONS: JSON.stringify([
     { id: 'fixture-pickup', method: 'pickup', label: 'Retiro de prueba', fee_minor: 0, instructions: 'Fixture aislado' },
     { id: 'fixture-delivery', method: 'delivery', label: 'Envío de prueba', fee_minor: 100, instructions: 'Fixture aislado', postal_codes: ['1234'] }
@@ -64,11 +68,21 @@ const payload = (a, b, options = {}) => ({ items, option: 'fixture-pickup', emai
 const quoteRequest = current => quote({ request: req('/api/cart/quote', 'POST', { body: { items } }), env:current })
 const provider = new Map()
 let postCount = 0
+let identityCount = 0
+let seller = { id: 123, site_id: 'MLA' }
 let loseResponse = false
 let badMatch = false
 globalThis.fetch = async (url, options) => {
   assert.equal(new URL(url).origin,'https://api.mercadopago.com')
+  if (url.endsWith('/users/me')) {
+    identityCount++
+    assert.equal(options.method ?? 'GET','GET')
+    assert.equal(options.redirect,'error')
+    return seller ? Response.json(seller) : new Response(null,{status:401})
+  }
   if (options.method === 'POST') {
+    assert.ok(identityCount > postCount)
+    assert.equal(options.headers.Authorization,'Bearer ' + testToken)
     postCount++
     const data = JSON.parse(options.body)
     assert.equal(data.currency,'ARS')
@@ -93,13 +107,37 @@ async function notify(providerId) {
   const manifest = 'id:' + providerId.toLowerCase() + ';request-id:fixture;ts:' + ts + ';'
   const key = await crypto.subtle.importKey('raw',Buffer.from(env.MP_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign'])
   const signature = Buffer.from(await crypto.subtle.sign('HMAC',key,Buffer.from(manifest))).toString('hex')
-  return webhook({ env, request:req('/api/payments/webhook?data.id='+providerId,'POST',{
-    headers:{'x-request-id':'fixture','x-signature':'ts='+ts+',v1='+signature}
+  return webhook({ env, request:new Request(origin + '/api/payments/webhook?data.id='+providerId,{
+    method:'POST', headers:{'x-request-id':'fixture','x-signature':'ts='+ts+',v1='+signature}
   }) })
 }
 assert.equal((await doCheckout('GET',{},{})).status,503)
 assert.equal((await doCheckout('GET',{}, {...env,COMMERCE_CHECKOUT_ENABLED:'0'})).status,503)
-assert.equal((await doCheckout('POST',{body:payload('1','2')}, {...env,MP_ACCESS_TOKEN:'APP_USR-fixture'})).status,503)
+assert.equal((await adminOrders({env,request:req('/api/admin/orders?verify_payment=1')})).status,403)
+assert.equal(identityCount,0)
+assert.equal((await doCheckout('POST',{body:payload('1','2')}, {...env,MP_TEST_ACCESS_TOKEN_SHA256:undefined})).status,503)
+assert.equal((await doCheckout('POST',{body:payload('1','2')}, {...env,MP_ACCESS_TOKEN:'APP_USR-live-fixture'})).status,503)
+const otherOrigin = 'https://altapint-ar.pages.dev'
+assert.equal((await checkout({
+  request: new Request(otherOrigin + '/api/checkout'),
+  env: {...env,COMMERCE_ORIGIN:otherOrigin}
+})).status,503)
+assert.equal(identityCount,0)
+for (const unverifiedSeller of [{id:999,site_id:'MLA'}, {id:123,site_id:'MLB'}, null]) {
+  seller = unverifiedSeller
+  assert.equal((await doCheckout('POST',{
+    body:payload('1','2'), headers:{'CF-Connecting-IP':'192.0.2.9'}
+  })).status,503)
+}
+seller = {id:123,site_id:'MLA'}
+assert.equal(postCount,0)
+assert.equal(orderCount(),0)
+assert.equal((await webhook({env, request:req('/api/payments/webhook','GET')})).status,405)
+assert.equal((await webhook({env, request:req('/api/payments/webhook/','POST')})).status,404)
+assert.equal((await webhook({env, request:req('/api/payments/webhook','POST')})).status,401)
+assert.equal((await webhook({env, request:new Request(otherOrigin + '/api/payments/webhook',{
+  method:'POST'
+})})).status,503)
 assert.equal((await doCheckout('POST',{body:payload('1','2'),headers:{Origin:'https://other.invalid'}})).status,403)
 assert.equal((await quoteRequest(env)).status,200)
 assert.equal((await (await quoteRequest(env)).json()).checkout_available,false)

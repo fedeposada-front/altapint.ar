@@ -1,5 +1,5 @@
 import { hash, orderItems, reserveOrder } from './orders.js'
-import { attachProviderOrder, createProviderOrder } from './mercadopago.js'
+import { attachProviderOrder, hasSandboxCredentials, prepareProviderCheckout } from './mercadopago.js'
 
 export const validCode = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
 const clean = (value, max) => typeof value === 'string' && value.trim().length > 0 &&
@@ -25,8 +25,7 @@ function checkoutOptions(env) {
 }
 
 export function enabledCheckoutOptions(env) {
-  if (env.COMMERCE_CHECKOUT_ENABLED !== '1' || !env.MP_ACCESS_TOKEN?.startsWith('TEST-') ||
-      !env.MP_SELLER_ID || !env.COMMERCE_CHECKOUT_RATE_SECRET ||
+  if (env.COMMERCE_CHECKOUT_ENABLED !== '1' || !hasSandboxCredentials(env) || !env.COMMERCE_CHECKOUT_RATE_SECRET ||
       env.COMMERCE_CHECKOUT_RATE_SECRET.length < 32) return []
   return checkoutOptions(env)
 }
@@ -79,12 +78,15 @@ export async function startCheckout(db, env, options, body, request) {
   const existing = await db.prepare('SELECT id FROM commerce_orders WHERE idempotency_hash = ? AND tracking_hash = ?')
     .bind(await hash(body.idempotency_key), await hash(body.tracking_token)).first()
   if (!existing && !await checkoutAdmission(db, env, request)) throw new Error('checkout_limit')
+  // Check the pinned test token and its seller before holding inventory.
+  const verifiedCheckout = existing ? null : await prepareProviderCheckout(env)
   const order = await reserveOrder(db, {
     items: body.items, idempotencyKey: body.idempotency_key, trackingToken: body.tracking_token,
     expectedSubtotal: body.expected_subtotal_minor, fulfillment
   })
   if (order.checkout_started_at || order.provider_order_id) return trackCheckout(db, body.tracking_token)
 
+  const createProviderOrder = verifiedCheckout ?? await prepareProviderCheckout(env)
   const items = await orderItems(db, order.id)
 
   // Claim before sending. A crash or ambiguous provider response leaves a held
@@ -94,7 +96,7 @@ export async function startCheckout(db, env, options, body, request) {
       AND payment_state = 'reserved' AND inventory_state = 'held' RETURNING id`).bind(order.id).first()
   if (!claim) return trackCheckout(db, body.tracking_token)
   try {
-    const remote = await createProviderOrder(env, order, items)
+    const remote = await createProviderOrder(order, items)
     await attachProviderOrder(db, order.id, remote.provider_order_id, remote.checkout_url)
   } catch {
     // The provider may have committed the order. The tracking response remains

@@ -1,4 +1,5 @@
 import { catalogGate,json,readSmallJson } from '../../../server/commerce/http.js'
+import { prepareProviderCheckout } from '../../../server/commerce/mercadopago.js'
 import { adminIdentity } from '../../../server/commerce/access.js'
 import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
 
@@ -14,6 +15,12 @@ export async function onRequest(context) {
   const db = env.COMMERCE_DB
   if (request.method === 'GET') {
     const params = new URL(request.url).searchParams
+    if (params.get('verify_payment') === '1') {
+      try {
+        await prepareProviderCheckout(env)
+        return json({sandbox_credentials_verified:true})
+      } catch { return json({error:'sandbox_credentials_unverified'},503) }
+    }
     const id = params.get('id')
     const filter = params.get('payment') || ''
     const offset = params.get('offset') || '0'

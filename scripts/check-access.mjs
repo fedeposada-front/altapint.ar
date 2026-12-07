@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { onRequest as adminOrders } from '../functions/api/admin/orders.js'
+import { sandboxOrigin } from '../server/commerce/mercadopago.js'
+import { hash } from '../server/commerce/orders.js'
 import { adminIdentity } from '../server/commerce/access.js'
 
 const issuer = 'https://fixture.cloudflareaccess.com'
@@ -12,7 +15,15 @@ const algorithm = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048,
 const keys = await crypto.subtle.generateKey(algorithm, true, ['sign', 'verify'])
 const publicKey = await crypto.subtle.exportKey('jwk', keys.publicKey)
 const kid = 'fixture-public-key'
-globalThis.fetch = async url => {
+const testToken = 'APP_USR-fixture'
+let identityCalls = 0
+globalThis.fetch = async (url, options) => {
+  if (url === 'https://api.mercadopago.com/users/me') {
+    assert.equal(options.method ?? 'GET', 'GET')
+    assert.equal(options.headers.Authorization, 'Bearer ' + testToken)
+    identityCalls++
+    return Response.json({ id: 123, site_id: 'MLA' })
+  }
   assert.equal(url, issuer + '/cdn-cgi/access/certs')
   return Response.json({ keys: [{ ...publicKey, kid, alg: 'RS256', use: 'sig' }] })
 }
@@ -47,4 +58,19 @@ assert.equal(await adminIdentity(request(await sign({}, { kid: 'other-key' })), 
 const [header, payload, signature] = signed.split('.')
 const wrongSignature = (signature[0] === 'A' ? 'B' : 'A') + signature.slice(1)
 assert.equal(await adminIdentity(request([header, payload, wrongSignature].join('.')), env), null)
+const diagnosticsEnv = { ...env, COMMERCE_ORIGIN: sandboxOrigin, COMMERCE_DB: {},
+  COMMERCE_CATALOG_ENABLED: '1', COMMERCE_OPERATIONS_ENABLED: '1', COMMERCE_CHECKOUT_ENABLED: '0',
+  MP_ACCESS_TOKEN: testToken, MP_TEST_ACCESS_TOKEN_SHA256: await hash(testToken), MP_SELLER_ID: '123'
+}
+const diagnostic = (token, configuration = diagnosticsEnv) => adminOrders({
+  env: configuration,
+  request: new Request(sandboxOrigin + '/api/admin/orders?verify_payment=1', {
+    headers: token ? { 'cf-access-jwt-assertion': token } : {}
+  })
+})
+assert.equal((await diagnostic()).status, 403)
+assert.equal((await diagnostic(signed, { ...diagnosticsEnv, MP_ACCESS_TOKEN: 'APP_USR-other' })).status, 503)
+assert.equal(identityCalls, 0)
+assert.deepEqual(await (await diagnostic(signed)).json(), { sandbox_credentials_verified: true })
+assert.equal(identityCalls, 1)
 console.log('Access local: JWT válido aceptado, token ausente, firma alterada y claims ajenos rechazados.')

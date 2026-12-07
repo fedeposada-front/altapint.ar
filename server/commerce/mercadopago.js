@@ -1,5 +1,8 @@
 // Checkout Pro Orders API only. Server-side, never called from the browser.
+import { hash } from './orders.js'
+
 const api = 'https://api.mercadopago.com/v1/orders'
+export const sandboxOrigin = 'https://v2-commerce-foundation.altapint-ar.pages.dev'
 const providerId = /^ORD[A-Z0-9]{5,80}$/i
 
 export function decimalAmount(minor) {
@@ -25,41 +28,65 @@ function checkoutUrl(value) {
   if (url.origin !== 'https://www.mercadopago.com.ar' || !url.pathname.startsWith('/checkout/') || url.username || url.password) throw new Error('invalid_checkout_url')
   return url.href
 }
-async function call(env, url, options = {}) {
-  if (!env.MP_ACCESS_TOKEN || !env.MP_SELLER_ID) throw new Error('payment_not_configured')
+export function hasSandboxCredentials(env) {
+  return env.COMMERCE_ORIGIN === sandboxOrigin &&
+    typeof env.MP_ACCESS_TOKEN === 'string' && /^(TEST-|APP_USR-)[A-Za-z0-9_-]+$/.test(env.MP_ACCESS_TOKEN) &&
+    typeof env.MP_TEST_ACCESS_TOKEN_SHA256 === 'string' && /^[a-f0-9]{64}$/.test(env.MP_TEST_ACCESS_TOKEN_SHA256) &&
+    typeof env.MP_SELLER_ID === 'string' && /^[1-9][0-9]{0,19}$/.test(env.MP_SELLER_ID)
+}
+
+async function sandboxToken(env) {
+  if (!hasSandboxCredentials(env)) throw new Error('payment_not_configured')
+  const token = env.MP_ACCESS_TOKEN
+  if (await hash(token) !== env.MP_TEST_ACCESS_TOKEN_SHA256) throw new Error('payment_credential_mismatch')
+  return token
+}
+
+async function call(token, url, options = {}) {
   const response = await fetch(url, {
     ...options, redirect: 'error', signal: AbortSignal.timeout(10000),
-    headers: { Accept: 'application/json', Authorization: 'Bearer ' + env.MP_ACCESS_TOKEN,
+    headers: { Accept: 'application/json', Authorization: 'Bearer ' + token,
       ...(options.headers || {}) }
   })
   if (!response.ok) throw new Error('payment_provider_unavailable')
   return response.json()
 }
 
+export async function prepareProviderCheckout(env) {
+  const token = await sandboxToken(env)
+  const sellerId = env.MP_SELLER_ID
+  const seller = await call(token, 'https://api.mercadopago.com/users/me')
+  const id = seller?.id
+  if ((typeof id !== 'string' && !Number.isSafeInteger(id)) || String(id) !== sellerId || seller.site_id !== 'MLA') {
+    throw new Error('payment_seller_mismatch')
+  }
+  return (order, items) => createProviderOrder(token, sellerId, order, items)
+}
+
 // Called only after durable reservation and fulfillment confirmation.
 // Retry MUST use the same local UUID and immutable snapshot; unknown outcome
 // is not permission to create a new order or release stock.
-export async function createProviderOrder(env, order, items) {
+async function createProviderOrder(token, sellerId, order, items) {
   if (order.inventory_state !== 'held' || order.payment_state !== 'reserved' || !items.length) throw new Error('invalid_order_state')
   const lines = items.map(i => ({ title: i.title, quantity: i.quantity, unit_price: decimalAmount(i.unit_price_minor) }))
   const subtotal = items.reduce((sum,i) => sum + i.quantity * i.unit_price_minor, 0)
   if (subtotal !== order.subtotal_minor || subtotal + order.shipping_minor !== order.total_minor) throw new Error('order_total_mismatch')
   if (order.shipping_minor > 0) lines.push({ title: 'Envío', quantity: 1, unit_price: decimalAmount(order.shipping_minor) })
-  const remote = await call(env, api, { method: 'POST', headers: {
+  const remote = await call(token, api, { method: 'POST', headers: {
     'Content-Type': 'application/json', 'X-Idempotency-Key': order.id
   }, body: JSON.stringify({ type: 'online', processing_mode: 'manual',
     currency: 'ARS', payer: { email: JSON.parse(order.fulfillment_snapshot).email },
     external_reference: order.id, total_amount: decimalAmount(order.total_minor), items: lines,
-    config: { online: { success_url: env.COMMERCE_ORIGIN + '/pedido',
-      pending_url: env.COMMERCE_ORIGIN + '/pedido', failure_url: env.COMMERCE_ORIGIN + '/pedido',
+    config: { online: { success_url: sandboxOrigin + '/pedido',
+      pending_url: sandboxOrigin + '/pedido', failure_url: sandboxOrigin + '/pedido',
       auto_return: 'all' } } }) })
-  if (!matchesOrder(remote, order, env.MP_SELLER_ID)) throw new Error('payment_order_mismatch')
+  if (!matchesOrder(remote, order, sellerId)) throw new Error('payment_order_mismatch')
   return { provider_order_id: remote.id, checkout_url: checkoutUrl(remote.checkout_url) }
 }
 
 export async function getProviderOrder(env, id) {
   if (typeof id !== 'string' || !providerId.test(id)) throw new Error('invalid_provider_order')
-  const remote = await call(env, api + '/' + encodeURIComponent(id))
+  const remote = await call(await sandboxToken(env), api + '/' + encodeURIComponent(id))
   if (remote.id !== id) throw new Error('payment_order_mismatch')
   return remote
 }
