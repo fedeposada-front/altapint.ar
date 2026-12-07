@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { editorialPreview } from './useCommercialCatalog.js'
 
 const attemptKey = 'altapint-checkout-attempt'
 const validCode = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
@@ -28,25 +29,40 @@ async function checkoutRequest({ method = 'GET', token, body, signal } = {}) {
   return value
 }
 
-export function CheckoutForm({ items, subtotal }) {
-  const [options, setOptions] = useState([])
+const stockChangedMessage = 'Cambió el precio o la disponibilidad.'
+const previewOptions = [{
+  id: 'preview-pickup', method: 'pickup', label: 'Retiro de ejemplo',
+  instructions: 'Modalidad ilustrativa. Las condiciones de entrega todavía están por confirmar.'
+}]
+
+export function CheckoutForm({ items, subtotal, onRequote }) {
+  const [options, setOptions] = useState(editorialPreview ? previewOptions : [])
+  const [optionsLoading, setOptionsLoading] = useState(!editorialPreview)
+  const [complete, setComplete] = useState(false)
   const [optionId, setOptionId] = useState('')
-  const [attempt, setAttempt] = useState(readAttempt)
+  const [attempt, setAttempt] = useState(() => editorialPreview ? null : readAttempt())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const option = options.find(value => value.id === optionId)
 
   useEffect(() => {
+    if (editorialPreview) return
     const controller = new AbortController()
     checkoutRequest({ signal: controller.signal }).then(({ options }) => {
       if (Array.isArray(options)) setOptions(options)
-    }).catch(() => {})
+    }).catch(() => {}).finally(() => {
+      if (!controller.signal.aborted) setOptionsLoading(false)
+    })
     return () => controller.abort()
   }, [])
 
   async function submit(event) {
     event.preventDefault()
     if (!option || busy) return
+    if (editorialPreview) {
+      setComplete(true)
+      return
+    }
     let current = attempt
     setBusy(true)
     setError('')
@@ -67,30 +83,37 @@ export function CheckoutForm({ items, subtotal }) {
       const messages = {
         invalid_delivery: 'Revisá el código postal y el domicilio para esta opción de envío.',
         invalid_order: 'Revisá los datos de compra e intentá nuevamente.',
-        stock_or_price_changed: 'Cambió el precio o la disponibilidad. Volvé a cotizar el carrito.',
+        stock_or_price_changed: stockChangedMessage,
+        idempotency_conflict: 'Ya hay un intento con otros datos. Consultá el pedido existente antes de volver a comprar.',
         checkout_limit: 'Alcanzaste el límite de intentos. Volvé a intentar en unos minutos.'
       }
       setError(messages[failure.message] ?? 'No se pudo confirmar el pedido. Consultá el seguimiento antes de volver a intentar.')
     } finally { setBusy(false) }
   }
 
-  if (!options.length) return <p className="text-sm text-neutral-600">La compra online todavía no está habilitada.</p>
+  if (optionsLoading) return <p role="status" id="checkout-heading">Consultando opciones de entrega…</p>
+  if (!options.length) return <p id="checkout-heading">La compra online todavía no está habilitada.</p>
   return <form className="max-w-md space-y-3" onSubmit={submit}>
-    <h3 className="text-lg">Datos de compra</h3>
+    <h3 className="ap-checkout-title" id="checkout-heading">Datos de compra</h3>
+    {editorialPreview && <p className="ap-muted">Demostración sin datos personales, reserva ni pago.</p>}
     <label className="block">Entrega<select className="ap-field" required value={optionId} onChange={event => setOptionId(event.target.value)}>
       <option value="">Elegí una opción</option>
-      {options.map(value => <option key={value.id} value={value.id}>{value.label} · {money(value.fee_minor)}</option>)}
+      {options.map(value => <option key={value.id} value={value.id}>{value.label}{!editorialPreview && ' · ' + money(value.fee_minor)}</option>)}
     </select></label>
     {option && <p>{option.instructions}</p>}
-    <label className="block">Correo electrónico<input className="ap-field" type="email" name="email" autoComplete="email" maxLength={254} required /></label>
+    <label className="block">Correo electrónico<input className="ap-field" type="email" name="email" autoComplete={editorialPreview ? "off" : "email"} defaultValue={editorialPreview ? "cliente@example.invalid" : undefined} readOnly={editorialPreview} maxLength={254} required /></label>
     {option?.method === 'delivery' && <>
       <label className="block">Código postal<input className="ap-field" name="postal_code" autoComplete="postal-code" maxLength={8} required /></label>
       <label className="block">Domicilio completo<input className="ap-field" name="address" autoComplete="street-address" maxLength={250} required /></label>
     </>}
-    {option && <p>Total con entrega: {money(subtotal + option.fee_minor)}</p>}
-    <button className="ap-button ap-button-primary" disabled={busy || !option}>Confirmar pedido de prueba</button>
+    {option && !editorialPreview && <p>Total con entrega: {money(subtotal + option.fee_minor)}</p>}
+    <button className="ap-button ap-button-primary" disabled={busy || !option}>{editorialPreview ? "Simular confirmación" : "Confirmar pedido de prueba"}</button>
+    {editorialPreview && complete && <p role="status">Demostración finalizada. No se creó un pedido ni se inició un pago.</p>}
     {attempt && <a className="ap-text-link block" href="/pedido">Consultar el pedido</a>}
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{error}{error === stockChangedMessage && <> <button type="button" className="ap-text-link" onClick={() => {
+      setError('')
+      onRequote()
+    }}>Volver a cotizar</button></>}</p>}
   </form>
 }
 

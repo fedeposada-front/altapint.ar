@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckoutForm } from './Checkout.jsx'
-import { commercialEnabled } from './useCommercialCatalog.js'
+import { commercialEnabled, editorialPreview } from './useCommercialCatalog.js'
 
-const storageKey = 'altapint-cart-v1'
+const storageKey = editorialPreview ? 'altapint-preview-cart-v1' : 'altapint-cart-v1'
 const money = n => n === null ? 'A confirmar' : new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS' }).format(n / 100)
 const labels = { unavailable:'No disponible', unknown_stock:'Stock por confirmar', insufficient_stock:'Stock insuficiente', sales_disabled:'Venta online aún no habilitada', available:'Disponible' }
 
@@ -33,6 +33,8 @@ export function useCart() {
 export default function Cart({ cart, products, onClose }) {
   const [state,setState] = useState({ key:'', quote:null, error:false })
   const [retry,setRetry] = useState(0)
+  const [checkoutKey, setCheckoutKey] = useState(null)
+  const checkoutRef = useRef(null)
   const key = JSON.stringify(cart.items)
   useEffect(() => {
     if (!cart.items.length) return
@@ -53,14 +55,23 @@ export default function Cart({ cart, products, onClose }) {
     return () => controller.abort()
   },[key,retry])
   const current = state.key === key ? state : { quote:null,error:false }
+  const canReview = Number.isSafeInteger(current.quote?.subtotal_minor) && (editorialPreview || current.quote.checkout_available)
+  const showCheckout = canReview && checkoutKey === key
+  useEffect(() => {
+    if (showCheckout) checkoutRef.current?.focus()
+  }, [showCheckout])
+  function requote() {
+    setState({ key: '', quote: null, error: false })
+    setRetry(n => n + 1)
+  }
   const bySku = new Map((current.quote?.lines || []).map(l => [l.sku,l]))
-  return <section id="carrito" aria-label="Carrito" className="ap-shell border-b border-neutral-200 py-8">
-    <div className="mb-5 flex items-center justify-between"><h2 className="text-xl">Tu carrito</h2><button type="button" className="ap-button" onClick={onClose}>Cerrar</button></div>
+  return <section id="carrito" aria-label="Carrito" className="ap-shell ap-cart">
+    <div className="mb-5 flex items-center justify-between"><h2 className="ap-display">Tu carrito.</h2><button type="button" className="ap-button" onClick={onClose}>Cerrar</button></div>
     {!cart.items.length && <p>Tu carrito está vacío.</p>}
     {cart.items.map(item => {
       const product = products.find(p => p.id === item.sku), line = bySku.get(item.sku)
-      return <div key={item.sku} className="flex flex-wrap items-center gap-4 border-t border-neutral-200 py-4">
-        {product?.assets.heroFront && <img src={product.assets.heroFront} alt="" className="h-16 w-16 object-contain" />}
+      return <div key={item.sku} className="ap-cart-line">
+        {product?.assets.heroFront && <img src={product.assets.heroFront} alt="" className="ap-cart-image" />}
         <div className="min-w-32 flex-1"><p>{product?.title || item.sku}</p><p className="text-xs text-neutral-600">{line ? labels[line.status] : 'Precio y stock por confirmar'}</p></div>
         <div className="flex items-center gap-3">
           <button type="button" className="ap-button" aria-label={'Quitar una unidad de ' + item.sku} disabled={item.quantity <= 1} onClick={() => cart.change(item.sku,item.quantity-1)}>−</button>
@@ -73,11 +84,15 @@ export default function Cart({ cart, products, onClose }) {
     })}
     {!!cart.items.length && <div className="mt-6 space-y-3">
       {!current.quote && !current.error && <p role="status">Consultando precios y stock…</p>}
-      {current.error && <p role="alert">No se pudo verificar el carrito. <button type="button" className="ap-text-link" onClick={() => setRetry(n=>n+1)}>Reintentar</button></p>}
+      {current.error && <p role="alert">No se pudo verificar el carrito. <button type="button" className="ap-text-link" onClick={requote}>Reintentar</button></p>}
       {current.quote && <p className="text-lg">Subtotal: {money(current.quote.subtotal_minor)}</p>}
-      {current.quote?.checkout_available && Number.isSafeInteger(current.quote.subtotal_minor)
-        ? <CheckoutForm items={cart.items} subtotal={current.quote.subtotal_minor} />
-        : <p className="text-sm text-neutral-600">Envío a confirmar. El carrito no reserva productos. La compra online todavía no está habilitada.</p>}
+      {canReview
+        ? showCheckout
+          ? <section className="ap-checkout" ref={checkoutRef} tabIndex={-1} aria-labelledby="checkout-heading">
+              <CheckoutForm items={cart.items} subtotal={current.quote.subtotal_minor} onRequote={requote} />
+            </section>
+          : <button type="button" className="ap-button ap-button-primary" onClick={() => setCheckoutKey(key)}>Ir al checkout</button>
+        : current.quote && <p className="text-sm text-neutral-600">Envío a confirmar. El carrito no reserva productos. La compra online todavía no está habilitada.</p>}
     </div>}
   </section>
 }
