@@ -1,20 +1,14 @@
 import { catalogGate,json,readSmallJson } from '../../../server/commerce/http.js'
 import { prepareProviderCheckout, sandboxOrigin } from '../../../server/commerce/mercadopago.js'
-import { accessDiagnosticActive, adminIdentity } from '../../../server/commerce/access.js'
+import { adminIdentity } from '../../../server/commerce/access.js'
 import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
 
 export async function onRequest(context) {
   const {request,env} = context
   const url = new URL(request.url)
   if (request.method === 'GET' && url.searchParams.get('verify_payment') === '1') {
-    if (url.origin !== sandboxOrigin || url.pathname !== '/api/admin/orders') return json({error:'forbidden'},403)
-    let accessStage
-    const diagnostic = accessDiagnosticActive(url)
-    const actor = await adminIdentity(request, env, diagnostic ? code => { accessStage = code } : undefined)
-    if (!actor) {
-      if (diagnostic) console.warn('altapint_preview_access_rejected', accessStage)
-      return json(diagnostic ? {error:'forbidden', access_stage:accessStage} : {error:'forbidden'},403)
-    }
+    if (url.origin !== sandboxOrigin || url.pathname !== '/api/admin/orders' ||
+        !await adminIdentity(request,env)) return json({error:'forbidden'},403)
     const checks = {
       catalog_enabled: env.COMMERCE_CATALOG_ENABLED === '1',
       sandbox_origin_matches: env.COMMERCE_ORIGIN === sandboxOrigin,
