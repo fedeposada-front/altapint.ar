@@ -11,14 +11,6 @@ export function accessDiagnosticActive(url) {
   return url.searchParams.get('access_diag') === '1' && Date.now() < Date.UTC(2026,11,15)
 }
 
-function fetchAccessJwks(issuer) {
-  // Older Pages compatibility dates may reject redirect: 'error' before sending.
-  // The caller rejects non-2xx responses and never follows Location.
-  return fetch(issuer + '/cdn-cgi/access/certs', {
-    redirect: 'manual', signal: AbortSignal.timeout(5000), headers: { Accept: 'application/json' }
-  })
-}
-
 export async function adminIdentity(request, env, onReject) {
   const reject = code => {
     onReject?.(code)
@@ -34,6 +26,7 @@ export async function adminIdentity(request, env, onReject) {
   const token = request.headers.get('cf-access-jwt-assertion')
   if (!token) return reject('assertion_missing')
   let stage = 'assertion_format'
+  let jwksDeadline
   try {
     const segments = token.split('.')
     if (token.length > 8192 || segments.length !== 3) return reject(stage)
@@ -52,8 +45,13 @@ export async function adminIdentity(request, env, onReject) {
     if (typeof claims.sub !== 'string' || !claims.sub || claims.sub.length > 128) return reject('claim_subject')
     if (typeof claims.email !== 'string' || !allowed.includes(claims.email.toLowerCase())) return reject('claim_email')
 
-    stage = 'jwks_fetch'
-    const response = await fetchAccessJwks(issuer)
+    stage = 'jwks_timeout_setup'
+    jwksDeadline = AbortSignal.timeout(5000)
+    stage = 'jwks_transport'
+    // Older Pages compatibility dates require manual redirects. Never follow Location.
+    const response = await fetch(issuer + '/cdn-cgi/access/certs', {
+      redirect: 'manual', signal: jwksDeadline, headers: { Accept: 'application/json' }
+    })
     if (!response.ok) return reject('jwks_http')
     stage = 'jwks_format'
     const jwks = await response.json()
@@ -65,5 +63,8 @@ export async function adminIdentity(request, env, onReject) {
     stage = 'assertion_signature'
     const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, signature, new TextEncoder().encode(head + '.' + body))
     return valid ? { subject: claims.sub } : reject(stage)
-  } catch { return reject(stage) }
+  } catch {
+    const fetchingKeys = stage === 'jwks_transport' || stage === 'jwks_format'
+    return reject(fetchingKeys && jwksDeadline?.aborted ? 'jwks_timeout' : stage)
+  }
 }

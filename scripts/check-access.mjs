@@ -18,6 +18,7 @@ const kid = 'fixture-public-key'
 const testToken = 'APP_USR-fixture'
 let identityCalls = 0
 let jwksStatus = 200
+let failTransport = false
 let jwks = { keys: [{ ...publicKey, kid, alg: 'RS256', use: 'sig' }] }
 globalThis.fetch = async (url, options) => {
   if (url === 'https://api.mercadopago.com/users/me') {
@@ -29,6 +30,7 @@ globalThis.fetch = async (url, options) => {
   assert.equal(url, issuer + '/cdn-cgi/access/certs')
   assert.equal(options.redirect, 'manual')
   assert.ok(options.signal instanceof AbortSignal)
+  if (failTransport) throw new TypeError('fixture transport failure')
   return jwksStatus === 200 ? Response.json(jwks) : Response.redirect('https://redirect.invalid', jwksStatus)
 }
 const now = Math.floor(Date.now() / 1000)
@@ -81,6 +83,18 @@ jwks = validJwks
 jwksStatus = 302
 await rejectedAt(signed, 'jwks_http')
 jwksStatus = 200
+const timeout = AbortSignal.timeout
+failTransport = true
+try {
+  await rejectedAt(signed, 'jwks_transport')
+  AbortSignal.timeout = () => AbortSignal.abort()
+  await rejectedAt(signed, 'jwks_timeout')
+  AbortSignal.timeout = () => { throw new TypeError('fixture unsupported timeout') }
+  await rejectedAt(signed, 'jwks_timeout_setup')
+} finally {
+  AbortSignal.timeout = timeout
+  failTransport = false
+}
 const diagnosticsEnv = { ...env, COMMERCE_ORIGIN: sandboxOrigin, COMMERCE_DB: {},
   COMMERCE_CATALOG_ENABLED: '1', COMMERCE_OPERATIONS_ENABLED: '1', COMMERCE_CHECKOUT_ENABLED: '0',
   MP_ACCESS_TOKEN: testToken, MP_TEST_ACCESS_TOKEN_SHA256: await hash(testToken), MP_SELLER_ID: '123'
