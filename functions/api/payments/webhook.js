@@ -6,14 +6,13 @@ import { signedOrderId,recordPaymentSignal } from '../../../server/commerce/webh
 export async function onRequest(context) {
   const {request,env} = context
   const url = new URL(request.url)
-  if (url.pathname !== '/api/payments/webhook') return json({error:'not_found'},404)
-  const blocked = catalogGate(context)
-  if (blocked) return blocked
-  if (env.COMMERCE_OPERATIONS_ENABLED !== '1' || env.COMMERCE_WEBHOOK_ENABLED !== '1' || !env.MP_WEBHOOK_SECRET) return json({error:'webhook_unavailable'},503)
-  if (url.origin !== sandboxOrigin) return json({error:'not_found'},404)
+  if (url.origin !== sandboxOrigin || url.pathname !== '/api/payments/webhook') return json({error:'not_found'},404)
   if (request.method !== 'POST') return json({error:'method_not_allowed'},405,{Allow:'POST'})
   const id = await signedOrderId(request,env.MP_WEBHOOK_SECRET)
   if (!id) return json({error:'invalid_signature'},401)
+  const blocked = catalogGate(context)
+  if (blocked) return blocked
+  if (env.COMMERCE_OPERATIONS_ENABLED !== '1' || env.COMMERCE_WEBHOOK_ENABLED !== '1') return json({error:'webhook_unavailable'},503)
   try {
     const recorded = await recordPaymentSignal(env.COMMERCE_DB,id)
     // An event before the provider ID was linked must be retried, not lost.

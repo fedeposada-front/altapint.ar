@@ -79,7 +79,7 @@ expect_status 200 "$origin/catalog/acuario-cian-lima/hero-front.webp" --head
 expect_status 403 "$origin/api/admin/catalog"
 expect_status 403 "$origin/api/admin/orders"
 expect_status 503 "$origin/api/checkout"
-expect_status 503 "$origin/api/payments/webhook"
+expect_status 404 "$origin/api/payments/webhook"
 expect_status 503 "https://127.0.0.1:$port/api/catalog"
 request --fail "$origin/api/cart/quote" -H "Origin: $origin" -H 'Content-Type: application/json' \
   --data '{"items":[{"sku":"acuario-cian-lima","quantity":1}]}' |

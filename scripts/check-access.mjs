@@ -71,6 +71,12 @@ const diagnostic = (token, configuration = diagnosticsEnv) => adminOrders({
 assert.equal((await diagnostic()).status, 403)
 assert.equal((await diagnostic(signed, { ...diagnosticsEnv, MP_ACCESS_TOKEN: 'APP_USR-other' })).status, 503)
 assert.equal(identityCalls, 0)
-assert.deepEqual(await (await diagnostic(signed)).json(), { sandbox_credentials_verified: true })
+assert.deepEqual(await (await diagnostic(signed, {
+  ...diagnosticsEnv, COMMERCE_CATALOG_ENABLED: '0', COMMERCE_DB: undefined
+})).json(), {
+  catalog_enabled: false, sandbox_origin_matches: true, database_bound: false,
+  operations_enabled: true, webhook_enabled: false, checkout_enabled: false,
+  reconcile_enabled: false, sandbox_credentials_verified: true
+})
 assert.equal(identityCalls, 1)
 console.log('Access local: JWT válido aceptado, token ausente, firma alterada y claims ajenos rechazados.')

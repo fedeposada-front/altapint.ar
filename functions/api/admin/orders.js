@@ -1,12 +1,29 @@
 import { catalogGate,json,readSmallJson } from '../../../server/commerce/http.js'
-import { prepareProviderCheckout } from '../../../server/commerce/mercadopago.js'
+import { prepareProviderCheckout, sandboxOrigin } from '../../../server/commerce/mercadopago.js'
 import { adminIdentity } from '../../../server/commerce/access.js'
 import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
 
 export async function onRequest(context) {
+  const {request,env} = context
+  const url = new URL(request.url)
+  if (request.method === 'GET' && url.searchParams.get('verify_payment') === '1') {
+    if (url.origin !== sandboxOrigin || url.pathname !== '/api/admin/orders' || !await adminIdentity(request,env)) return json({error:'forbidden'},403)
+    const checks = {
+      catalog_enabled: env.COMMERCE_CATALOG_ENABLED === '1',
+      sandbox_origin_matches: env.COMMERCE_ORIGIN === sandboxOrigin,
+      database_bound: typeof env.COMMERCE_DB?.prepare === 'function',
+      operations_enabled: env.COMMERCE_OPERATIONS_ENABLED === '1',
+      webhook_enabled: env.COMMERCE_WEBHOOK_ENABLED === '1',
+      checkout_enabled: env.COMMERCE_CHECKOUT_ENABLED === '1',
+      reconcile_enabled: env.COMMERCE_RECONCILE_ENABLED === '1'
+    }
+    try {
+      await prepareProviderCheckout(env)
+      return json({ ...checks, sandbox_credentials_verified:true })
+    } catch { return json({ ...checks, sandbox_credentials_verified:false },503) }
+  }
   const blocked = catalogGate(context)
   if (blocked) return blocked
-  const {request,env} = context
   if (env.COMMERCE_OPERATIONS_ENABLED !== '1') return json({error:'operations_unavailable'},503)
   if (!['GET','PATCH'].includes(request.method)) return json({error:'method_not_allowed'},405,{Allow:'GET, PATCH'})
   if (request.method === 'PATCH' && request.headers.get('origin') !== env.COMMERCE_ORIGIN) return json({error:'forbidden'},403)
@@ -15,12 +32,6 @@ export async function onRequest(context) {
   const db = env.COMMERCE_DB
   if (request.method === 'GET') {
     const params = new URL(request.url).searchParams
-    if (params.get('verify_payment') === '1') {
-      try {
-        await prepareProviderCheckout(env)
-        return json({sandbox_credentials_verified:true})
-      } catch { return json({error:'sandbox_credentials_unverified'},503) }
-    }
     const id = params.get('id')
     const filter = params.get('payment') || ''
     const offset = params.get('offset') || '0'

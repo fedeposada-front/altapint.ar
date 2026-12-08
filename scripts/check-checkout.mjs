@@ -102,12 +102,12 @@ globalThis.fetch = async (url, options) => {
   const order = provider.get(url.split('/').at(-1))
   return order ? Response.json(badMatch ? { ...order, user_id:'999' } : order) : new Response(null,{status:404})
 }
-async function notify(providerId) {
+async function notify(providerId, configuration = env) {
   const ts = String(Math.floor(Date.now()/1000))
   const manifest = 'id:' + providerId.toLowerCase() + ';request-id:fixture;ts:' + ts + ';'
   const key = await crypto.subtle.importKey('raw',Buffer.from(env.MP_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign'])
   const signature = Buffer.from(await crypto.subtle.sign('HMAC',key,Buffer.from(manifest))).toString('hex')
-  return webhook({ env, request:new Request(origin + '/api/payments/webhook?data.id='+providerId,{
+  return webhook({ env:configuration, request:new Request(origin + '/api/payments/webhook?data.id='+providerId,{
     method:'POST', headers:{'x-request-id':'fixture','x-signature':'ts='+ts+',v1='+signature}
   }) })
 }
@@ -134,10 +134,10 @@ assert.equal(postCount,0)
 assert.equal(orderCount(),0)
 assert.equal((await webhook({env, request:req('/api/payments/webhook','GET')})).status,405)
 assert.equal((await webhook({env:{}, request:req('/api/payments/webhook/','POST')})).status,404)
-assert.equal((await webhook({env, request:req('/api/payments/webhook','POST')})).status,401)
+assert.equal((await webhook({env:{}, request:req('/api/payments/webhook','POST')})).status,401)
 assert.equal((await webhook({env, request:new Request(otherOrigin + '/api/payments/webhook',{
   method:'POST'
-})})).status,503)
+})})).status,404)
 assert.equal((await doCheckout('POST',{body:payload('1','2'),headers:{Origin:'https://other.invalid'}})).status,403)
 assert.equal((await quoteRequest(env)).status,200)
 assert.equal((await (await quoteRequest(env)).json()).checkout_available,false)
@@ -163,6 +163,8 @@ assert.equal((await doCheckout('POST',{body:{ ...first, email:'otro@example.inva
 assert.equal(stock().stock_reserved,1)
 const providerId = getLocal(buyer.id).provider_order_id
 Object.assign(provider.get(providerId),{status:'processed',status_detail:'accredited',total_paid_amount:'42690.00'})
+assert.equal((await notify(providerId, { ...env, COMMERCE_CATALOG_ENABLED:'0' })).status,503)
+assert.equal(getLocal(buyer.id).payment_state,'pending')
 assert.equal((await notify(providerId)).status,200)
 assert.equal((await notify(providerId)).status,200)
 assert.equal(getLocal(buyer.id).payment_state,'paid')
