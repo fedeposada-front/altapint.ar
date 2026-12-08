@@ -133,7 +133,7 @@ seller = {id:123,site_id:'MLA'}
 assert.equal(postCount,0)
 assert.equal(orderCount(),0)
 assert.equal((await webhook({env, request:req('/api/payments/webhook','GET')})).status,405)
-assert.equal((await webhook({env, request:req('/api/payments/webhook/','POST')})).status,404)
+assert.equal((await webhook({env:{}, request:req('/api/payments/webhook/','POST')})).status,404)
 assert.equal((await webhook({env, request:req('/api/payments/webhook','POST')})).status,401)
 assert.equal((await webhook({env, request:new Request(otherOrigin + '/api/payments/webhook',{
   method:'POST'
