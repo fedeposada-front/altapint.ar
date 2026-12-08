@@ -17,6 +17,7 @@ const publicKey = await crypto.subtle.exportKey('jwk', keys.publicKey)
 const kid = 'fixture-public-key'
 const testToken = 'APP_USR-fixture'
 let identityCalls = 0
+let jwks = { keys: [{ ...publicKey, kid, alg: 'RS256', use: 'sig' }] }
 globalThis.fetch = async (url, options) => {
   if (url === 'https://api.mercadopago.com/users/me') {
     assert.equal(options.method ?? 'GET', 'GET')
@@ -25,7 +26,7 @@ globalThis.fetch = async (url, options) => {
     return Response.json({ id: 123, site_id: 'MLA' })
   }
   assert.equal(url, issuer + '/cdn-cgi/access/certs')
-  return Response.json({ keys: [{ ...publicKey, kid, alg: 'RS256', use: 'sig' }] })
+  return Response.json(jwks)
 }
 const now = Math.floor(Date.now() / 1000)
 const claims = {
@@ -58,17 +59,49 @@ assert.equal(await adminIdentity(request(await sign({}, { kid: 'other-key' })), 
 const [header, payload, signature] = signed.split('.')
 const wrongSignature = (signature[0] === 'A' ? 'B' : 'A') + signature.slice(1)
 assert.equal(await adminIdentity(request([header, payload, wrongSignature].join('.')), env), null)
+async function rejectedAt(token, code, configuration = env) {
+  const stages = []
+  assert.equal(await adminIdentity(request(token), configuration, stage => stages.push(stage)), null)
+  assert.deepEqual(stages, [code])
+}
+await rejectedAt(undefined, 'assertion_missing')
+await rejectedAt(signed, 'config_issuer', { ...env, ACCESS_ISSUER: '' })
+await rejectedAt(signed, 'claim_audience', { ...env, ACCESS_AUD: 'other-audience' })
+await rejectedAt(await sign({ nbf:undefined }), 'claim_nbf')
+await rejectedAt(await sign({ email:'other@example.invalid' }), 'claim_email')
+await rejectedAt(await sign({}, { kid:'other-key' }), 'jwks_key')
+await rejectedAt([header, payload, wrongSignature].join('.'), 'assertion_signature')
+const validJwks = jwks
+jwks = { keys: null }
+await rejectedAt(signed, 'jwks_format')
+jwks = validJwks
 const diagnosticsEnv = { ...env, COMMERCE_ORIGIN: sandboxOrigin, COMMERCE_DB: {},
   COMMERCE_CATALOG_ENABLED: '1', COMMERCE_OPERATIONS_ENABLED: '1', COMMERCE_CHECKOUT_ENABLED: '0',
   MP_ACCESS_TOKEN: testToken, MP_TEST_ACCESS_TOKEN_SHA256: await hash(testToken), MP_SELLER_ID: '123'
 }
-const diagnostic = (token, configuration = diagnosticsEnv) => adminOrders({
+const diagnostic = (token, configuration = diagnosticsEnv, query = '') => adminOrders({
   env: configuration,
-  request: new Request(sandboxOrigin + '/api/admin/orders?verify_payment=1', {
+  request: new Request(sandboxOrigin + '/api/admin/orders?verify_payment=1' + query, {
     headers: token ? { 'cf-access-jwt-assertion': token } : {}
   })
 })
-assert.equal((await diagnostic()).status, 403)
+assert.deepEqual(await (await diagnostic()).json(), { error:'forbidden' })
+const originalNow = Date.now
+const originalWarn = console.warn
+const lines = []
+try {
+  Date.now = () => Date.UTC(2026,11,9)
+  console.warn = (...args) => lines.push(args)
+  const rejected = await diagnostic(undefined, diagnosticsEnv, '&access_diag=1')
+  assert.equal(rejected.status,403)
+  assert.deepEqual(await rejected.json(), { error:'forbidden', access_stage:'assertion_missing' })
+  assert.deepEqual(lines, [['altapint_preview_access_rejected', 'assertion_missing']])
+  Date.now = () => Date.UTC(2026,11,15)
+  assert.deepEqual(await (await diagnostic(undefined, diagnosticsEnv, '&access_diag=1')).json(), { error:'forbidden' })
+} finally {
+  Date.now = originalNow
+  console.warn = originalWarn
+}
 assert.equal((await diagnostic(signed, { ...diagnosticsEnv, MP_ACCESS_TOKEN: 'APP_USR-other' })).status, 503)
 assert.equal(identityCalls, 0)
 assert.deepEqual(await (await diagnostic(signed, {

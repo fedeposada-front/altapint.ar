@@ -1,3 +1,4 @@
+import { accessDiagnosticActive } from '../../../server/commerce/access.js'
 import { catalogGate,json } from '../../../server/commerce/http.js'
 import { sandboxOrigin } from '../../../server/commerce/mercadopago.js'
 import { reconcilePaymentSignal } from '../../../server/commerce/operations.js'
@@ -7,7 +8,11 @@ export async function onRequest(context) {
   const {request,env} = context
   const url = new URL(request.url)
   if (url.origin !== sandboxOrigin || url.pathname !== '/api/payments/webhook') return json({error:'not_found'},404)
-  if (request.method !== 'POST') return json({error:'method_not_allowed'},405,{Allow:'POST'})
+  if (request.method !== 'POST') {
+    const headers = {Allow:'POST'}
+    if (request.method === 'GET' && accessDiagnosticActive(url)) headers['X-Altapint-Preview-Probe'] = 'access-jwt'
+    return json({error:'method_not_allowed'},405,headers)
+  }
   const id = await signedOrderId(request,env.MP_WEBHOOK_SECRET)
   if (!id) return json({error:'invalid_signature'},401)
   const blocked = catalogGate(context)
