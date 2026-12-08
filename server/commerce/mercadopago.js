@@ -44,7 +44,7 @@ async function sandboxToken(env) {
 
 async function call(token, url, options = {}) {
   const response = await fetch(url, {
-    ...options, redirect: 'error', signal: AbortSignal.timeout(10000),
+    ...options, redirect: 'manual', signal: AbortSignal.timeout(10000),
     headers: { Accept: 'application/json', Authorization: 'Bearer ' + token,
       ...(options.headers || {}) }
   })

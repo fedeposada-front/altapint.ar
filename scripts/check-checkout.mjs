@@ -69,6 +69,7 @@ const quoteRequest = current => quote({ request: req('/api/cart/quote', 'POST', 
 const provider = new Map()
 let postCount = 0
 let identityCount = 0
+let redirectIdentity = false
 let seller = { id: 123, site_id: 'MLA' }
 let loseResponse = false
 let badMatch = false
@@ -77,7 +78,8 @@ globalThis.fetch = async (url, options) => {
   if (url.endsWith('/users/me')) {
     identityCount++
     assert.equal(options.method ?? 'GET','GET')
-    assert.equal(options.redirect,'error')
+    assert.equal(options.redirect,'manual')
+    if (redirectIdentity) return Response.redirect('https://redirect.invalid', 302)
     return seller ? Response.json(seller) : new Response(null,{status:401})
   }
   if (options.method === 'POST') {
@@ -130,6 +132,11 @@ for (const unverifiedSeller of [{id:999,site_id:'MLA'}, {id:123,site_id:'MLB'}, 
   })).status,503)
 }
 seller = {id:123,site_id:'MLA'}
+redirectIdentity = true
+assert.equal((await doCheckout('POST',{
+  body:payload('1','2'), headers:{'CF-Connecting-IP':'192.0.2.9'}
+})).status,503)
+redirectIdentity = false
 assert.equal(postCount,0)
 assert.equal(orderCount(),0)
 assert.equal((await webhook({env, request:req('/api/payments/webhook','GET')})).status,405)

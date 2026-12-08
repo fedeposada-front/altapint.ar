@@ -17,6 +17,7 @@ const publicKey = await crypto.subtle.exportKey('jwk', keys.publicKey)
 const kid = 'fixture-public-key'
 const testToken = 'APP_USR-fixture'
 let identityCalls = 0
+let jwksStatus = 200
 let jwks = { keys: [{ ...publicKey, kid, alg: 'RS256', use: 'sig' }] }
 globalThis.fetch = async (url, options) => {
   if (url === 'https://api.mercadopago.com/users/me') {
@@ -26,7 +27,9 @@ globalThis.fetch = async (url, options) => {
     return Response.json({ id: 123, site_id: 'MLA' })
   }
   assert.equal(url, issuer + '/cdn-cgi/access/certs')
-  return Response.json(jwks)
+  assert.equal(options.redirect, 'manual')
+  assert.ok(options.signal instanceof AbortSignal)
+  return jwksStatus === 200 ? Response.json(jwks) : Response.redirect('https://redirect.invalid', jwksStatus)
 }
 const now = Math.floor(Date.now() / 1000)
 const claims = {
@@ -75,6 +78,9 @@ const validJwks = jwks
 jwks = { keys: null }
 await rejectedAt(signed, 'jwks_format')
 jwks = validJwks
+jwksStatus = 302
+await rejectedAt(signed, 'jwks_http')
+jwksStatus = 200
 const diagnosticsEnv = { ...env, COMMERCE_ORIGIN: sandboxOrigin, COMMERCE_DB: {},
   COMMERCE_CATALOG_ENABLED: '1', COMMERCE_OPERATIONS_ENABLED: '1', COMMERCE_CHECKOUT_ENABLED: '0',
   MP_ACCESS_TOKEN: testToken, MP_TEST_ACCESS_TOKEN_SHA256: await hash(testToken), MP_SELLER_ID: '123'

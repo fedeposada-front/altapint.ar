@@ -11,6 +11,14 @@ export function accessDiagnosticActive(url) {
   return url.searchParams.get('access_diag') === '1' && Date.now() < Date.UTC(2026,11,15)
 }
 
+export function fetchAccessJwks(issuer) {
+  // Older Pages compatibility dates may reject redirect: 'error' before sending.
+  // The caller rejects non-2xx responses and never follows Location.
+  return fetch(issuer + '/cdn-cgi/access/certs', {
+    redirect: 'manual', signal: AbortSignal.timeout(5000), headers: { Accept: 'application/json' }
+  })
+}
+
 export async function adminIdentity(request, env, onReject) {
   const reject = code => {
     onReject?.(code)
@@ -45,9 +53,7 @@ export async function adminIdentity(request, env, onReject) {
     if (typeof claims.email !== 'string' || !allowed.includes(claims.email.toLowerCase())) return reject('claim_email')
 
     stage = 'jwks_fetch'
-    const response = await fetch(issuer + '/cdn-cgi/access/certs', {
-      redirect: 'error', signal: AbortSignal.timeout(5000), headers: { Accept: 'application/json' }
-    })
+    const response = await fetchAccessJwks(issuer)
     if (!response.ok) return reject('jwks_http')
     stage = 'jwks_format'
     const jwks = await response.json()
