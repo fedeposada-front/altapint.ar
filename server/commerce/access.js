@@ -11,7 +11,7 @@ export function accessDiagnosticActive(url) {
   return url.searchParams.get('access_diag') === '1' && Date.now() < Date.UTC(2026,11,15)
 }
 
-export function fetchAccessJwks(issuer) {
+function fetchAccessJwks(issuer) {
   // Older Pages compatibility dates may reject redirect: 'error' before sending.
   // The caller rejects non-2xx responses and never follows Location.
   return fetch(issuer + '/cdn-cgi/access/certs', {
