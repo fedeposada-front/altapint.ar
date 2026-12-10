@@ -17,7 +17,7 @@
 
 # Mission
 
-AGENTS.md is the binding contract. Read it and the current commerce decision before editing. The sections below preserve the original simplicity principles; the obsolete catalog-only milestone is superseded by the current e-commerce plan.
+AGENTS.md is the binding contract. Read it and docs/V2-COMMERCE-FOUNDATION.md before editing. Definitive decision: ALTAPINT.AR is an editorial catalog with online purchase through Mercado Pago. Any earlier text that calls it a catalog only or "not an ecommerce" is superseded.
 
 Build altapint.ar with the same philosophy used to design the brand.
 
@@ -42,7 +42,7 @@ Write only the code that today's product needs.
 
 # Product Vision
 
-altapint.ar evolves from an editorial product catalog into an independently operated e-commerce, without losing the original identity. The product is the protagonist; the interface stays quiet. Respect the existing photographs, logo masters, black/white identity and restrained typography. Use the current architecture and milestones in docs/V2-COMMERCE-FOUNDATION.md; checkout remains disabled until operational gates are met.
+altapint.ar is an editorial catalog with online purchase through Mercado Pago, operated independently, without losing the original identity. The product is the protagonist; the interface stays quiet. Respect the existing photographs, logo masters, black/white identity and restrained typography. Architecture, state and launch gates live in docs/V2-COMMERCE-FOUNDATION.md; checkout stays disabled in each environment until its gates are met.
 
 # Current Milestone
 
