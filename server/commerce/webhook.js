@@ -17,10 +17,16 @@ export async function signedOrderId(request,secret,now = Date.now()) {
     if (Math.abs(now - timestamp) > 300000) return null
     const encoder = new TextEncoder()
     const key = await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify'])
-    const manifest = 'id:' + rawId.toLowerCase() + ';request-id:' + requestId + ';ts:' + values.ts + ';'
     const bytes = Uint8Array.from(values.v1.match(/../g),v=>parseInt(v,16))
-    const valid = await crypto.subtle.verify('HMAC',key,bytes,encoder.encode(manifest))
-    return valid ? rawId.toUpperCase() : null
+    // The simulator signs the original ID. Other deliveries can use lowercase.
+    const lowercaseId = rawId.toLowerCase()
+    const signedIds = rawId === lowercaseId ? [rawId] : [rawId, lowercaseId]
+    const manifestSuffix = ';request-id:' + requestId + ';ts:' + values.ts + ';'
+    for (const id of signedIds) {
+      const manifest = 'id:' + id + manifestSuffix
+      if (await crypto.subtle.verify('HMAC',key,bytes,encoder.encode(manifest))) return rawId.toUpperCase()
+    }
+    return null
   } catch { return null }
 }
 export async function recordPaymentSignal(db,providerId) {

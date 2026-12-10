@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHmac } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -7,6 +8,7 @@ const load = name => import(pathToFileURL(resolve(name)))
 const { onRequest: checkout } = await load('functions/api/checkout/index.js')
 const { onRequest: quote } = await load('functions/api/cart/quote.js')
 const { onRequest: webhook } = await load('functions/api/payments/webhook.js')
+const { signedOrderId } = await load('server/commerce/webhook.js')
 const { sandboxOrigin } = await load('server/commerce/mercadopago.js')
 const { hash } = await load('server/commerce/orders.js')
 const { onRequest: adminOrders } = await load('functions/api/admin/orders.js')
@@ -104,14 +106,24 @@ globalThis.fetch = async (url, options) => {
   const order = provider.get(url.split('/').at(-1))
   return order ? Response.json(badMatch ? { ...order, user_id:'999' } : order) : new Response(null,{status:404})
 }
-async function notify(providerId, configuration = env) {
-  const ts = String(Math.floor(Date.now()/1000))
-  const manifest = 'id:' + providerId.toLowerCase() + ';request-id:fixture;ts:' + ts + ';'
-  const key = await crypto.subtle.importKey('raw',Buffer.from(env.MP_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign'])
-  const signature = Buffer.from(await crypto.subtle.sign('HMAC',key,Buffer.from(manifest))).toString('hex')
-  return webhook({ env:configuration, request:new Request(origin + '/api/payments/webhook?data.id='+providerId,{
-    method:'POST', headers:{'x-request-id':'fixture','x-signature':'ts='+ts+',v1='+signature}
-  }) })
+function signedNotification(ids, {
+  signedId = ids[0],
+  secret = env.MP_WEBHOOK_SECRET,
+  ts = String(Math.floor(Date.now()/1000)),
+  signedTimestamp = ts,
+  requestId = 'fixture',
+  signedRequestId = requestId
+} = {}) {
+  const url = new URL('/api/payments/webhook', origin)
+  for (const id of ids) url.searchParams.append('data.id', id)
+  const manifest = 'id:' + signedId + ';request-id:' + signedRequestId + ';ts:' + signedTimestamp + ';'
+  const signature = createHmac('sha256', secret).update(manifest).digest('hex')
+  return new Request(url, {
+    method:'POST', headers:{'x-request-id':requestId,'x-signature':'ts='+ts+',v1='+signature}
+  })
+}
+function notify(providerId, configuration = env, signedId = providerId.toLowerCase()) {
+  return webhook({ env:configuration, request:signedNotification([providerId], { signedId }) })
 }
 assert.equal((await doCheckout('GET',{},{})).status,503)
 assert.equal((await doCheckout('GET',{}, {...env,COMMERCE_CHECKOUT_ENABLED:'0'})).status,503)
@@ -145,6 +157,31 @@ assert.equal((await webhook({env:{}, request:req('/api/payments/webhook','POST')
 assert.equal((await webhook({env, request:new Request(otherOrigin + '/api/payments/webhook',{
   method:'POST'
 })})).status,404)
+const now = 1796774400000
+const verifyNotification = (ids, fields) =>
+  signedOrderId(signedNotification(ids, { ts:String(now), ...fields }), env.MP_WEBHOOK_SECRET, now)
+const mixedId = 'OrdFixture1'
+const canonicalId = 'ORDFIXTURE1'
+assert.equal(await verifyNotification([canonicalId]), canonicalId)
+assert.equal(await verifyNotification([canonicalId], { signedId:canonicalId.toLowerCase() }), canonicalId)
+assert.equal(await verifyNotification([canonicalId.toLowerCase()]), canonicalId)
+assert.equal(await verifyNotification([mixedId]), canonicalId)
+assert.equal(await verifyNotification([mixedId], { signedId:canonicalId }), null)
+assert.equal(await verifyNotification([canonicalId], { secret:'incorrect-secret' }), null)
+assert.equal(await verifyNotification([canonicalId], { ts:String(now-301000) }), null)
+assert.equal(await verifyNotification([canonicalId], { ts:String(now+301000) }), null)
+assert.equal(await verifyNotification([canonicalId], { signedTimestamp:String(now-1000) }), null)
+assert.equal(await verifyNotification([canonicalId], { signedRequestId:'different-request' }), null)
+assert.equal(await verifyNotification([canonicalId], { signedId:'ORDFIXTURE2' }), null)
+for (const ids of [[], [canonicalId, canonicalId], ['PAYFIXTURE1'], ['ORD1'], ['ORD' + 'A'.repeat(81)], ['ORDTEST;1']]) {
+  assert.equal(await verifyNotification(ids), null)
+}
+const invalidNotification = signedNotification([canonicalId], { secret:'incorrect-secret' })
+assert.equal((await webhook({ env, request:invalidNotification })).status,401)
+const unlinkedNotification = signedNotification(['ORDUNLINKED1'])
+const unlinkedResponse = await webhook({ env, request:unlinkedNotification })
+assert.equal(unlinkedResponse.status,503)
+assert.deepEqual(await unlinkedResponse.json(),{ error:'order_not_linked' })
 assert.equal((await doCheckout('POST',{body:payload('1','2'),headers:{Origin:'https://other.invalid'}})).status,403)
 assert.equal((await quoteRequest(env)).status,200)
 assert.equal((await (await quoteRequest(env)).json()).checkout_available,false)
@@ -172,8 +209,8 @@ const providerId = getLocal(buyer.id).provider_order_id
 Object.assign(provider.get(providerId),{status:'processed',status_detail:'accredited',total_paid_amount:'42690.00'})
 assert.equal((await notify(providerId, { ...env, COMMERCE_CATALOG_ENABLED:'0' })).status,503)
 assert.equal(getLocal(buyer.id).payment_state,'pending')
-assert.equal((await notify(providerId)).status,200)
-assert.equal((await notify(providerId)).status,200)
+assert.equal((await notify(providerId, env, providerId)).status,200)
+assert.equal((await notify(providerId.toLowerCase())).status,200)
 assert.equal(getLocal(buyer.id).payment_state,'paid')
 assert.equal(stock().stock_on_hand,3)
 assert.equal(stock().stock_reserved,0)
