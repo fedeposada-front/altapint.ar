@@ -42,7 +42,7 @@ Un cambio de variable requiere redesplegar: Pages → despliegue → Manage depl
 La fusión de `v2-commerce-foundation` a `main` es un avance rápido (base común `7f645a8`, sin conflictos). Producción no tiene variables ni bindings comerciales. Por eso, tras fusionar, las API comerciales responden 503, el webhook responde 404 fuera del origen sandbox y la tienda queda en modo editorial con consulta por WhatsApp. Lo único que cambia para el público es el diseño editorial renovado.
 
 **Gate A — fusionar a main (sin cobros):**
-- [ ] Certificación sandbox completa: pago aprobado, webhook firmado, `paid/consumed` y stock descontado una sola vez.
+- [x] Certificación sandbox completa: pago aprobado, webhook firmado, `paid/consumed` y stock descontado una sola vez (2026-12-10).
 - [ ] Diseño editorial de la rama aprobado por Federico, porque pasa a ser el sitio público.
 - [ ] CI en verde sobre el último commit del PR.
 - [ ] Autorización explícita de Federico para fusionar.
@@ -75,20 +75,21 @@ La fusión de `v2-commerce-foundation` a `main` es un avance rápido (base comú
 | Reserva atómica | PASS | `bulevar-lima` pasó de 1 a 2 reservadas al crear el pedido |
 | Control de venta online | PASS | Activar sin stock → 400. Activar y desactivar con revisión → 200 |
 | Barrido de reservas vencidas | PASS parcial | Consultó MP por `da3dda11` y mantuvo la reserva porque la orden sigue abierta. La liberación real solo está probada en local |
-| Pago sandbox | BLOCKED | La orden vieja `da3dda11` (pagador no de prueba) da error de "partes de prueba". La nueva requiere que Federico pague con el comprador de prueba |
-| Webhook firmado legítimo | NOT_RUN | Depende del pago |
-| Conciliación a `paid/consumed` y stock 2→1 | NOT_RUN | Depende del pago |
-| Duplicados del webhook en remoto | NOT_RUN | Depende del pago. En local: PASS |
+| Pago sandbox | PASS | Federico pagó `37330287` a las 13:44 con el comprador de prueba (`TESTUSER…`) y la tarjeta de prueba Mastercard ****0604, titular APRO. Comprobante de MP: "Pagaste $ 37.790". La orden vieja `da3dda11` fallaba porque su pagador (`@example.com`) no es de prueba |
+| Webhook firmado legítimo | PASS | Transición a las 13:44:43 sin ninguna conciliación iniciada por un administrador ni por el barrido (orden con 4 minutos). El único camino posible es el webhook, que exige firma: un POST sin firma devuelve 401. Señal procesada y eliminada (`payment_signal: 0`) |
+| Conciliación a `paid/consumed` y stock | PASS | Eventos: `pending/held` 13:40:42 → `paid/consumed` 13:44:43. `bulevar-lima`: stock 2→1, reservadas 2→1 |
+| Duplicados del webhook | PASS | Un solo descuento: la revisión del SKU pasó de 7 a 8 una sola vez y hay un único evento `paid`. En local: PASS |
 | Restauración de flags | PASS | Preview: `COMMERCE_CHECKOUT_ENABLED=0`. Conciliación y webhook en 1 para recibir el pago pendiente |
-| Restauración del SKU | Parcial | `bulevar-lima`: venta online 0, stock 2, reservadas 2. Se normaliza cuando vencen o se pagan las órdenes |
+| Restauración del SKU | Parcial | `bulevar-lima`: venta online 0, stock 1, reservadas 1 (`da3dda11`, sin pagar). Pasa a stock `NULL` cuando esa orden venza |
 | CI | PASS | Build y tres verificaciones en verde |
 
 **Datos sandbox:** bookmark previo a los cambios `00000009-00000000-0000513d-1dd24b843b11f3efb67ac7eb898da388`. Las órdenes `da3dda11` y `37330287` quedan como historial inmutable.
 
+**Certificación sandbox: PASS.** Compra real de punta a punta con pago aprobado, webhook firmado, conciliación por GET al proveedor, consumo único de stock y panel actualizado.
+
 **Pendiente en el camino crítico, en orden:**
-1. Pago sandbox de la orden nueva con el comprador de prueba (Federico). Si venció, crear otra con el mismo procedimiento.
-2. Acreditar webhook, `paid/consumed`, stock y reenvío sin doble descuento. Llevar el SKU a stock `NULL` cuando no queden reservas.
-3. Gate A: aprobación del diseño y autorización para fusionar.
-4. Gate B: datos comerciales, cambio de modo producción e infraestructura de producción.
+1. Llevar `bulevar-lima` a stock `NULL` cuando venza `da3dda11`, y revocar los accesos temporales.
+2. Gate A: aprobación del diseño y autorización para fusionar.
+3. Gate B: datos comerciales, cambio de modo producción e infraestructura de producción.
 
 **Accesos temporales a revocar:** token de API de Cloudflare de 7 días, JWT expuesto en una captura.
