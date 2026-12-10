@@ -1,6 +1,7 @@
 import { catalogGate, json, readSmallJson } from '../../../server/commerce/http.js'
 import { enabledCheckoutOptions } from '../../../server/commerce/checkout.js'
 import { normalizeCart, quoteCart } from '../../../server/commerce/orders.js'
+import { reconcileStaleOrders } from '../../../server/commerce/mercadopago.js'
 
 export async function onRequest(context) {
   const blocked = catalogGate(context)
@@ -15,6 +16,7 @@ export async function onRequest(context) {
     items = normalizeCart(body.items)
   } catch { return json({ error: 'invalid_cart' }, 400) }
   try {
+    try { await reconcileStaleOrders(env.COMMERCE_DB, env) } catch {}
     const quote = await quoteCart(env.COMMERCE_DB, items)
     const { reservable, ...totals } = quote
     return json({ ...totals, checkout_available: reservable && enabledCheckoutOptions(env).length > 0, shipping_minor: null })

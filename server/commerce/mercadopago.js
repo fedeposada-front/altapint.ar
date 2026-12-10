@@ -4,6 +4,8 @@ import { hash } from './orders.js'
 const api = 'https://api.mercadopago.com/v1/orders'
 export const sandboxOrigin = 'https://v2-commerce-foundation.altapint-ar.pages.dev'
 const providerId = /^ORD[A-Z0-9]{5,80}$/i
+// Unpaid orders expire at the provider; the stock hold ends only when its GET confirms it.
+export const orderTtl = 'PT30M'
 
 export function decimalAmount(minor) {
   if (!Number.isSafeInteger(minor) || minor < 0) throw new Error('invalid_amount')
@@ -77,6 +79,7 @@ async function createProviderOrder(token, sellerId, order, items) {
   }, body: JSON.stringify({ type: 'online', processing_mode: 'manual',
     currency: 'ARS', payer: { email: JSON.parse(order.fulfillment_snapshot).email },
     external_reference: order.id, total_amount: decimalAmount(order.total_minor), items: lines,
+    expiration_time: orderTtl,
     config: { online: { success_url: sandboxOrigin + '/pedido',
       pending_url: sandboxOrigin + '/pedido', failure_url: sandboxOrigin + '/pedido',
       auto_return: 'all' } } }) })
@@ -130,4 +133,18 @@ export async function reconcileProviderOrder(db, env, providerOrderId) {
   const result = await db.prepare('UPDATE commerce_orders SET payment_state = ?, inventory_state = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND provider_order_id = ? AND payment_state = ? AND inventory_state = ? RETURNING id')
     .bind(...next,local.id,providerOrderId,local.payment_state,local.inventory_state).first()
   if (!result) throw new Error('reconciliation_conflict')
+}
+
+// Abandoned checkouts: ask the provider about a few pending holds past their window.
+// Each order is asked at most every 10 minutes; an unknown answer keeps the hold.
+export async function reconcileStaleOrders(db, env, limit = 3) {
+  if (env.COMMERCE_RECONCILE_ENABLED !== '1') return
+  const stale = await db.prepare(`SELECT id, provider_order_id FROM commerce_orders
+    WHERE payment_state = 'pending' AND inventory_state = 'held' AND provider_order_id IS NOT NULL
+      AND checkout_started_at < datetime('now', '-35 minutes') AND updated_at < datetime('now', '-10 minutes')
+    ORDER BY updated_at LIMIT ?`).bind(limit).all()
+  for (const row of stale.results || []) {
+    await db.prepare("UPDATE commerce_orders SET updated_at = CURRENT_TIMESTAMP WHERE id = ? AND payment_state = 'pending'").bind(row.id).run()
+    try { await reconcileProviderOrder(db, env, row.provider_order_id) } catch {}
+  }
 }

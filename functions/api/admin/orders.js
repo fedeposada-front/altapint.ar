@@ -1,5 +1,5 @@
 import { catalogGate,json,readSmallJson } from '../../../server/commerce/http.js'
-import { prepareProviderCheckout, sandboxOrigin } from '../../../server/commerce/mercadopago.js'
+import { prepareProviderCheckout, reconcileStaleOrders, sandboxOrigin } from '../../../server/commerce/mercadopago.js'
 import { adminIdentity } from '../../../server/commerce/access.js'
 import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
 
@@ -39,6 +39,7 @@ export async function onRequest(context) {
     if ((id !== null && !validOrderId(id)) || !/^(0|[1-9]\d{0,4})$/.test(offset) || Number(offset)>10000 || (filter && !['reserved','pending','paid','canceled','review'].includes(filter))) return json({error:'invalid_request'},400)
     try {
       if (id) { const detail=await orderDetail(db,id); return detail ? json(detail) : json({error:'not_found'},404) }
+      if (!filter && offset === '0') { try { await reconcileStaleOrders(db, env) } catch {} }
       return json(await listOrders(db,{filter,offset:Number(offset)}))
     } catch { return json({error:'operations_unavailable'},503) }
   }

@@ -5,10 +5,12 @@ const select = 'SELECT ' + columns + ' FROM catalog_skus ORDER BY sku'
 export function validateCatalogEdit(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const keys = Object.keys(value)
-  if (keys.length !== 4 || !['sku','price_minor','stock_on_hand','revision'].every(k => Object.hasOwn(value,k))) return false
+  if (keys.length !== 5 || !['sku','price_minor','stock_on_hand','sales_enabled','revision'].every(k => Object.hasOwn(value,k))) return false
   return typeof value.sku === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.sku) && value.sku.length <= 100
     && Number.isSafeInteger(value.price_minor) && value.price_minor >= 1 && value.price_minor <= 99999999999
     && (value.stock_on_hand === null || (Number.isSafeInteger(value.stock_on_hand) && value.stock_on_hand >= 0 && value.stock_on_hand <= 1000000))
+    && (value.sales_enabled === 0 || value.sales_enabled === 1)
+    && (value.stock_on_hand !== null || value.sales_enabled === 0)
     && Number.isSafeInteger(value.revision) && value.revision >= 0 && value.revision < 9007199254740990
 }
 
@@ -25,11 +27,11 @@ export async function listCatalog(db, admin = false) {
 }
 
 // One atomic, parameterized UPDATE. Revisions must also advance on future reservation writes.
-// No sales toggle is exposed here; an unknown count may never hide existing reservations.
+// Online sales need a confirmed count; an unknown count may never hide existing reservations.
 export async function editCatalog(db, edit, actor) {
   if (!validateCatalogEdit(edit) || typeof actor !== 'string' || !actor || actor.length > 128) throw new Error('Invalid catalog edit')
-  const { sku, price_minor, stock_on_hand, revision } = edit
-  const sql = 'UPDATE catalog_skus SET price_minor = ?, stock_on_hand = ?, revision = revision + 1, updated_at = CURRENT_TIMESTAMP, admin_updated_by = ? '
-    + 'WHERE sku = ? AND revision = ? AND ((? IS NULL AND stock_reserved = 0 AND sales_enabled = 0) OR (? IS NOT NULL AND ? >= stock_reserved)) RETURNING ' + columns
-  return db.prepare(sql).bind(price_minor, stock_on_hand, actor, sku, revision, stock_on_hand, stock_on_hand, stock_on_hand).first()
+  const { sku, price_minor, stock_on_hand, sales_enabled, revision } = edit
+  const sql = 'UPDATE catalog_skus SET price_minor = ?, stock_on_hand = ?, sales_enabled = ?, revision = revision + 1, updated_at = CURRENT_TIMESTAMP, admin_updated_by = ? '
+    + 'WHERE sku = ? AND revision = ? AND ((? IS NULL AND stock_reserved = 0) OR (? IS NOT NULL AND ? >= stock_reserved)) RETURNING ' + columns
+  return db.prepare(sql).bind(price_minor, stock_on_hand, sales_enabled, actor, sku, revision, stock_on_hand, stock_on_hand, stock_on_hand).first()
 }

@@ -13,6 +13,7 @@ const { sandboxOrigin } = await load('server/commerce/mercadopago.js')
 const { hash } = await load('server/commerce/orders.js')
 const { onRequest: adminOrders } = await load('functions/api/admin/orders.js')
 const { recoverCheckout, reconcileOrder } = await load('server/commerce/operations.js')
+const { validateCatalogEdit, editCatalog } = await load('server/commerce/catalog.js')
 const sql = new DatabaseSync(':memory:')
 for (const migration of (await readdir('migrations')).sort()) sql.exec(await readFile('migrations/' + migration,'utf8'))
 const db = {
@@ -90,6 +91,7 @@ globalThis.fetch = async (url, options) => {
     postCount++
     const data = JSON.parse(options.body)
     assert.equal(data.currency,'ARS')
+    assert.equal(data.expiration_time,'PT30M')
     assert.equal(data.payer.email,'fixture@example.invalid')
     assert.equal(data.config.online.success_url, origin + '/pedido')
     assert.equal(options.headers['X-Idempotency-Key'],data.external_reference)
@@ -258,5 +260,33 @@ assert.equal((await doCheckout('POST', {
   body: payload('9', 'b'), headers: { 'CF-Connecting-IP': '192.0.2.3' }
 })).status, 429)
 assert.equal(orderCount(), 2)
+// Abandoned checkout: an expired provider order releases its hold through the lazy sweep.
+loseResponse = false
+const abandoned = payload('c','d')
+const abandonedResponse = await doCheckout('POST',{body:abandoned,headers:{'CF-Connecting-IP':'192.0.2.4'}})
+assert.equal(abandonedResponse.status,200)
+const abandonedOrder = await abandonedResponse.json()
+const abandonedProvider = getLocal(abandonedOrder.id).provider_order_id
+assert.equal(stock().stock_reserved,1)
+Object.assign(provider.get(abandonedProvider),{status:'expired',status_detail:'expired'})
+await quoteRequest(env)
+assert.equal(getLocal(abandonedOrder.id).payment_state,'pending')
+sql.prepare("UPDATE commerce_orders SET checkout_started_at=datetime('now','-40 minutes'), updated_at=datetime('now','-40 minutes') WHERE id=?").run(abandonedOrder.id)
+await quoteRequest({ ...env, COMMERCE_RECONCILE_ENABLED:'0' })
+assert.equal(getLocal(abandonedOrder.id).payment_state,'pending')
+await quoteRequest(env)
+assert.equal(getLocal(abandonedOrder.id).payment_state,'canceled')
+assert.equal(stock().stock_reserved,0)
+assert.equal(stock().stock_on_hand,3)
+// Online sales toggle: requires a confirmed count and the current revision.
+const other = 'bulevar-lima'
+assert.equal(validateCatalogEdit({ sku:other, price_minor:1, stock_on_hand:null, sales_enabled:1, revision:0 }),false)
+assert.equal(validateCatalogEdit({ sku:other, price_minor:1, stock_on_hand:2, revision:0 }),false)
+const enabled = await editCatalog(db,{ sku:other, price_minor:3779000, stock_on_hand:2, sales_enabled:1, revision:0 },'fixture-admin')
+assert.equal(enabled.sales_enabled,1)
+assert.equal(await editCatalog(db,{ sku:other, price_minor:3779000, stock_on_hand:2, sales_enabled:0, revision:0 },'fixture-admin'),null)
+const disabled = await editCatalog(db,{ sku:other, price_minor:3779000, stock_on_hand:null, sales_enabled:0, revision:enabled.revision },'fixture-admin')
+assert.equal(disabled.stock_on_hand,null)
+assert.equal(disabled.sales_enabled,0)
 assert.equal(sql.prepare('PRAGMA quick_check').get().quick_check,'ok')
-console.log('L7 SQLite + Functions: flags, origen, cotización, concurrencia, recuperación, seguimiento, webhook, expiración, devolución y límites verificados')
+console.log('L7 SQLite + Functions: flags, origen, cotización, concurrencia, recuperación, seguimiento, webhook, expiración, liberación de reservas vencidas, venta online, devolución y límites verificados')
