@@ -1,5 +1,5 @@
 import { hash, orderItems, reserveOrder } from './orders.js'
-import { attachProviderOrder, hasSandboxCredentials, prepareProviderCheckout } from './mercadopago.js'
+import { attachProviderOrder, hasProviderCredentials, prepareProviderCheckout } from './mercadopago.js'
 
 export const validCode = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
 const clean = (value, max) => typeof value === 'string' && value.trim().length > 0 &&
@@ -25,7 +25,7 @@ function checkoutOptions(env) {
 }
 
 export function enabledCheckoutOptions(env) {
-  if (env.COMMERCE_CHECKOUT_ENABLED !== '1' || !hasSandboxCredentials(env) || !env.COMMERCE_CHECKOUT_RATE_SECRET ||
+  if (env.COMMERCE_CHECKOUT_ENABLED !== '1' || !hasProviderCredentials(env) || !env.COMMERCE_CHECKOUT_RATE_SECRET ||
       env.COMMERCE_CHECKOUT_RATE_SECRET.length < 32) return []
   return checkoutOptions(env)
 }

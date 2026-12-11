@@ -3,6 +3,16 @@ import { hash } from './orders.js'
 
 const api = 'https://api.mercadopago.com/v1/orders'
 export const sandboxOrigin = 'https://v2-commerce-foundation.altapint-ar.pages.dev'
+export const liveOrigin = 'https://altapint.ar'
+// Each mode serves one fixed origin: test credentials only on the Preview alias,
+// live credentials only on altapint.ar. Any other COMMERCE_MODE disables payments.
+export function providerOrigin(env) {
+  if (env.COMMERCE_MODE === 'live') return liveOrigin
+  if (env.COMMERCE_MODE === undefined || env.COMMERCE_MODE === 'test') return sandboxOrigin
+  return null
+}
+// Separate fingerprint names: a test fingerprint can never unlock live mode.
+const tokenFingerprint = env => env.COMMERCE_MODE === 'live' ? env.MP_ACCESS_TOKEN_SHA256 : env.MP_TEST_ACCESS_TOKEN_SHA256
 const providerId = /^ORD[A-Z0-9]{5,80}$/i
 // Unpaid orders expire at the provider; the stock hold ends only when its GET confirms it.
 export const orderTtl = 'PT30M'
@@ -30,17 +40,19 @@ function checkoutUrl(value) {
   if (url.origin !== 'https://www.mercadopago.com.ar' || !url.pathname.startsWith('/checkout/') || url.username || url.password) throw new Error('invalid_checkout_url')
   return url.href
 }
-export function hasSandboxCredentials(env) {
-  return env.COMMERCE_ORIGIN === sandboxOrigin &&
+export function hasProviderCredentials(env) {
+  const origin = providerOrigin(env)
+  const fingerprint = tokenFingerprint(env)
+  return !!origin && env.COMMERCE_ORIGIN === origin &&
     typeof env.MP_ACCESS_TOKEN === 'string' && /^(TEST-|APP_USR-)[A-Za-z0-9_-]+$/.test(env.MP_ACCESS_TOKEN) &&
-    typeof env.MP_TEST_ACCESS_TOKEN_SHA256 === 'string' && /^[a-f0-9]{64}$/.test(env.MP_TEST_ACCESS_TOKEN_SHA256) &&
+    typeof fingerprint === 'string' && /^[a-f0-9]{64}$/.test(fingerprint) &&
     typeof env.MP_SELLER_ID === 'string' && /^[1-9][0-9]{0,19}$/.test(env.MP_SELLER_ID)
 }
 
-async function sandboxToken(env) {
-  if (!hasSandboxCredentials(env)) throw new Error('payment_not_configured')
+async function providerToken(env) {
+  if (!hasProviderCredentials(env)) throw new Error('payment_not_configured')
   const token = env.MP_ACCESS_TOKEN
-  if (await hash(token) !== env.MP_TEST_ACCESS_TOKEN_SHA256) throw new Error('payment_credential_mismatch')
+  if (await hash(token) !== tokenFingerprint(env)) throw new Error('payment_credential_mismatch')
   return token
 }
 
@@ -55,20 +67,21 @@ async function call(token, url, options = {}) {
 }
 
 export async function prepareProviderCheckout(env) {
-  const token = await sandboxToken(env)
+  const token = await providerToken(env)
   const sellerId = env.MP_SELLER_ID
+  const origin = providerOrigin(env)
   const seller = await call(token, 'https://api.mercadopago.com/users/me')
   const id = seller?.id
   if ((typeof id !== 'string' && !Number.isSafeInteger(id)) || String(id) !== sellerId || seller.site_id !== 'MLA') {
     throw new Error('payment_seller_mismatch')
   }
-  return (order, items) => createProviderOrder(token, sellerId, order, items)
+  return (order, items) => createProviderOrder(token, sellerId, origin, order, items)
 }
 
 // Called only after durable reservation and fulfillment confirmation.
 // Retry MUST use the same local UUID and immutable snapshot; unknown outcome
 // is not permission to create a new order or release stock.
-async function createProviderOrder(token, sellerId, order, items) {
+async function createProviderOrder(token, sellerId, origin, order, items) {
   if (order.inventory_state !== 'held' || order.payment_state !== 'reserved' || !items.length) throw new Error('invalid_order_state')
   const lines = items.map(i => ({ title: i.title, quantity: i.quantity, unit_price: decimalAmount(i.unit_price_minor) }))
   const subtotal = items.reduce((sum,i) => sum + i.quantity * i.unit_price_minor, 0)
@@ -80,8 +93,8 @@ async function createProviderOrder(token, sellerId, order, items) {
     currency: 'ARS', payer: { email: JSON.parse(order.fulfillment_snapshot).email },
     external_reference: order.id, total_amount: decimalAmount(order.total_minor), items: lines,
     expiration_time: orderTtl,
-    config: { online: { success_url: sandboxOrigin + '/pedido',
-      pending_url: sandboxOrigin + '/pedido', failure_url: sandboxOrigin + '/pedido',
+    config: { online: { success_url: origin + '/pedido',
+      pending_url: origin + '/pedido', failure_url: origin + '/pedido',
       auto_return: 'all' } } }) })
   if (!matchesOrder(remote, order, sellerId)) throw new Error('payment_order_mismatch')
   return { provider_order_id: remote.id, checkout_url: checkoutUrl(remote.checkout_url) }
@@ -89,7 +102,7 @@ async function createProviderOrder(token, sellerId, order, items) {
 
 export async function getProviderOrder(env, id) {
   if (typeof id !== 'string' || !providerId.test(id)) throw new Error('invalid_provider_order')
-  const remote = await call(await sandboxToken(env), api + '/' + encodeURIComponent(id))
+  const remote = await call(await providerToken(env), api + '/' + encodeURIComponent(id))
   if (remote.id !== id) throw new Error('payment_order_mismatch')
   return remote
 }

@@ -91,9 +91,9 @@ assert.equal(identityCalls, 0)
 assert.deepEqual(await (await diagnostic(signed, {
   ...diagnosticsEnv, COMMERCE_CATALOG_ENABLED: '0', COMMERCE_DB: undefined
 })).json(), {
-  catalog_enabled: false, sandbox_origin_matches: true, database_bound: false,
+  catalog_enabled: false, origin_matches: true, database_bound: false,
   operations_enabled: true, webhook_enabled: false, checkout_enabled: false,
-  reconcile_enabled: false, sandbox_credentials_verified: true
+  reconcile_enabled: false, credentials_verified: true
 })
 assert.equal(identityCalls, 1)
 console.log('Access local: JWT válido aceptado, token ausente, firma alterada y claims ajenos rechazados.')

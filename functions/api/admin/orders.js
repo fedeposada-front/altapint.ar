@@ -1,5 +1,5 @@
 import { catalogGate,json,readSmallJson } from '../../../server/commerce/http.js'
-import { prepareProviderCheckout, reconcileStaleOrders, sandboxOrigin } from '../../../server/commerce/mercadopago.js'
+import { prepareProviderCheckout, providerOrigin, reconcileStaleOrders } from '../../../server/commerce/mercadopago.js'
 import { adminIdentity } from '../../../server/commerce/access.js'
 import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
 
@@ -7,11 +7,11 @@ export async function onRequest(context) {
   const {request,env} = context
   const url = new URL(request.url)
   if (request.method === 'GET' && url.searchParams.get('verify_payment') === '1') {
-    if (url.origin !== sandboxOrigin || url.pathname !== '/api/admin/orders' ||
+    if (url.origin !== providerOrigin(env) || url.pathname !== '/api/admin/orders' ||
         !await adminIdentity(request,env)) return json({error:'forbidden'},403)
     const checks = {
       catalog_enabled: env.COMMERCE_CATALOG_ENABLED === '1',
-      sandbox_origin_matches: env.COMMERCE_ORIGIN === sandboxOrigin,
+      origin_matches: env.COMMERCE_ORIGIN === providerOrigin(env),
       database_bound: typeof env.COMMERCE_DB?.prepare === 'function',
       operations_enabled: env.COMMERCE_OPERATIONS_ENABLED === '1',
       webhook_enabled: env.COMMERCE_WEBHOOK_ENABLED === '1',
@@ -20,8 +20,8 @@ export async function onRequest(context) {
     }
     try {
       await prepareProviderCheckout(env)
-      return json({ ...checks, sandbox_credentials_verified:true })
-    } catch { return json({ ...checks, sandbox_credentials_verified:false },503) }
+      return json({ ...checks, credentials_verified:true })
+    } catch { return json({ ...checks, credentials_verified:false },503) }
   }
   const blocked = catalogGate(context)
   if (blocked) return blocked

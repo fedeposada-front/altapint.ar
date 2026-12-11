@@ -1,12 +1,12 @@
 import { catalogGate,json } from '../../../server/commerce/http.js'
-import { sandboxOrigin } from '../../../server/commerce/mercadopago.js'
+import { providerOrigin } from '../../../server/commerce/mercadopago.js'
 import { reconcilePaymentSignal } from '../../../server/commerce/operations.js'
 import { signedOrderId,recordPaymentSignal } from '../../../server/commerce/webhook.js'
 
 export async function onRequest(context) {
   const {request,env} = context
   const url = new URL(request.url)
-  if (url.origin !== sandboxOrigin || url.pathname !== '/api/payments/webhook') return json({error:'not_found'},404)
+  if (url.origin !== providerOrigin(env) || url.pathname !== '/api/payments/webhook') return json({error:'not_found'},404)
   if (request.method !== 'POST') return json({error:'method_not_allowed'},405,{Allow:'POST'})
   const id = await signedOrderId(request,env.MP_WEBHOOK_SECRET)
   if (!id) return json({error:'invalid_signature'},401)
