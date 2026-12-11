@@ -1,0 +1,99 @@
+# ALTAPINT.AR — Comercio V2: estado, decisiones y operación
+
+Documento canónico único. Se actualiza reemplazando el estado, no agregando bitácora: la historia de cada cambio vive en git y en sus PR. Versión extensa anterior: `git show 3a05f01:docs/V2-COMMERCE-FOUNDATION.md`.
+
+## Objetivo y criterio de terminado
+
+Vender los anteojos de ALTAPINT.AR en `altapint.ar` con Mercado Pago en ARS. Federico opera precios, stock, venta online y pedidos sin programar. Está terminado cuando hay una primera venta real conciliada, con rollback probado.
+
+## Decisiones vigentes
+
+- **Arquitectura.** Se conserva la aplicación React + Vite + Tailwind en Cloudflare Pages. Se suman Pages Functions (`functions/api/*`), D1 como única fuente comercial, Mercado Pago Checkout Pro mediante Orders API y Cloudflare Access para administrar. Se descartaron Medusa, WooCommerce y otros motores completos por complejidad, infraestructura y costo. No se reconsidera sin un impedimento estructural demostrado. No se agregan Next.js, PostgreSQL, Redis, VPS ni servicios pagos.
+- **Datos.** D1 manda sobre precio, stock y venta online. `src/data/products.js` aporta solo el contenido editorial. Los importes son enteros en centavos de ARS. Sin stock confirmado no hay venta.
+- **Pago.** El pago lo autoriza únicamente una consulta autenticada a Mercado Pago (`GET /v1/orders/{id}`), nunca el retorno del navegador ni el cuerpo del webhook. El webhook exige HMAC válido (ID original o en minúsculas) y solo dispara esa consulta.
+- **Stock.** La reserva es atómica en SQL mediante triggers. Las órdenes vencen a los 30 minutos (`expiration_time: PT30M`). Una reserva se libera solo cuando Mercado Pago confirma la expiración, por webhook o por el barrido diferido de cotización y panel (máximo 3 órdenes por solicitud, cada una a lo sumo cada 10 minutos).
+- **Seguridad.** Access protege la Preview y el panel, con JWT verificado en el backend (emisor, audiencia, vigencia, firma y email permitido). Solo el webhook exacto tiene Bypass. Los `fetch` a terceros usan `redirect: 'manual'`. Los secretos viven solo en Cloudflare.
+- **Ambientes.** `COMMERCE_MODE=test` (valor por defecto) funciona solo en el alias de Preview, con la huella `MP_TEST_ACCESS_TOKEN_SHA256`. `COMMERCE_MODE=live` funciona solo en `https://altapint.ar`, con la huella `MP_ACCESS_TOKEN_SHA256`. Cualquier otro valor apaga los pagos. Preview (`v2-commerce-foundation`) usa la D1 `altapint-commerce-sandbox` (`ff9c3029-acae-4cd2-a0ed-abba037129bc`) y credenciales de Prueba. Producción (`main`) todavía no tiene bindings ni variables comerciales.
+
+## Configuración por ambiente
+
+| Variable | Preview | Producción |
+| --- | --- | --- |
+| `COMMERCE_CATALOG_ENABLED`, `COMMERCE_OPERATIONS_ENABLED`, `COMMERCE_WEBHOOK_ENABLED` | 1 | sin definir |
+| `COMMERCE_CHECKOUT_ENABLED` | 0, salvo durante una prueba | sin definir |
+| `COMMERCE_RECONCILE_ENABLED` | 1 | sin definir |
+| `VITE_COMMERCE_CATALOG_ENABLED` (build) | 1 | sin definir |
+| `COMMERCE_MODE` | sin definir (= `test`) | `live` al activar el Gate B |
+| `COMMERCE_ORIGIN` | `https://v2-commerce-foundation.altapint-ar.pages.dev` | `https://altapint.ar` al activar el Gate B |
+| `ACCESS_ISSUER`, `ACCESS_AUD`, `ACCESS_ADMIN_EMAILS` | configuradas | sin definir |
+| `MP_ACCESS_TOKEN`, `MP_SELLER_ID`, `MP_WEBHOOK_SECRET`, `COMMERCE_CHECKOUT_RATE_SECRET`, `COMMERCE_FULFILLMENT_OPTIONS` | configuradas (Prueba) | productivas, al activar el Gate B |
+| Huella del token | `MP_TEST_ACCESS_TOKEN_SHA256` | `MP_ACCESS_TOKEN_SHA256` |
+
+Un cambio de variable requiere redesplegar: Pages → despliegue → Manage deployment → Retry.
+
+## Operación
+
+- **Verificación local** (también la corre CI): `npm run build`, `node scripts/check-checkout.mjs`, `node scripts/check-access.mjs` y `bash scripts/check-pages-local.sh`.
+- **Diagnóstico remoto:** `GET /api/admin/orders?verify_payment=1` con sesión de Access, en el origen de su modo. Devuelve solo booleanos (`origin_matches`, `credentials_verified`, flags).
+- **Rollback de cobros:** `COMMERCE_CHECKOUT_ENABLED=0` y redesplegar (unos 40 s), o volver al despliegue anterior en Pages.
+- **Rollback de datos:** Time Travel de D1. Guardar un bookmark (`/bookmark` en la consola) antes de escribir a mano.
+- **Pruebas de pago:** siempre en ventana de incógnito con el comprador de prueba de Mercado Pago. En el navegador habitual está la sesión real del vendedor, con un medio de pago real guardado.
+
+## Fusión a main y producción
+
+La fusión de `v2-commerce-foundation` a `main` es un avance rápido (base común `7f645a8`, sin conflictos). Producción no tiene variables ni bindings comerciales. Por eso, tras fusionar, las API comerciales responden 503, el webhook responde 404 fuera del origen sandbox y la tienda queda en modo editorial con consulta por WhatsApp. Lo único que cambia para el público es el diseño editorial renovado.
+
+**Gate A — fusionar a main (sin cobros):**
+- [x] Certificación sandbox completa: pago aprobado, webhook firmado, `paid/consumed` y stock descontado una sola vez (2026-12-10).
+- [ ] Diseño editorial de la rama aprobado por Federico, porque pasa a ser el sitio público.
+- [ ] CI en verde sobre el último commit del PR.
+- [ ] Autorización explícita de Federico para fusionar.
+- [ ] Después de fusionar: el despliegue de producción termina en éxito, `https://altapint.ar` carga catálogo, imágenes y detalle, `/api/catalog` responde 503 y `main` contiene esta rama.
+
+**Gate B — activar la compra online en producción:**
+- [ ] Stock y precios reales cargados en la D1 de producción. La venta online se activa por modelo.
+- [ ] Modalidades de entrega, costos y zonas definidas (`COMMERCE_FULFILLMENT_OPTIONS`).
+- [ ] Políticas de cambios y devoluciones, privacidad, términos, datos del comercio y facturación publicados.
+- [x] Cambio de código del modo producción: `COMMERCE_MODE=live`, origen fijo `https://altapint.ar` y huella propia (2026-12-11).
+- [ ] D1 de producción nueva, con las cinco migraciones y el binding `COMMERCE_DB` solo en producción.
+- [ ] Aplicación de Access para `altapint.ar/admin*` y `/api/admin/*`, con Bypass solo para el webhook de producción.
+- [ ] Credenciales productivas de Mercado Pago y webhook Order de producción, cargadas como secretos.
+- [ ] Una compra real chica de Federico, conciliada y reembolsada.
+
+**Rollback:**
+- Cobros: `COMMERCE_CHECKOUT_ENABLED=0` en producción y redesplegar (unos 40 s).
+- Sitio completo: en Pages → Deployments, el despliegue de producción anterior → *Rollback to this deployment*. El último despliegue de `7f645a8` es el punto de retorno previo a la fusión.
+- Código: `git revert` del merge en `main` mediante PR.
+- Datos: Time Travel de D1 con el bookmark guardado antes de cada escritura manual.
+
+## Checkpoint 2026-12-10 (14:00 ART)
+
+| Verificación | Resultado | Evidencia |
+| --- | --- | --- |
+| Aislamiento Preview/producción | PASS | API del panel: Preview → `altapint-commerce-sandbox` (`ff9c3029…`). Producción sin variables ni D1 |
+| Access y vendedor de Prueba | PASS | Diagnóstico autenticado: todos los gates `true`, `sandbox_credentials_verified: true` (hoy `credentials_verified`) |
+| Orden con vencimiento (`PT30M`) | PASS | Pedido `37330287-ac06-4e5b-a90f-00d930089023` vinculado a `ORDTST01M9GD85HHJTT0STGVTV827GK5`: MP aceptó la orden y la conciliación coincide |
+| Idempotencia en el checkout | PASS | Reintento con la misma clave: un solo pedido nuevo |
+| Reserva atómica | PASS | `bulevar-lima` pasó de 1 a 2 reservadas al crear el pedido |
+| Control de venta online | PASS | Activar sin stock → 400. Activar y desactivar con revisión → 200 |
+| Barrido de reservas vencidas | PASS parcial | Consultó MP por `da3dda11` y mantuvo la reserva porque la orden sigue abierta. La liberación real solo está probada en local |
+| Pago sandbox | PASS | Federico pagó `37330287` a las 13:44 con el comprador de prueba (`TESTUSER…`) y la tarjeta de prueba Mastercard ****0604, titular APRO. Comprobante de MP: "Pagaste $ 37.790". La orden vieja `da3dda11` fallaba porque su pagador (`@example.com`) no es de prueba |
+| Webhook firmado legítimo | PASS | Transición a las 13:44:43 sin ninguna conciliación iniciada por un administrador ni por el barrido (orden con 4 minutos). El único camino posible es el webhook, que exige firma: un POST sin firma devuelve 401. Señal procesada y eliminada (`payment_signal: 0`) |
+| Conciliación a `paid/consumed` y stock | PASS | Eventos: `pending/held` 13:40:42 → `paid/consumed` 13:44:43. `bulevar-lima`: stock 2→1, reservadas 2→1 |
+| Duplicados del webhook | PASS | Un solo descuento: la revisión del SKU pasó de 7 a 8 una sola vez y hay un único evento `paid`. En local: PASS |
+| Restauración de flags | PASS | Preview: `COMMERCE_CHECKOUT_ENABLED=0`. Conciliación y webhook en 1 para recibir el pago pendiente |
+| Restauración del SKU | Parcial | `bulevar-lima`: venta online 0, stock 1, reservadas 1 (`da3dda11`, sin pagar). Pasa a stock `NULL` cuando esa orden venza |
+| CI | PASS | Build y tres verificaciones en verde |
+
+**Datos sandbox:** bookmark previo a los cambios `00000009-00000000-0000513d-1dd24b843b11f3efb67ac7eb898da388`. Las órdenes `da3dda11` y `37330287` quedan como historial inmutable.
+
+**Certificación sandbox: PASS.** Compra real de punta a punta con pago aprobado, webhook firmado, conciliación por GET al proveedor, consumo único de stock y panel actualizado.
+
+**Pendiente en el camino crítico, en orden:**
+1. Llevar `bulevar-lima` a stock `NULL` cuando venza `da3dda11` (requiere renovar la sesión de Access de la Preview) y revocar los accesos temporales.
+2. Gate A: aprobación del diseño y autorización para fusionar.
+3. Gate B: datos comerciales, cambio de modo producción e infraestructura de producción.
+
+**2026-12-11:** modo producción configurable implementado. Pasan las cuatro verificaciones locales, incluido el aislamiento test/live. Sin cambios en Preview ni en producción.
+
+**Accesos temporales a revocar:** token de API de Cloudflare de 7 días, JWT expuesto en una captura.
