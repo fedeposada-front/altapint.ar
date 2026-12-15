@@ -30,7 +30,7 @@ export async function quoteCart(db, items) {
     const available = known && row.stock_on_hand !== null && row.stock_on_hand - row.stock_reserved >= item.quantity
     return { ...item, title: titles.get(item.sku), unit_price_minor: known ? row.price_minor : null,
       line_total_minor: known ? row.price_minor * item.quantity : null,
-      status: !known ? 'unavailable' : row.stock_on_hand === null ? 'unknown_stock' : !available ? 'insufficient_stock' : row.sales_enabled !== 1 ? 'sales_disabled' : 'available' }
+      status: !known ? 'unavailable' : row.stock_on_hand === null ? 'unknown_stock' : !available ? (row.stock_reserved > 0 ? 'reserved' : 'insufficient_stock') : row.sales_enabled !== 1 ? 'sales_disabled' : 'available' }
   })
   const subtotal = lines.every(l => l.line_total_minor !== null) ? lines.reduce((sum,l) => sum + l.line_total_minor,0) : null
   return { currency: 'ARS', lines, subtotal_minor: subtotal, reservable: lines.every(l => l.status === 'available') && Number.isSafeInteger(subtotal) }

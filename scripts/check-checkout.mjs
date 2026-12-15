@@ -207,6 +207,9 @@ assert.equal((await doCheckout('GET',{token:first.idempotency_key})).status,404)
 assert.equal((await doCheckout('GET',{token:buyer.id})).status,404)
 assert.equal((await doCheckout('POST',{body:{ ...first, email:'otro@example.invalid' }})).status,409)
 assert.equal(stock().stock_reserved,1)
+// Units held by a pending order: a buyer asking for more than what is free sees "reserved", not "out of stock".
+const heldQuote = await quote({ request: req('/api/cart/quote', 'POST', { body: { items: [{ sku, quantity: 4 }] } }), env })
+assert.equal((await heldQuote.json()).lines[0].status,'reserved')
 const providerId = getLocal(buyer.id).provider_order_id
 Object.assign(provider.get(providerId),{status:'processed',status_detail:'accredited',total_paid_amount:'42690.00'})
 assert.equal((await notify(providerId, { ...env, COMMERCE_CATALOG_ENABLED:'0' })).status,503)

@@ -29,7 +29,7 @@ async function checkoutRequest({ method = 'GET', token, body, signal } = {}) {
   return value
 }
 
-const stockChangedMessage = 'Cambió el precio o la disponibilidad.'
+const stockChangedMessage = 'Cambió el precio o la disponibilidad, por ejemplo si otra persona se llevó o está pagando la última unidad. Volvé a cotizar para ver el estado actual.'
 const previewOptions = [{
   id: 'preview-pickup', method: 'pickup', label: 'Retiro de ejemplo',
   instructions: 'Modalidad ilustrativa. Las condiciones de entrega todavía están por confirmar.'

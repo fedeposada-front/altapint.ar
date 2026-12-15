@@ -16,7 +16,7 @@ export function validateCatalogEdit(value) {
 
 export function publicSku(row) {
   const stockStatus = row.stock_on_hand === null ? 'unknown'
-    : row.stock_on_hand - row.stock_reserved > 0 ? 'available' : 'out_of_stock'
+    : row.stock_on_hand - row.stock_reserved > 0 ? 'available' : row.stock_reserved > 0 ? 'reserved' : 'out_of_stock'
   return { sku: row.sku, currency: row.currency, price_minor: row.price_minor, stock_status: stockStatus }
 }
 

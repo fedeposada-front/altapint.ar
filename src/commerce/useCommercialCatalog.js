@@ -3,7 +3,7 @@ import { PRODUCTS } from '../data/products.js'
 
 export const editorialPreview = import.meta.env.DEV && import.meta.env.MODE === 'editorial-preview'
 export const commercialEnabled = editorialPreview || import.meta.env.VITE_COMMERCE_CATALOG_ENABLED === '1'
-const stockLabels = { unknown: 'Stock sin confirmar', available: 'Disponible para consultar', out_of_stock: 'Sin stock' }
+const stockLabels = { unknown: 'Stock sin confirmar', available: 'Disponible para consultar', reserved: 'Reservado por otro comprador. Puede volver a estar disponible en unos minutos', out_of_stock: 'Sin stock' }
 
 export function useCommercialCatalog() {
   const [state, setState] = useState({ rows: null, unavailable: false })
