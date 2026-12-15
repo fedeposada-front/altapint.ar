@@ -1,0 +1,60 @@
+import { ArrowUpRight, X } from 'lucide-react'
+
+const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' })
+export const formatPrice = price => price === null ? 'Precio a consultar' : currency.format(price)
+export const categoryLabel = category => category === 'anteojos-de-sol' ? 'Anteojos de sol' : 'Armazones'
+const whatsappNumber = '5491124562515'
+export const whatsapp = message => 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(message)
+
+export function ProductCard({ product, onDetail, onAdd, commercialEnabled }) {
+  return <article className="ap-product">
+    <button type="button" className="ap-product-image ap-media" onClick={onDetail} aria-label={'Ver detalle de ' + product.title}>
+      {product.assets.heroFront && <img src={product.assets.heroFront} alt={product.title} loading="lazy" decoding="async" />}
+    </button>
+    <div className="ap-product-meta">
+      <div><p className="ap-eyebrow">{categoryLabel(product.category)}</p><h3>{product.name}</h3><p className="ap-muted">{product.variant}</p></div>
+      <p className="ap-price">{formatPrice(product.price)}</p>
+    </div>
+    <p className="ap-muted text-sm">{product.status}</p>
+    <div className="ap-product-actions">
+      <button type="button" className="ap-button" onClick={onDetail}>Ver detalle <ArrowUpRight aria-hidden="true" size={14} /></button>
+      {commercialEnabled && product.price !== null
+        ? <button type="button" className="ap-button ap-button-primary" onClick={onAdd}>Agregar al carrito</button>
+        : <a className="ap-text-link" href={whatsapp(product.whatsappText)} target="_blank" rel="noreferrer">Consultar</a>}
+    </div>
+  </article>
+}
+
+export function ProductDetail({ product, onClose, onAdd, commercialEnabled, detailRef }) {
+  const images = [
+    [product.assets.heroFront, 'Vista frontal'], [product.assets.threeQuarter, 'Vista en tres cuartos'],
+    [product.assets.sideLeft, 'Vista lateral'], [product.assets.rearThreeQuarter, 'Vista posterior'],
+    [product.assets.detailGrid, 'Detalles del armazón'],
+    ...product.assets.lifestyle.map((url, index) => [url, 'Imagen editorial ' + (index + 1)])
+  ].filter(([url]) => Boolean(url))
+  return <section ref={detailRef} tabIndex={-1} className="ap-detail ap-shell" aria-labelledby="product-detail-heading">
+    <div className="ap-section-top"><p className="ap-eyebrow">Ficha de producto</p><button className="ap-button" type="button" onClick={onClose}>Cerrar detalle <X aria-hidden="true" size={14} /></button></div>
+    <div className="ap-detail-grid">
+      <div className="ap-gallery">
+        {images.map(([url,label], index) => <figure className={'ap-gallery-item ap-media' + (index === 0 ? ' ap-gallery-lead' : '')} key={url}>
+          <img src={url} alt={product.title + ' — ' + label} loading="lazy" decoding="async" />
+          <figcaption>{label}</figcaption>
+        </figure>)}
+        {[product.assets.productVideo, product.assets.lifestyleVideo].filter(Boolean).map((url,index) => <div className="ap-video" key={url}>
+          <video src={url} controls playsInline muted preload="none" aria-label={product.title + ' — video ' + (index + 1)} />
+        </div>)}
+      </div>
+      <div className="ap-detail-copy">
+        <p className="ap-eyebrow">{categoryLabel(product.category)}</p>
+        <h2 id="product-detail-heading" className="ap-display">{product.name}<span className="ap-muted ap-variant">{product.variant}</span></h2>
+        <p className="ap-detail-price">{formatPrice(product.price)}</p><p className="ap-muted">{product.status}</p>
+        <div className="ap-detail-actions">
+          {commercialEnabled && product.price !== null && <button className="ap-button ap-button-primary" type="button" onClick={onAdd}>Agregar al carrito</button>}
+          <a className={'ap-button' + (!commercialEnabled ? ' ap-button-primary' : '')} href={whatsapp(product.whatsappText)} target="_blank" rel="noreferrer">Consultar por WhatsApp <ArrowUpRight aria-hidden="true" size={14} /></a>
+        </div>
+        <div className="ap-description"><p className="ap-eyebrow">El carácter</p><p className="whitespace-pre-line">{product.emotionalDescription}</p></div>
+        <details className="ap-specifications" open><summary>Especificaciones</summary><ul>{product.technicalDescription.map((line,index) => <li key={index}>{line}</li>)}</ul></details>
+      </div>
+    </div>
+  </section>
+}

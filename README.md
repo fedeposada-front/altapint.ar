@@ -1,6 +1,6 @@
 # ALTAPINT.AR
 
-Catálogo editorial de anteojos y armazones. React + Vite + Tailwind CSS.
+Catálogo editorial de anteojos y armazones con compra online por Mercado Pago. React + Vite + Tailwind CSS, Cloudflare Pages Functions y D1.
 
 ## Desarrollo local
 
@@ -29,6 +29,8 @@ npm run build
 
 **No cambiar la delegación de NIC antes de que Cloudflare muestre los nameservers específicos y la zona DNS esté revisada.**
 
-## Evolución futura
+## Comercio
 
-El catálogo actual no necesita backend. Para incorporar pagos con Mercado Pago, utilizar funciones backend y webhooks verificados; nunca colocar credenciales secretas en el frontend. La base de datos, stock y órdenes pueden incorporarse después.
+Estado, decisiones, configuración por ambiente, operación y rollback: [docs/V2-COMMERCE-FOUNDATION.md](docs/V2-COMMERCE-FOUNDATION.md). Reglas obligatorias: [AGENTS.md](AGENTS.md). Sin las variables comerciales del ambiente, el sitio funciona como catálogo editorial con consulta por WhatsApp. La compra online se habilita por ambiente, nunca por el solo hecho de desplegar.
+
+Estilos y tokens compartidos: `src/index.css`. Componentes de producto: `src/storefront/Product.jsx`.
