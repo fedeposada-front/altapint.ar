@@ -7,7 +7,7 @@ export const PRODUCTS = [
     title: 'Acuario — Cian Lima',
     category: 'anteojos-de-sol',
     price: 42690,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay lentes que intentan mezclarse.\n\nEstos hacen exactamente lo contrario.\n\nEl azul eléctrico levanta cualquier look sin ponerse pesado. El frente redondo exagerado tiene algo retro, pero pasado por una mirada más gráfica, más porteña, más de galería que de playa.\n\nFuncionan mejor cuando el resto está simple: remera blanca, camisa abierta, concreto, sombra de tarde.\n\nDe esos anteojos que entran primero al lugar.',
     technicalDescription: [
       'Marco plástico translúcido color azul cian',
@@ -46,7 +46,7 @@ export const PRODUCTS = [
     title: 'Bulevar — Lima',
     category: 'armazones',
     price: 37790,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay marcos que acompañan.\n\nY hay otros que entran primero al lugar.\n\nEste tiene algo de objeto gráfico porteño. Amarillo intenso adelante. Verde profundo en las patillas. Una mezcla rara entre pieza de diseño noventosa y biblioteca de arte contemporáneo.\n\nNo busca quedar bien con todo.\n\nBusca levantar cualquier básico.\n\nFunciona con remera blanca, campera gastada, pelo recién lavado y café en mano. Tiene presencia sin caer en el exceso. Se nota desde lejos, pero el gesto sigue siendo relajado.\n\nUn marco para gente que mira antes de hablar.',
     technicalDescription: [
       'Lentes transparentes de policarbonato (PC)',
@@ -82,7 +82,7 @@ export const PRODUCTS = [
     title: 'Cairo — Mandarina Humo',
     category: 'anteojos-de-sol',
     price: 56990,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay marcos que acompañan.\n\nY hay otros que cambian cómo entrás a un lugar.\n\nEste tiene algo de galería en Palermo un jueves a la tarde.\n\nAlgo de pared naranja gastada por el sol.\n\nAlgo de mesa compartida, café frío y una conversación que se estira más de la cuenta.\n\nLa transparencia caramelo le baja solemnidad al rectángulo duro.\n\nLos lentes celestes enfrían todo justo lo necesario.\n\nQueda re bien con ropa simple: denim, negro, algodón lavado, campera de trabajo. No necesita mucho alrededor.\n\nTiene presencia, pero no busca llamar la atención a los gritos.\n\nEs más esa gente que alguien termina mirando dos veces sin saber bien por qué.\n\nLiviano, firme y cómodo para usar todos los días.\n\nCiudad, viaje, vereda, oficina, recital o domingo lento.',
     technicalDescription: [
       'Armazón de policarbonato translúcido color ámbar',
@@ -122,7 +122,7 @@ export const PRODUCTS = [
     title: 'Liniers — Carey Habana',
     category: 'anteojos-de-sol',
     price: 49290,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Una silueta filosa.\n\nDe esas que entran antes que la persona.\n\nEl frente negro brillante baja el tono justo para que las patillas hagan el resto: carey tabaco, manchas cálidas, un gesto más nocturno que playero. Tiene algo de galería en Palermo después de las seis. Algo de mesa sobre vereda y mirada corta.\n\nNo busca verse clásica.\n\nBusca presencia.\n\nEl frente angular y apenas agresivo le da estructura a la cara sin caer en el exagerado Y2K. La patilla ancha suma peso visual y hace que el marco se sienta más objeto que accesorio. Re queda con básicos negros, denim crudo, cuero usado o camisas amplias.\n\nUn lente para gente que ya sabe cómo quiere entrar a un lugar.\n\nSilencioso. Pero imposible de ignorar.',
     technicalDescription: [
       'Tipo: Gafas de sol',
@@ -164,7 +164,7 @@ export const PRODUCTS = [
     title: 'Malba — Rosa Mosaico',
     category: 'armazones',
     price: 49300,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay marcos que gritan y otros que aparecen de a poco. Este va por el segundo camino.\n\nEl frente rosa baja la voz. La patilla cambia el ritmo. Cuando gira aparecen manchas, textura y movimiento. Tiene esa energía de alguien que mezcla básicos con una pieza distinta y hace que todo cierre sin esfuerzo.\n\nDe esos anteojos que quedan re bien con una remera blanca, un café largo y una mañana sin apuro.',
     technicalDescription: [
       'Materiales: marco PC (policarbonato)',
@@ -205,7 +205,7 @@ export const PRODUCTS = [
     title: 'Mármol — Botánico',
     category: 'anteojos-de-sol',
     price: 35090,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay marcos que acompañan.\n\nY hay otros que entran antes que vos.\n\nEste tiene algo de objeto gráfico porteño: frente carey profundo, geometría cuadrada exagerada y una patilla verde que corta la escena como un detalle de diseño industrial. Se siente más galería de Palermo que accesorio de temporada.\n\nPesan visualmente. Pero no cansan.\n\nTienen presencia sin ponerse gritones.\n\nQuedan tremendos con básicos, sastrería relajada, remera blanca o cuero usado. Funcionan cuando querés levantar todo el look sin parecer producido de más.\n\nSon de esos anteojos que hacen silencio y aun así se notan.',
     technicalDescription: [
       'Marco de policarbonato',
@@ -243,7 +243,7 @@ export const PRODUCTS = [
     title: 'Mercer — Mandarina',
     category: 'anteojos-de-sol',
     price: 48490,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay marcos que acompañan y otros que entran primero al lugar.\n\nEste cae en la segunda categoría. El naranja empuja la escena, pero la geometría baja el volumen justo antes de exagerar. Tiene algo de galería un martes a la tarde, de café largo y de mirar una vidriera un rato más de lo necesario.\n\nTe los ponés y la ropa pasa a segundo plano. La presencia ya está hecha.',
     technicalDescription: [
       'Materiales: marco y patillas PC (policarbonato), lentes PC',
@@ -281,7 +281,7 @@ export const PRODUCTS = [
     title: 'Nébula — Rubí',
     category: 'anteojos-de-sol',
     price: 48390,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay marcos que levantan un look.\n\nY hay otros que cambian la luz alrededor de la cara.\n\nNébula — Rubí trabaja desde ahí.\n\nEl rojo translúcido tiene microbrillantina encapsulada dentro del material, casi invisible de lejos, pero viva cuando le pega el sol o una luz lateral de tarde. No se siente brillante “fashion”. Se siente profundo. Como resina líquida con partículas suspendidas adentro.\n\nLa silueta ojo de gato exagera esa energía todavía más: afila la mirada, levanta el gesto y convierte algo cotidiano en una pieza medio cinematográfica. Tiene algo nocturno. De vidriera prendida después de las siete. De galería en Palermo. De taxi reflejado sobre el lente.\n\nNo busca verse delicado.\n\nBusca presencia.\n\nY justamente por eso funciona tan bien con básicos: denim negro, cuero usado, algodón crudo, remera blanca, maquillaje mínimo. El marco ya hace el resto.\n\nNo parece un accesorio comprado por impulso.\n\nParece un objeto elegido con criterio.',
     technicalDescription: [
       'Marco de policarbonato translúcido rojo',
@@ -319,7 +319,7 @@ export const PRODUCTS = [
     title: 'Ravena — Esmeralda Chicle',
     category: 'anteojos-de-sol',
     price: 42790,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay marcos que acompañan. Y hay otros que entran antes que vos.\n\nEl verde profundo y la patilla rosa generan esa mezcla rara entre seguridad y juego. Tiene algo de salir de una galería en Palermo y cruzarte media ciudad sin cambiar nada más que la actitud. Re va con una remera lisa, una camisa abierta o esa campera que ya tiene historia.\n\nSe hacen notar sin levantar la voz.',
     technicalDescription: [
       'Materiales del marco: plástico',
@@ -357,7 +357,7 @@ export const PRODUCTS = [
     title: 'Riachuelo — Hueso Carbón',
     category: 'anteojos-de-sol',
     price: 47390,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay marcos que acompañan.\n\nY otros que entran primero al lugar.\n\nRiachuelo tiene algo escultórico. Frente ancho, líneas tensas y una geometría que parece salida de una galería en Barracas. El contraste hueso brillante con las patillas negras le da una presencia rara: fuerte, limpia y bastante canchera sin necesitar logos gigantes.\n\nQueda tremendo con básicos. Campera negra, remera blanca, pelo atado, café en mano. Tiene esa energía medio editorial que funciona igual de bien en Palermo al mediodía o saliendo tarde por San Telmo.\n\nNo intenta ser clásico.\n\nTampoco minimalista.\n\nEs un marco protagonista. De esos que cambian la cara apenas te los ponés.',
     technicalDescription: [
       'Tipo: gafas de sol fashion cuadradas',
@@ -396,7 +396,7 @@ export const PRODUCTS = [
     title: 'Riada — Mandarina',
     category: 'anteojos-de-sol',
     price: 53090,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Hay colores que piden permiso.\n\nEste no.\n\nRiada — Mandarina entra primero y habla después.\n\nUna silueta rectangular bien baja, con frente ancho y patillas gruesas que empujan toda la energía hacia adelante. Tiene algo de verano porteño exagerado, de persiana pintada en Chacarita, de tarde pesada sobre hormigón caliente.\n\nEl naranja no busca combinar. Busca aparecer.\n\nLa geometría recta y apenas agresiva equilibra el brillo plástico del marco con una actitud más seca, más urbana. Queda tremendo con básicos apagados: denim lavado, negro, gris cemento, blanco roto.\n\nSon esos anteojos que transforman una remera simple en una decisión.',
     technicalDescription: [
       'Marco plástico color naranja brillante',
@@ -436,7 +436,7 @@ export const PRODUCTS = [
     title: 'Rivadavia — Petróleo',
     category: 'armazones',
     price: 51290,
-    status: 'Disponible',
+    status: 'Consultar disponibilidad',
     emotionalDescription: 'Un marco con presencia tranquila.\n\nGeométrico, filoso, pero sin rigidez. Tiene esa energía de alguien que entra a un café en Palermo y no necesita llamar la atención para que lo miren igual.\n\nEl azul profundo cambia según la luz. A veces tinta. A veces petróleo.\n\nLa patilla con acento interno suma un gesto inesperado sin romper la limpieza del frente.\n\nSe siente más editorial que clásico.\n\nMás diseño independiente que oficina corporativa.\n\nFunciona con ropa simple. Remera blanca, saco gastado, denim oscuro, pilotín negro. El lente hace el resto.\n\nIdeal para alguien que mezcla objetos funcionales con piezas que tienen carácter.\n\nNo exagera. Pero tampoco pasa desapercibido.',
     technicalDescription: [
       'Material lente: policarbonato',

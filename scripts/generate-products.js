@@ -20,7 +20,7 @@ const HEADINGS = [
 const CATEGORIES = ['anteojos-de-sol', 'armazones']
 
 const STATUSES = {
-  disponible: 'Disponible',
+  disponible: 'Consultar disponibilidad',
   'no disponible': 'No disponible',
 }
 
