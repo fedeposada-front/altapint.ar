@@ -1,4 +1,4 @@
-export const contactEmail = 'hola.altapint.ar@gmail.com'
+export const contactEmail = 'hola@altapint.ar'
 const regret = 'mailto:' + contactEmail + '?subject=' + encodeURIComponent('Botón de arrepentimiento') +
   '&body=' + encodeURIComponent('Quiero arrepentirme de mi compra.\n\nNúmero o código de pedido:\nNombre y apellido:\n')
 
