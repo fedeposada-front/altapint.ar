@@ -7,7 +7,7 @@ export default function Legal() {
     <h2 className="ap-display" id="legal-heading">Información legal.</h2>
 
     <h3>Quién vende</h3>
-    <p>ALTAPINT.AR es operado por Federico Ariel Posada, CUIT 20-32669963-3, monotributista. Contacto: <a className="ap-text-link" href={'mailto:' + contactEmail}>{contactEmail}</a> o WhatsApp +54 9 11 2456-2515. Los precios son finales, en pesos argentinos. Emitimos factura electrónica por ARCA.</p>
+    <p>ALTAPINT.AR es operado por Federico Ariel Posada, CUIT 20-32669963-3, monotributista, con domicilio en Laprida 1933, CABA. Contacto: <a className="ap-text-link" href={'mailto:' + contactEmail}>{contactEmail}</a> o WhatsApp +54 9 11 2456-2515. Los precios son finales, en pesos argentinos. Emitimos factura electrónica por ARCA.</p>
 
     <h3>Cómo comprar y pagar</h3>
     <p>El pago se hace en Mercado Pago. Nosotros no vemos ni guardamos los datos de tu tarjeta. Al confirmar el pedido reservamos la unidad por 30 minutos; si el pago no se completa, la reserva se libera. Los plazos y costos de entrega se muestran antes de pagar.</p>
@@ -23,7 +23,7 @@ export default function Legal() {
     <p>Los productos nuevos tienen la garantía legal de 6 meses por defectos de fabricación (Ley 24.240). No cubre golpes, mal uso ni desgaste normal.</p>
 
     <h3>Privacidad</h3>
-    <p>Para procesar tu pedido pedimos tu email, domicilio y código postal de entrega. Los usamos solo para cobrar, entregar, facturar y contactarte por tu pedido. No los vendemos ni los usamos para otra cosa. Podés pedir acceso, corrección o eliminación de tus datos escribiendo a {contactEmail}. La Agencia de Acceso a la Información Pública (AAIP), órgano de control de la Ley 25.326, atiende denuncias y reclamos sobre datos personales.</p>
+    <p>Para procesar tu pedido pedimos tu email, domicilio y barrio o localidad de entrega. Los usamos solo para cobrar, entregar, facturar y contactarte por tu pedido. No los vendemos ni los usamos para otra cosa. Podés pedir acceso, corrección o eliminación de tus datos escribiendo a {contactEmail}. La Agencia de Acceso a la Información Pública (AAIP), órgano de control de la Ley 25.326, atiende denuncias y reclamos sobre datos personales.</p>
 
     <h3>Defensa del Consumidor</h3>
     <p><a className="ap-text-link" href="https://www.argentina.gob.ar/produccion/defensadelconsumidor" target="_blank" rel="noreferrer">Defensa de las y los Consumidores. Para reclamos ingresá acá.</a></p>

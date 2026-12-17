@@ -51,9 +51,9 @@ La fusión de `v2-commerce-foundation` a `main` es un avance rápido (base comú
 - [ ] Después de fusionar: el despliegue de producción termina en éxito, `https://altapint.ar` carga catálogo, imágenes y detalle, `/api/catalog` responde 503 y `main` contiene esta rama.
 
 **Gate B — activar la compra online en producción:**
-- [ ] Stock y precios reales cargados en la D1 de producción. La venta online se activa por modelo.
-- [ ] Modalidades de entrega, costos y zonas definidas (`COMMERCE_FULFILLMENT_OPTIONS`).
-- [x] Políticas de cambios y devoluciones, privacidad, términos, datos del comercio y facturación publicados en `src/Legal.jsx` (2026-12-17). Sin domicilio publicado, por decisión de Federico. Pendiente: que un contador confirme el texto y la ausencia de domicilio; cambiar el email a `hola@altapint.ar` cuando exista.
+- [x] Precios y stock publicados cargados en la D1 de producción el 2026-12-17 (bookmark previo `00000001-00000000-00005144-0051f3c99fed80dfa8d938a7ee916cd5`). Venta online activada solo en los modelos con stock: Bulevar (3), Malba, Mercer, Riachuelo, Riada y Rivadavia (1 c/u). Nébula fuera del catálogo visible hasta tener fotos correctas (activos conservados en `public/catalog`; si se corre `npm run generate:products` reaparece). Federico tiene más stock por cargar.
+- [x] Entrega: Flex gratis, cuatro zonas (CABA, Norte, Oeste y Sur GBA), cargadas en `COMMERCE_FULFILLMENT_OPTIONS` de producción (2026-12-17). La zona se valida por barrio o localidad (`areas`), no por código postal.
+- [x] Políticas de cambios y devoluciones, privacidad, términos, datos del comercio y facturación publicados en `src/Legal.jsx` (2026-12-17). Sin domicilio publicado, por decisión de Federico. Domicilio publicado: Laprida 1933, CABA. Sin revisión de contador, por decisión de Federico. Cambiar el email a `hola@altapint.ar` cuando exista.
 - [x] Cambio de código del modo producción: `COMMERCE_MODE=live`, origen fijo `https://altapint.ar` y huella propia (2026-12-11).
 - [x] D1 de producción `altapint-commerce` (`dadb4fa6-f5f8-4529-8cda-fbab10e538eb`), con las cinco migraciones y el binding `COMMERCE_DB` solo en producción (2026-12-15). Los 12 SKU quedan con stock vacío y venta desactivada.
 - [x] Access de producción: «ALTAPINT Admin (producción)» (`altapint.ar/admin` y `/api/admin`, solo el email autorizado) y «ALTAPINT Webhook (producción)» (Bypass solo en `/api/payments/webhook`) (2026-12-15). Falta cargar `ACCESS_ISSUER`, `ACCESS_AUD` (`f92d87ed…` del admin) y `ACCESS_ADMIN_EMAILS` al activar.
@@ -104,3 +104,5 @@ La fusión de `v2-commerce-foundation` a `main` es un avance rápido (base comú
 **Accesos temporales a revocar:** token de API de Cloudflare de 7 días, JWT expuesto en una captura.
 
 **2026-12-15 (infraestructura de producción):** creadas la D1, las dos aplicaciones de Access y el binding. Verificado en `https://altapint.ar`: `/` 200, `/api/catalog` y `/api/cart/quote` 503, `/admin` y `/api/admin/*` 302 a Access, webhook 404. El binding rige desde el próximo despliegue. Sigue pendiente de Federico: stock y precios, entrega, textos legales y credenciales de Mercado Pago live.
+
+**2026-12-17:** carrito sin mostrar stock: si se pide más de lo disponible se baja a lo que hay y se ofrece avisar por WhatsApp. Pendiente de Federico: configurar `hola@altapint.ar` en Email Routing (el token de API no tiene permiso de DNS/Email), credenciales Mercado Pago live, fusión a main y Gate B restante.

@@ -10,16 +10,16 @@ function checkoutOptions(env) {
     const options = JSON.parse(env.COMMERCE_FULFILLMENT_OPTIONS)
     if (!Array.isArray(options) || !options.length || options.length > 10) return []
     const ids = new Set()
-    return options.map(({ id, method, label, fee_minor, instructions, postal_codes }) => {
+    return options.map(({ id, method, label, fee_minor, instructions, areas }) => {
       if (typeof id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(id) || ids.has(id) ||
           !clean(label, 100) || !clean(instructions, 300) || !['pickup', 'delivery'].includes(method) ||
           !Number.isSafeInteger(fee_minor) || fee_minor < 0 || fee_minor > 99999999999 ||
-          (method === 'delivery' && (!Array.isArray(postal_codes) || !postal_codes.length ||
-            postal_codes.length > 1000 || !postal_codes.every(code => typeof code === 'string' && /^[A-Z0-9]{4,8}$/.test(code))))) {
+          (method === 'delivery' && (!Array.isArray(areas) || !areas.length ||
+            areas.length > 300 || !areas.every(area => clean(area, 60))))) {
         throw new Error('invalid_fulfillment_config')
       }
       ids.add(id)
-      return { id, method, label, fee_minor, instructions, postal_codes }
+      return { id, method, label, fee_minor, instructions, areas }
     })
   } catch { return [] }
 }
@@ -36,12 +36,11 @@ function fulfillmentFor(options, body) {
     throw new Error('invalid_order')
   }
   if (option.fee_minor !== body.expected_shipping_minor) throw new Error('stock_or_price_changed')
-  const { id, method, label, fee_minor, instructions, postal_codes } = option
+  const { id, method, label, fee_minor, instructions, areas } = option
   const snapshot = { id, label, instructions, email: body.email.trim() }
   if (method === 'delivery') {
-    const postalCode = typeof body.postal_code === 'string' ? body.postal_code.trim().toUpperCase() : ''
-    if (!postal_codes.includes(postalCode) || !clean(body.address, 250)) throw new Error('invalid_delivery')
-    Object.assign(snapshot, { postal_code: postalCode, address: body.address.trim() })
+    if (!areas.includes(body.area) || !clean(body.address, 250)) throw new Error('invalid_delivery')
+    Object.assign(snapshot, { area: body.area, address: body.address.trim() })
   }
   return { method, fee_minor, snapshot: JSON.stringify(snapshot) }
 }
