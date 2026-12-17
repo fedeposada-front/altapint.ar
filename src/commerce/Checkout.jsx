@@ -105,7 +105,7 @@ export function CheckoutForm({ items, subtotal, onRequote }) {
     {option?.method === 'delivery' && <>
       <label className="block">Barrio o localidad<select className="ap-field" name="area" required defaultValue="">
         <option value="" disabled>Elegí tu barrio o localidad</option>
-        {option.areas.map(area => <option key={area} value={area}>{area}</option>)}
+        {[...option.areas].sort((a, b) => a.localeCompare(b, 'es')).map(area => <option key={area} value={area}>{area}</option>)}
       </select></label>
       <label className="block">Domicilio completo<input className="ap-field" name="address" autoComplete="street-address" maxLength={250} required /></label>
     </>}
