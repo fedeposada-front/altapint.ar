@@ -76,12 +76,12 @@ export function CheckoutForm({ items, subtotal, onRequote }) {
       await checkoutRequest({ method: 'POST', body: {
         ...current, items, option: option.id,
         expected_subtotal_minor: subtotal, expected_shipping_minor: option.fee_minor,
-        email: data.get('email'), address: data.get('address'), postal_code: data.get('postal_code')
+        email: data.get('email'), address: data.get('address'), area: data.get('area')
       } })
       window.location.assign('/pedido')
     } catch (failure) {
       const messages = {
-        invalid_delivery: 'Revisá el código postal y el domicilio para esta opción de envío.',
+        invalid_delivery: 'Revisá la zona y el domicilio para esta opción de envío.',
         invalid_order: 'Revisá los datos de compra e intentá nuevamente.',
         stock_or_price_changed: stockChangedMessage,
         idempotency_conflict: 'Ya hay un intento con otros datos. Consultá el pedido existente antes de volver a comprar.',
@@ -103,7 +103,10 @@ export function CheckoutForm({ items, subtotal, onRequote }) {
     {option && <p>{option.instructions}</p>}
     <label className="block">Correo electrónico<input className="ap-field" type="email" name="email" autoComplete={editorialPreview ? "off" : "email"} defaultValue={editorialPreview ? "cliente@example.invalid" : undefined} readOnly={editorialPreview} maxLength={254} required /></label>
     {option?.method === 'delivery' && <>
-      <label className="block">Código postal<input className="ap-field" name="postal_code" autoComplete="postal-code" maxLength={8} required /></label>
+      <label className="block">Barrio o localidad<select className="ap-field" name="area" required defaultValue="">
+        <option value="" disabled>Elegí tu barrio o localidad</option>
+        {option.areas.map(area => <option key={area} value={area}>{area}</option>)}
+      </select></label>
       <label className="block">Domicilio completo<input className="ap-field" name="address" autoComplete="street-address" maxLength={250} required /></label>
     </>}
     {option && !editorialPreview && <p>Total con entrega: {money(subtotal + option.fee_minor)}</p>}

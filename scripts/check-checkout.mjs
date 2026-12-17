@@ -52,7 +52,7 @@ const env = {
   MP_ACCESS_TOKEN: testToken, MP_TEST_ACCESS_TOKEN_SHA256: await hash(testToken), MP_SELLER_ID: '123', MP_WEBHOOK_SECRET: 'fixture-webhook',
   COMMERCE_FULFILLMENT_OPTIONS: JSON.stringify([
     { id: 'fixture-pickup', method: 'pickup', label: 'Retiro de prueba', fee_minor: 0, instructions: 'Fixture aislado' },
-    { id: 'fixture-delivery', method: 'delivery', label: 'Envío de prueba', fee_minor: 100, instructions: 'Fixture aislado', postal_codes: ['1234'] }
+    { id: 'fixture-delivery', method: 'delivery', label: 'Envío de prueba', fee_minor: 100, instructions: 'Fixture aislado', areas: ['Zona de prueba'] }
   ])
 }
 function req(route, method = 'GET', { body, token, headers = {} } = {}) {
@@ -191,7 +191,7 @@ assert.equal((await doCheckout('POST',{body:payload('1','2')})).status,409)
 assert.equal(orderCount(),0)
 sql.prepare('UPDATE catalog_skus SET stock_on_hand=4,sales_enabled=1 WHERE sku=?').run(sku)
 assert.equal((await (await quoteRequest(env)).json()).checkout_available,true)
-assert.equal((await doCheckout('POST',{body:payload('1','2',{option:'fixture-delivery',expected_shipping_minor:100,postal_code:'9999',address:'Fixture'})})).status,400)
+assert.equal((await doCheckout('POST',{body:payload('1','2',{option:'fixture-delivery',expected_shipping_minor:100,area:'Otra zona',address:'Fixture'})})).status,400)
 const first = payload('1','2')
 const responses = await Promise.all([doCheckout('POST',{body:first}),doCheckout('POST',{body:first})])
 assert.ok(responses.every(response => [200,202].includes(response.status)))
@@ -228,7 +228,7 @@ assert.ok(returned.events.every(event => !Object.hasOwn(event,'actor')))
 await doCheckout('POST',{token:first.tracking_token})
 assert.equal(getLocal(buyer.id).ops_revision,1)
 loseResponse = true
-const second = payload('3','4',{ option:'fixture-delivery', expected_shipping_minor:100, postal_code:'1234',address:'Fixture aislado' })
+const second = payload('3','4',{ option:'fixture-delivery', expected_shipping_minor:100, area:'Zona de prueba',address:'Fixture aislado' })
 const ambiguous = await doCheckout('POST',{body:second,headers:{'CF-Connecting-IP':'192.0.2.2'}})
 assert.equal(ambiguous.status,202)
 const held = await ambiguous.json()

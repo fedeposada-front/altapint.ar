@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckoutForm } from './Checkout.jsx'
 import { commercialEnabled, editorialPreview } from './useCommercialCatalog.js'
+import { whatsapp } from '../storefront/Product.jsx'
 
 const storageKey = editorialPreview ? 'altapint-preview-cart-v1' : 'altapint-cart-v1'
 const money = n => n === null ? 'A confirmar' : new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS' }).format(n / 100)
-const labels = { unavailable:'No disponible', unknown_stock:'Stock por confirmar', insufficient_stock:'Stock insuficiente', reserved:'Otro comprador lo está pagando. Si no completa el pago, vuelve a estar disponible en hasta 30 minutos', sales_disabled:'Venta online aún no habilitada', available:'Disponible' }
+const labels = { unavailable:'No disponible', unknown_stock:'Stock por confirmar', insufficient_stock:'Sin unidades por ahora', reserved:'Otro comprador lo está pagando. Si no completa el pago, vuelve a estar disponible en hasta 30 minutos', sales_disabled:'Venta online aún no habilitada', available:'Disponible' }
 
 export function useCart() {
   const [items,setItems] = useState(() => {
@@ -34,6 +35,7 @@ export default function Cart({ cart, products, onClose }) {
   const [state,setState] = useState({ key:'', quote:null, error:false })
   const [retry,setRetry] = useState(0)
   const [checkoutKey, setCheckoutKey] = useState(null)
+  const [limited, setLimited] = useState([])
   const checkoutRef = useRef(null)
   const key = JSON.stringify(cart.items)
   useEffect(() => {
@@ -65,6 +67,13 @@ export default function Cart({ cart, products, onClose }) {
     setRetry(n => n + 1)
   }
   const bySku = new Map((current.quote?.lines || []).map(l => [l.sku,l]))
+  // Stock is never shown. If someone asks for more than we have, step back one unit at a time until it fits and say so.
+  useEffect(() => {
+    const over = cart.items.find(i => i.quantity > 1 && bySku.get(i.sku)?.status === 'insufficient_stock')
+    if (!over) return
+    cart.change(over.sku, over.quantity - 1)
+    setLimited(list => list.includes(over.sku) ? list : [...list, over.sku])
+  })
   return <section id="carrito" aria-label="Carrito" className="ap-shell ap-cart">
     <div className="mb-5 flex items-center justify-between"><h2 className="ap-display">Tu carrito.</h2><button type="button" className="ap-button" onClick={onClose}>Cerrar</button></div>
     {!cart.items.length && <p>Tu carrito está vacío.</p>}
@@ -72,7 +81,8 @@ export default function Cart({ cart, products, onClose }) {
       const product = products.find(p => p.id === item.sku), line = bySku.get(item.sku)
       return <div key={item.sku} className="ap-cart-line">
         {product?.assets.heroFront && <img src={product.assets.heroFront} alt="" className="ap-cart-image" />}
-        <div className="min-w-32 flex-1"><p>{product?.title || item.sku}</p><p className="text-xs text-neutral-600">{line ? labels[line.status] : 'Precio y stock por confirmar'}</p></div>
+        <div className="min-w-32 flex-1"><p>{product?.title || item.sku}</p><p className="text-xs text-neutral-600">{line ? labels[line.status] : 'Precio y stock por confirmar'}</p>
+          {limited.includes(item.sku) && <p role="status" className="ap-notice">Volaron todos de la facha que tenían y te quedaste con el último. Aprovechá y llevátelo. Si querés más, <a className="ap-text-link" href={whatsapp('Hola, avisame cuando vuelva a entrar ' + (product?.title || item.sku) + '.')} target="_blank" rel="noreferrer">te avisamos cuando entren</a>.</p>}</div>
         <div className="flex items-center gap-3">
           <button type="button" className="ap-button" aria-label={'Quitar una unidad de ' + item.sku} disabled={item.quantity <= 1} onClick={() => cart.change(item.sku,item.quantity-1)}>−</button>
           <span>{item.quantity}</span>
