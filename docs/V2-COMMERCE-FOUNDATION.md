@@ -53,7 +53,7 @@ La fusión de `v2-commerce-foundation` a `main` es un avance rápido (base comú
 **Gate B — activar la compra online en producción:**
 - [ ] Stock y precios reales cargados en la D1 de producción. La venta online se activa por modelo.
 - [ ] Modalidades de entrega, costos y zonas definidas (`COMMERCE_FULFILLMENT_OPTIONS`).
-- [ ] Políticas de cambios y devoluciones, privacidad, términos, datos del comercio y facturación publicados.
+- [x] Políticas de cambios y devoluciones, privacidad, términos, datos del comercio y facturación publicados en `src/Legal.jsx` (2026-12-17). Sin domicilio publicado, por decisión de Federico. Pendiente: que un contador confirme el texto y la ausencia de domicilio; cambiar el email a `hola@altapint.ar` cuando exista.
 - [x] Cambio de código del modo producción: `COMMERCE_MODE=live`, origen fijo `https://altapint.ar` y huella propia (2026-12-11).
 - [x] D1 de producción `altapint-commerce` (`dadb4fa6-f5f8-4529-8cda-fbab10e538eb`), con las cinco migraciones y el binding `COMMERCE_DB` solo en producción (2026-12-15). Los 12 SKU quedan con stock vacío y venta desactivada.
 - [x] Access de producción: «ALTAPINT Admin (producción)» (`altapint.ar/admin` y `/api/admin`, solo el email autorizado) y «ALTAPINT Webhook (producción)» (Bypass solo en `/api/payments/webhook`) (2026-12-15). Falta cargar `ACCESS_ISSUER`, `ACCESS_AUD` (`f92d87ed…` del admin) y `ACCESS_ADMIN_EMAILS` al activar.

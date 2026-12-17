@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowUp, ArrowUpRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { commercialEnabled, editorialPreview, useCommercialCatalog } from './commerce/useCommercialCatalog.js'
 import Cart, { useCart } from './commerce/Cart.jsx'
+import Legal from './Legal.jsx'
 import { ProductCard, ProductDetail, whatsapp } from './storefront/Product.jsx'
 
 const TABS = [
@@ -113,8 +114,9 @@ function App() {
         </div>
       </section>
       <section className="ap-story ap-contact"><div className="ap-shell ap-section-top"><div><p className="ap-eyebrow">Hablemos</p><h2 className="ap-display">Encontrá tu marco.</h2></div><a className="ap-button ap-button-inverse" href={contact} target="_blank" rel="noreferrer">Consultar por WhatsApp <ArrowUpRight aria-hidden="true" size={14} className="inline-block" /></a></div></section>
+      <Legal />
     </main>
-    <footer className="ap-shell ap-footer"><a className="ap-brand" href="#inicio">altapint.ar</a><span>Marcos distintos. · Buenos Aires, Argentina.</span><a className="ap-text-link" href="#inicio">Volver arriba <ArrowUp aria-hidden="true" size={14} /></a></footer>
+    <footer className="ap-shell ap-footer"><a className="ap-brand" href="#inicio">altapint.ar</a><span>Marcos distintos. · Buenos Aires, Argentina.</span><a className="ap-text-link" href="#legal">Información legal</a><a className="ap-text-link" href="#inicio">Volver arriba <ArrowUp aria-hidden="true" size={14} /></a></footer>
   </div>
 }
 export default App
