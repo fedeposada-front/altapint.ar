@@ -10,7 +10,7 @@ export default function Legal() {
     <p>ALTAPINT.AR es operado por Federico Ariel Posada, CUIT 20-32669963-3, monotributista, con domicilio en Laprida 1933, CABA. Contacto: <a className="ap-text-link" href={'mailto:' + contactEmail}>{contactEmail}</a> o WhatsApp +54 9 11 2456-2515. Los precios son finales, en pesos argentinos. Emitimos factura electrónica por ARCA.</p>
 
     <h3>Cómo comprar y pagar</h3>
-    <p>El pago se hace en Mercado Pago. Nosotros no vemos ni guardamos los datos de tu tarjeta. Al confirmar el pedido reservamos la unidad por 30 minutos; si el pago no se completa, la reserva se libera. Los plazos y costos de entrega se muestran antes de pagar.</p>
+    <p>El pago se hace en Mercado Pago. Nosotros no vemos ni guardamos los datos de tu tarjeta. Al confirmar el pedido reservamos la unidad mientras completás el pago; si no se completa, la reserva se libera. Si pagás en efectivo (Rapipago o Pago Fácil), tenés 3 días para pagar con el código. Los plazos y costos de entrega se muestran antes de pagar.</p>
 
     <h3>Botón de arrepentimiento</h3>
     <p>Podés arrepentirte de tu compra dentro de los 10 días corridos desde que la recibís. Te devolvemos el dinero por el mismo medio de pago y el costo de la devolución corre por nuestra cuenta. El producto tiene que volver sin uso y en su estado original.</p>
