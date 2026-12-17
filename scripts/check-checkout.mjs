@@ -76,7 +76,14 @@ let redirectIdentity = false
 let seller = { id: 123, site_id: 'MLA' }
 let loseResponse = false
 let badMatch = false
+const emails = []
+let emailFails = false
 globalThis.fetch = async (url, options) => {
+  if (new URL(url).origin === 'https://api.resend.com') {
+    if (emailFails) return new Response(null,{status:500})
+    emails.push({ headers:options.headers, body:JSON.parse(options.body) })
+    return Response.json({ id:'email-fixture' })
+  }
   assert.equal(new URL(url).origin,'https://api.mercadopago.com')
   if (url.endsWith('/users/me')) {
     identityCount++
@@ -216,8 +223,25 @@ Object.assign(provider.get(providerId),{status:'processed',status_detail:'accred
 assert.equal((await notify(providerId, { ...env, COMMERCE_CATALOG_ENABLED:'0' })).status,503)
 assert.equal(getLocal(buyer.id).payment_state,'pending')
 assert.equal((await notify(providerId, env, providerId)).status,200)
-assert.equal((await notify(providerId.toLowerCase())).status,200)
 assert.equal(getLocal(buyer.id).payment_state,'paid')
+assert.equal(emails.length,0)
+// Confirmation email: disabled by default, one send per paid order, and a provider failure never breaks the payment signal.
+const emailEnv = { ...env, COMMERCE_EMAIL_ENABLED:'1', EMAIL_API_KEY:'re_fixture', EMAIL_FROM:'ALTAPINT.AR <pedidos@example.invalid>' }
+emailFails = true
+assert.equal((await notify(providerId, emailEnv)).status,200)
+assert.equal(getLocal(buyer.id).payment_state,'paid')
+assert.equal(getLocal(buyer.id).confirmation_email_at,null)
+emailFails = false
+assert.equal((await notify(providerId, emailEnv)).status,200)
+assert.equal((await notify(providerId, emailEnv)).status,200)
+assert.equal(emails.length,1)
+assert.deepEqual(emails[0].body.to,['fixture@example.invalid'])
+assert.ok(emails[0].body.subject.includes(buyer.id.slice(0,8)))
+assert.ok(emails[0].body.text.includes('Total:'))
+assert.ok(!JSON.stringify(emails[0].body).includes(first.tracking_token))
+assert.equal(emails[0].headers.Authorization,'Bearer re_fixture')
+assert.ok(getLocal(buyer.id).confirmation_email_at)
+assert.equal((await notify(providerId.toLowerCase())).status,200)
 assert.equal(stock().stock_on_hand,3)
 assert.equal(stock().stock_reserved,0)
 assert.equal((await doCheckout('POST',{token:first.tracking_token,headers:{Origin:'https://other.invalid'}})).status,403)

@@ -84,4 +84,4 @@ expect_status 503 "https://127.0.0.1:$port/api/catalog"
 request --fail "$origin/api/cart/quote" -H "Origin: $origin" -H 'Content-Type: application/json' \
   --data '{"items":[{"sku":"acuario-cian-lima","quantity":1}]}' |
   jq -e '.checkout_available == false and .lines[0].status == "unknown_stock"' >/dev/null
-printf 'Pages local: cinco migraciones, estáticos, catálogo, cotización y bloqueos verificados.\n'
+printf 'Pages local: seis migraciones, estáticos, catálogo, cotización y bloqueos verificados.\n'
