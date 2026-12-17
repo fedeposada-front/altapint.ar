@@ -91,7 +91,8 @@ globalThis.fetch = async (url, options) => {
     postCount++
     const data = JSON.parse(options.body)
     assert.equal(data.currency,'ARS')
-    assert.equal(data.expiration_time,'PT30M')
+    assert.equal(data.expiration_time,undefined)
+    assert.equal(data.config.default_payment_due_date,'P3D')
     assert.equal(data.payer.email,'fixture@example.invalid')
     assert.equal(data.config.online.success_url, origin + '/pedido')
     assert.equal(options.headers['X-Idempotency-Key'],data.external_reference)

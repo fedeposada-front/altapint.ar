@@ -14,8 +14,10 @@ export function providerOrigin(env) {
 // Separate fingerprint names: a test fingerprint can never unlock live mode.
 const tokenFingerprint = env => env.COMMERCE_MODE === 'live' ? env.MP_ACCESS_TOKEN_SHA256 : env.MP_TEST_ACCESS_TOKEN_SHA256
 const providerId = /^ORD[A-Z0-9]{5,80}$/i
-// Unpaid orders expire at the provider; the stock hold ends only when its GET confirms it.
-export const orderTtl = 'PT30M'
+// No expiration_time: Mercado Pago's own default applies (24 h in production). Offline tickets
+// (Rapipago/Pago Fácil) get 3 days, the minimum Mercado Pago recommends. The stock hold ends
+// only when the provider's GET confirms the order is expired or canceled.
+const offlinePaymentDue = 'P3D'
 
 export function decimalAmount(minor) {
   if (!Number.isSafeInteger(minor) || minor < 0) throw new Error('invalid_amount')
@@ -92,8 +94,7 @@ async function createProviderOrder(token, sellerId, origin, order, items) {
   }, body: JSON.stringify({ type: 'online', processing_mode: 'manual',
     currency: 'ARS', payer: { email: JSON.parse(order.fulfillment_snapshot).email },
     external_reference: order.id, total_amount: decimalAmount(order.total_minor), items: lines,
-    expiration_time: orderTtl,
-    config: { online: { success_url: origin + '/pedido',
+    config: { default_payment_due_date: offlinePaymentDue, online: { success_url: origin + '/pedido',
       pending_url: origin + '/pedido', failure_url: origin + '/pedido',
       auto_return: 'all' } } }) })
   if (!matchesOrder(remote, order, sellerId)) throw new Error('payment_order_mismatch')

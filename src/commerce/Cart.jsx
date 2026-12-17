@@ -5,7 +5,7 @@ import { whatsapp } from '../storefront/Product.jsx'
 
 const storageKey = editorialPreview ? 'altapint-preview-cart-v1' : 'altapint-cart-v1'
 const money = n => n === null ? 'A confirmar' : new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS' }).format(n / 100)
-const labels = { unavailable:'No disponible', unknown_stock:'Stock por confirmar', insufficient_stock:'Sin unidades por ahora', reserved:'Otro comprador lo está pagando. Si no completa el pago, vuelve a estar disponible en hasta 30 minutos', sales_disabled:'Venta online aún no habilitada', available:'Disponible' }
+const labels = { unavailable:'No disponible', unknown_stock:'Stock por confirmar', insufficient_stock:'Sin unidades por ahora', reserved:'Otro comprador lo está pagando. Si no completa el pago, vuelve a estar disponible', sales_disabled:'Venta online aún no habilitada', available:'Disponible' }
 
 export function useCart() {
   const [items,setItems] = useState(() => {
