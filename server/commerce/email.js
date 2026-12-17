@@ -10,32 +10,41 @@ function emailEnabled(env) {
 
 function confirmationMessage(order, items, delivery) {
   const reference = order.id.slice(0, 8)
+  const date = new Date().toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: 'numeric', month: 'long', year: 'numeric' })
   const lines = items.map(item => ({ text: `${item.title} × ${item.quantity}`, price: money(item.quantity * item.unit_price_minor) }))
-  lines.push({ text: 'Envío', price: money(order.shipping_minor) })
+  lines.push({ text: 'Envío', price: order.shipping_minor === 0 ? 'Gratis' : money(order.shipping_minor) })
   const where = order.fulfillment_method === 'delivery'
     ? `Entrega a domicilio: ${delivery.address}, ${delivery.area}.`
     : `${delivery.label}.`
+  const help = 'Si tenés alguna duda o necesitás la factura con otros datos, respondé este email con tu número de pedido.'
   const text = [
     '¡Gracias por tu compra en ALTAPINT.AR!',
-    `Recibimos tu pago. Pedido #${reference}.`,
+    `Comprobante de compra · Pedido #${reference} · ${date}`,
+    'Recibimos tu pago y ya estamos preparando tu pedido.',
     '',
     ...lines.map(line => `${line.text}: ${line.price}`),
-    `Total: ${money(order.total_minor)}`,
+    `Total pagado: ${money(order.total_minor)}`,
     '',
     where, delivery.instructions,
     '',
-    'El enlace para seguir tu pedido está en la pantalla que viste al terminar el pago. Si lo perdiste o tenés dudas, respondé este email con el número de pedido.'
+    help,
+    '',
+    'ALTAPINT.AR · https://altapint.ar'
   ].join('\n')
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#111;max-width:32rem;margin:0 auto;padding:1.5rem">
-<p style="font-size:1.25rem;margin:0 0 .25rem">¡Gracias por tu compra!</p>
-<p style="margin:0 0 1.25rem;color:#555">Recibimos tu pago. Pedido <strong>#${escapeHtml(reference)}</strong></p>
-<table style="width:100%;border-collapse:collapse">${lines.map(line => `<tr><td style="padding:.4rem 0;border-top:1px solid #ddd">${escapeHtml(line.text)}</td><td style="padding:.4rem 0;border-top:1px solid #ddd;text-align:right">${escapeHtml(line.price)}</td></tr>`).join('')}
-<tr><td style="padding:.6rem 0;border-top:1px solid #111"><strong>Total</strong></td><td style="padding:.6rem 0;border-top:1px solid #111;text-align:right"><strong>${escapeHtml(money(order.total_minor))}</strong></td></tr></table>
-<p style="margin:1.25rem 0 .25rem"><strong>Entrega</strong></p>
-<p style="margin:0;color:#333">${escapeHtml(where)} ${escapeHtml(delivery.instructions)}</p>
-<p style="margin:1.25rem 0 0;color:#555;font-size:.9rem">El enlace para seguir tu pedido está en la pantalla que viste al terminar el pago. Si lo perdiste o tenés dudas, respondé este email con el número de pedido.</p>
-<p style="margin:1.5rem 0 0;font-size:.85rem;color:#777">ALTAPINT.AR</p></div>`
-  return { subject: `Recibimos tu pago · Pedido #${reference} · ALTAPINT.AR`, text, html }
+  const row = (left, right, style = '') => `<tr><td style="padding:10px 0;border-top:1px solid #e5e5e5;${style}">${escapeHtml(left)}</td><td style="padding:10px 0;border-top:1px solid #e5e5e5;text-align:right;white-space:nowrap;${style}">${escapeHtml(right)}</td></tr>`
+  const html = `<div style="background:#f5f5f5;padding:24px 12px"><div style="font-family:Arial,Helvetica,sans-serif;color:#111;max-width:34rem;margin:0 auto;background:#fff;padding:32px 28px">
+<p style="margin:0 0 28px;font-size:13px;letter-spacing:.2em;font-weight:700">ALTAPINT.AR</p>
+<p style="font-size:24px;line-height:1.25;margin:0 0 8px">¡Gracias por tu compra!</p>
+<p style="margin:0 0 24px;color:#555;line-height:1.5">Recibimos tu pago y ya estamos preparando tu pedido.</p>
+<p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;color:#777">COMPROBANTE DE COMPRA</p>
+<p style="margin:0 0 12px;color:#333">Pedido <strong>#${escapeHtml(reference)}</strong> · ${escapeHtml(date)}</p>
+<table style="width:100%;border-collapse:collapse;font-size:15px">${lines.map(line => row(line.text, line.price)).join('')}${row('Total pagado', money(order.total_minor), 'font-weight:700;border-top:2px solid #111;')}</table>
+<p style="margin:28px 0 4px;font-size:12px;letter-spacing:.08em;color:#777">ENTREGA</p>
+<p style="margin:0;color:#333;line-height:1.5">${escapeHtml(where)} ${escapeHtml(delivery.instructions)}</p>
+<p style="margin:28px 0 0;color:#555;font-size:14px;line-height:1.5">${escapeHtml(help)}</p>
+<p style="margin:28px 0 0;font-size:12px;color:#888">ALTAPINT.AR · Laprida 1933, CABA · <a href="https://altapint.ar" style="color:#888">altapint.ar</a></p>
+</div></div>`
+  return { subject: `Gracias por tu compra · Pedido #${reference} · ALTAPINT.AR`, text, html }
 }
 
 // The paid order claims its email before sending, so concurrent signals cannot send twice.
@@ -54,7 +63,8 @@ export async function sendOrderConfirmation(db, env, orderId) {
       headers: { Authorization: 'Bearer ' + env.EMAIL_API_KEY, 'Content-Type': 'application/json',
         'Idempotency-Key': 'order-confirmation-' + order.id },
       body: JSON.stringify({ from: env.EMAIL_FROM, to: [delivery.email],
-        ...(env.EMAIL_REPLY_TO && { reply_to: env.EMAIL_REPLY_TO }), ...message })
+        ...(env.EMAIL_REPLY_TO && { reply_to: env.EMAIL_REPLY_TO }),
+        ...(env.EMAIL_BCC && { bcc: [env.EMAIL_BCC] }), ...message })
     })
     if (!response.ok) throw new Error('email_provider_unavailable')
     return true

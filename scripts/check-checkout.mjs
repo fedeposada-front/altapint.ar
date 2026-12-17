@@ -226,7 +226,7 @@ assert.equal((await notify(providerId, env, providerId)).status,200)
 assert.equal(getLocal(buyer.id).payment_state,'paid')
 assert.equal(emails.length,0)
 // Confirmation email: disabled by default, one send per paid order, and a provider failure never breaks the payment signal.
-const emailEnv = { ...env, COMMERCE_EMAIL_ENABLED:'1', EMAIL_API_KEY:'re_fixture', EMAIL_FROM:'ALTAPINT.AR <pedidos@example.invalid>' }
+const emailEnv = { ...env, COMMERCE_EMAIL_ENABLED:'1', EMAIL_API_KEY:'re_fixture', EMAIL_FROM:'ALTAPINT.AR <pedidos@example.invalid>', EMAIL_BCC:'copia@example.invalid' }
 emailFails = true
 assert.equal((await notify(providerId, emailEnv)).status,200)
 assert.equal(getLocal(buyer.id).payment_state,'paid')
@@ -237,7 +237,8 @@ assert.equal((await notify(providerId, emailEnv)).status,200)
 assert.equal(emails.length,1)
 assert.deepEqual(emails[0].body.to,['fixture@example.invalid'])
 assert.ok(emails[0].body.subject.includes(buyer.id.slice(0,8)))
-assert.ok(emails[0].body.text.includes('Total:'))
+assert.ok(emails[0].body.text.includes('Total pagado:'))
+assert.deepEqual(emails[0].body.bcc,['copia@example.invalid'])
 assert.ok(!JSON.stringify(emails[0].body).includes(first.tracking_token))
 assert.equal(emails[0].headers.Authorization,'Bearer re_fixture')
 assert.ok(getLocal(buyer.id).confirmation_email_at)
