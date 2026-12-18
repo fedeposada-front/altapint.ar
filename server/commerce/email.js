@@ -48,7 +48,7 @@ function confirmationMessage(order, items, delivery) {
 }
 
 // The paid order claims its email before sending, so concurrent signals cannot send twice.
-// A failed send releases the claim; the next payment signal or tracking visit retries.
+// A failed send releases the claim; the next payment signal for the order retries.
 export async function sendOrderConfirmation(db, env, orderId) {
   if (!emailEnabled(env)) return false
   const order = await db.prepare(`UPDATE commerce_orders SET confirmation_email_at = CURRENT_TIMESTAMP
