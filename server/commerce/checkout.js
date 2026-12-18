@@ -114,7 +114,8 @@ export async function trackCheckout(db, token) {
     FROM commerce_order_events WHERE order_id = ? ORDER BY seq DESC LIMIT 20`).bind(row.id).all()
   if (!history.success) throw new Error('tracking_unavailable')
   const { checkout_url, ...order } = row
-  return { ...order, events: history.results, checkout_url: order.payment_state === 'pending' ? checkout_url : null }
+  // reference: public order number for support (same 8 characters the confirmation email shows); never a credential.
+  return { ...order, reference: row.id.slice(0, 8), events: history.results, checkout_url: order.payment_state === 'pending' ? checkout_url : null }
 }
 
 export async function requestReturn(db, token) {
