@@ -1,4 +1,5 @@
 import { Eye, MessageCircle, ShoppingBag, X } from 'lucide-react'
+import { useState } from 'react'
 
 const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 2, minimumFractionDigits: 0 })
 export const formatPrice = price => price === null ? 'Precio a consultar' : currency.format(price)
@@ -26,20 +27,25 @@ export function ProductCard({ product, onDetail, onAdd, commercialEnabled }) {
 }
 
 export function ProductDetail({ product, onClose, onAdd, commercialEnabled, detailRef }) {
+  const [active, setActive] = useState(0)
   const images = [
     [product.assets.heroFront, 'Vista frontal'], [product.assets.threeQuarter, 'Vista en tres cuartos'],
     [product.assets.sideLeft, 'Vista lateral'], [product.assets.rearThreeQuarter, 'Vista posterior'],
     [product.assets.detailGrid, 'Detalles del armazón'],
-    ...product.assets.lifestyle.map((url, index) => [url, 'Imagen editorial ' + (index + 1), true])
+    ...product.assets.lifestyle.map((url, index) => [url, 'Imagen editorial ' + (index + 1)])
   ].filter(([url]) => Boolean(url))
   return <section ref={detailRef} tabIndex={-1} className="ap-detail ap-shell" aria-labelledby="product-detail-heading">
     <div className="ap-section-top"><p className="ap-eyebrow">Ficha de producto</p><button className="ap-button" type="button" onClick={onClose} aria-label="Cerrar detalle"><X aria-hidden="true" size={16} /></button></div>
     <div className="ap-detail-grid">
       <div className="ap-gallery">
-        {images.map(([url,label,tall], index) => <figure className={'ap-gallery-item ap-media' + (index === 0 ? ' ap-gallery-lead' : '') + (tall ? ' ap-gallery-tall' : '')} key={url}>
-          <img src={url} alt={product.title + ' — ' + label} loading="lazy" decoding="async" />
-          <figcaption>{label}</figcaption>
-        </figure>)}
+        {images[active] && <figure className="ap-gallery-main ap-media">
+          <img src={images[active][0]} alt={product.title + ' — ' + images[active][1]} decoding="async" />
+        </figure>}
+        <div className="ap-gallery-thumbs">
+          {images.map(([url,label], index) => <button key={url} type="button" className="ap-thumb ap-media" aria-pressed={index === active} aria-label={label} onClick={() => setActive(index)}>
+            <img src={url} alt="" loading="lazy" decoding="async" />
+          </button>)}
+        </div>
         {[product.assets.productVideo, product.assets.lifestyleVideo].filter(Boolean).map((url,index) => <div className="ap-video" key={url}>
           <video src={url} controls playsInline muted preload="none" aria-label={product.title + ' — video ' + (index + 1)} />
         </div>)}

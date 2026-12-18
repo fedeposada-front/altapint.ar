@@ -193,10 +193,10 @@ export default function OrderTracking() {
       </div>
       {order.payment_state === 'paid' && <p className="flex items-center gap-2">{order.fulfillment_state === 'fulfilled' ? <Truck aria-hidden="true" size={18} /> : <Package aria-hidden="true" size={18} />}{fulfillment[order.fulfillment_state]}</p>}
       <div className="ap-code">
-        <p className="ap-eyebrow">Tu código de seguimiento</p>
-        <p className="break-all text-sm">{code}</p>
-        <button type="button" className="ap-text-link" onClick={copyCode}>{copied ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />} {copied ? 'Copiado' : 'Copiar código'}</button>
-        <p className="ap-muted text-sm">Guardalo para ver tu pedido desde otro dispositivo.</p>
+        <p className="ap-eyebrow">{order.reference ? 'Pedido #' + order.reference : 'Tu código de seguimiento'}</p>
+        <p className="ap-muted text-sm">Guardá el código de seguimiento para ver tu pedido desde otro dispositivo.</p>
+        <button type="button" className="ap-text-link" onClick={copyCode}>{copied ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />} {copied ? 'Copiado' : 'Copiar código de seguimiento'}</button>
+        <details><summary className="ap-text-link">Ver código</summary><p className="break-all text-sm">{code}</p></details>
       </div>
       {order.tracking_code && <p className="break-words">{order.carrier}: {order.tracking_code}</p>}
       <p>Total: {money(order.total_minor)}</p>

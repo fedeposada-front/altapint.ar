@@ -43,10 +43,10 @@ function App() {
     }
   },[selectedSku])
   useEffect(() => {
-    if (cartOpen && cartRef.current) {
-      cartRef.current.focus({preventScroll:true})
-      cartRef.current.scrollIntoView({behavior:behavior(),block:'start'})
-    }
+    if (!cartOpen) return
+    cartRef.current?.focus({preventScroll:true})
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
   },[cartOpen])
   useEffect(() => {
     const sync = () => {
@@ -64,10 +64,8 @@ function App() {
   }
   function showCart(event) {
     cartTrigger.current = event?.currentTarget || document.activeElement
-    if (cartOpen) {
-      cartRef.current?.focus({preventScroll:true})
-      cartRef.current?.scrollIntoView({behavior:behavior(),block:'start'})
-    } else setCartOpen(true)
+    if (cartOpen) cartRef.current?.focus({preventScroll:true})
+    else setCartOpen(true)
   }
   function closeCart() { setCartOpen(false); cartTrigger.current?.focus() }
   function toggleCart(event) {
@@ -75,6 +73,15 @@ function App() {
       cartTrigger.current = event.currentTarget
       closeCart()
     } else showCart(event)
+  }
+  function drawerKeys(event) {
+    if (event.key === 'Escape') { closeCart(); return }
+    if (event.key !== 'Tab') return
+    const items = [...cartRef.current.querySelectorAll('a[href],button:not(:disabled),input,select,summary,[tabindex="0"]')].filter(e => e.offsetParent)
+    if (!items.length) return
+    const first = items[0], last = items[items.length - 1]
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === cartRef.current)) { event.preventDefault(); last.focus() }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
   }
   function addProduct(product,event) { cart.add(product.id); showCart(event) }
 
@@ -84,13 +91,13 @@ function App() {
       <div className="ap-shell ap-header-inner">
         <a className="ap-brand" href="#inicio" aria-label="altapint.ar — inicio"><img src="/logo.png" alt="altapint.ar" width="900" height="172" /></a>
         <nav aria-label="Navegación principal" className="ap-nav">
-          <a href="#catalogo" aria-label="Colección"><Grid2x2 aria-hidden="true" size={20} /></a><a href="#marca" className="ap-nav-story" aria-label="Identidad"><Gem aria-hidden="true" size={20} /></a>
+          <a href="#catalogo" aria-label="Colección"><Grid2x2 className="ap-nav-icon" aria-hidden="true" size={20} /><span className="ap-nav-label">Colección</span></a><a href="#marca" className="ap-nav-story" aria-label="Marca"><Gem className="ap-nav-icon" aria-hidden="true" size={20} /><span className="ap-nav-label">Marca</span></a>
           {commercialEnabled && <button className="ap-text-link" type="button" aria-label={'Carrito (' + cart.count + ')'} aria-expanded={cartOpen} onClick={toggleCart}><ShoppingBag aria-hidden="true" size={20} /> {cart.count}</button>}
-          <a className="ap-nav-contact" href={contact} target="_blank" rel="noreferrer" aria-label="Contacto por WhatsApp"><MessageCircle aria-hidden="true" size={20} /></a>
+          <a className="ap-nav-contact" href={contact} target="_blank" rel="noreferrer" aria-label="Contacto por WhatsApp"><MessageCircle className="ap-nav-icon" aria-hidden="true" size={20} /><span className="ap-nav-label">Contacto</span></a>
         </nav>
       </div>
     </header>
-    {commercialEnabled && cartOpen && <div ref={cartRef} tabIndex={-1} className="ap-cart-wrap"><Cart cart={cart} products={products} onClose={closeCart} /></div>}
+    {commercialEnabled && cartOpen && <div className="ap-cart-wrap" onClick={e => { if (e.target === e.currentTarget) closeCart() }}><div ref={cartRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Carrito" className="ap-cart-panel" onKeyDown={drawerKeys}><Cart cart={cart} products={products} onClose={closeCart} /></div></div>}
     <main>
       {legalOpen ? <Legal /> : <>
       {editorialPreview && <p className="ap-preview-banner">Preview privada · Compras y pagos desactivados</p>}
@@ -115,7 +122,7 @@ function App() {
         {loading && <p role="status" className="ap-notice">Actualizando precios y disponibilidad…</p>}
         {unavailable && <p role="status" className="ap-notice">Algunos precios o datos no están disponibles. Consultanos por WhatsApp.</p>}
         <p className="ap-eyebrow ap-result-count" aria-live="polite">{filteredProducts.length} modelos</p>
-        {selectedProduct && <ProductDetail product={selectedProduct} detailRef={detailRef} commercialEnabled={commercialEnabled} onClose={closeDetail} onAdd={e=>addProduct(selectedProduct,e)} />}
+        {selectedProduct && <ProductDetail key={selectedProduct.id} product={selectedProduct} detailRef={detailRef} commercialEnabled={commercialEnabled} onClose={closeDetail} onAdd={e=>addProduct(selectedProduct,e)} />}
         <div className="ap-products">{filteredProducts.map(product => <ProductCard key={product.id} product={product} commercialEnabled={commercialEnabled} onDetail={e=>viewDetail(product,e)} onAdd={e=>addProduct(product,e)} />)}</div>
       </section>
 
