@@ -27,7 +27,7 @@ function App() {
   const cartRef = useRef(null)
   const cartTrigger = useRef(null)
   const selectedProduct = products.find(product => product.id === selectedSku) || null
-  const featured = products.find(p => p.id === 'acuario-cian-lima') || products[0]
+  const featured = products.find(p => p.id === 'acuario-cian-lima') || products.find(p => p.assets.lifestyle[1])
   const category = TABS.find(tab => tab.label === activeTab)?.category
   const filteredProducts = category ? products.filter(p => p.category === category) : products
 
@@ -119,7 +119,7 @@ function App() {
           <p className="ap-lead">Una mirada propia, desde Buenos Aires.</p>
           <a className="ap-button ap-button-inverse" href="#catalogo">Explorá la colección <ArrowDownRight aria-hidden="true" size={14} /></a>
         </div>
-        {featured?.assets.lifestyle[0] && <figure className="ap-hero-figure">
+        {featured?.assets.lifestyle[1] && <figure className="ap-hero-figure">
           <div className="ap-hero-media">
             <img src={featured.assets.lifestyle[0]} alt={featured.title + ' en una escena de Buenos Aires'} fetchPriority="high" decoding="async" />
             <img src={featured.assets.lifestyle[1]} alt={featured.title + ' — segundo retrato editorial'} loading="lazy" decoding="async" />

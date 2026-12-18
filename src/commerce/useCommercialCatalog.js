@@ -25,13 +25,28 @@ export function useCommercialCatalog() {
   }, [])
 
   if (!commercialEnabled) return { products: PRODUCTS, loading: false, unavailable: false }
-  const rows = new Map((state.rows || []).map(row => [row.sku,row]))
-  // Never fall back to old static price/stock when commercial mode is active.
-  const products = PRODUCTS.map(({ price, status, ...editorial }) => {
-    const row = rows.get(editorial.id)
-    const valid = row?.currency === 'ARS' && Number.isSafeInteger(row.price_minor) && row.price_minor > 0
-    return { ...editorial, price: valid ? row.price_minor / 100 : null, soldOut: valid && row.stock_status === 'out_of_stock',
-      status: valid ? (stockLabels[row.stock_status] || 'Stock sin confirmar') : 'Disponibilidad por confirmar' }
-  })
+  // The database decides which models exist and what text they show; products.js only
+  // supplies photos, videos and fallback text. Hidden models are left out.
+  const editorial = new Map(PRODUCTS.map(p => [p.id, p]))
+  const products = (state.rows || []).flatMap((row, index) => {
+    const base = editorial.get(row.sku)
+    const content = row.content
+    if (content?.visible === false || (!base && !content)) return []
+    const name = content?.name ?? base.name
+    const variant = content ? content.variant : base.variant
+    const title = variant ? name + ' — ' + variant : name
+    const valid = row.currency === 'ARS' && Number.isSafeInteger(row.price_minor) && row.price_minor > 0
+    // Never fall back to old static price/stock when commercial mode is active.
+    const { price, status, ...rest } = base || {}
+    return [{ assets: { lifestyle: [] }, ...rest, id: row.sku, slug: row.sku, name, variant, title,
+      category: content?.category ?? base.category,
+      emotionalDescription: content?.description ?? base.emotionalDescription,
+      technicalDescription: content?.specs ?? base.technicalDescription,
+      whatsappText: 'Hola, quiero consultar por ' + title + '.',
+      price: valid ? row.price_minor / 100 : null,
+      soldOut: valid && row.stock_status === 'out_of_stock',
+      status: valid ? (stockLabels[row.stock_status] || 'Stock sin confirmar') : 'Disponibilidad por confirmar',
+      order: content?.sort_order ?? 10000 + index }]
+  }).sort((a, b) => a.order - b.order)
   return { products, loading: !state.rows && !state.unavailable, unavailable: state.unavailable || (!!state.rows && products.some(p => p.price === null)) }
 }
