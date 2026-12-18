@@ -20,5 +20,9 @@ export async function onRequest(context) {
     const quote = await quoteCart(env.COMMERCE_DB, items)
     const { reservable, ...totals } = quote
     return json({ ...totals, checkout_available: reservable && enabledCheckoutOptions(env).length > 0, shipping_minor: null })
-  } catch (error) { logError('quote', error); return json({ error: 'catalog_unavailable' }, 503) }
+  } catch (error) {
+    if (error.message === 'invalid_cart') return json({ error: 'invalid_cart' }, 400)
+    logError('quote', error)
+    return json({ error: 'catalog_unavailable' }, 503)
+  }
 }
