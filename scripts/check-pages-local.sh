@@ -77,6 +77,7 @@ request --fail "$origin/api/catalog" | jq -e \
   '(.products | length == 12) and all(.products[]; .currency == "ARS" and .stock_status == "unknown")' >/dev/null
 expect_status 200 "$origin/catalog/acuario-cian-lima/hero-front.webp" --head
 expect_status 403 "$origin/api/admin/catalog"
+expect_status 403 "$origin/api/admin/catalog/content"
 expect_status 403 "$origin/api/admin/orders"
 expect_status 503 "$origin/api/checkout"
 expect_status 404 "$origin/api/payments/webhook"
@@ -84,4 +85,4 @@ expect_status 503 "https://127.0.0.1:$port/api/catalog"
 request --fail "$origin/api/cart/quote" -H "Origin: $origin" -H 'Content-Type: application/json' \
   --data '{"items":[{"sku":"acuario-cian-lima","quantity":1}]}' |
   jq -e '.checkout_available == false and .lines[0].status == "unknown_stock"' >/dev/null
-printf 'Pages local: seis migraciones, estáticos, catálogo, cotización y bloqueos verificados.\n'
+printf 'Pages local: siete migraciones, estáticos, catálogo, cotización y bloqueos verificados.\n'
