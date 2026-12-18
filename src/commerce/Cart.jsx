@@ -5,7 +5,7 @@ import { commercialEnabled, editorialPreview } from './useCommercialCatalog.js'
 import { whatsapp } from '../storefront/Product.jsx'
 
 const storageKey = editorialPreview ? 'altapint-preview-cart-v1' : 'altapint-cart-v1'
-const money = n => n === null ? 'A confirmar' : new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS' }).format(n / 100)
+const money = n => n === null ? 'A confirmar' : new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS', minimumFractionDigits:0 }).format(n / 100)
 const labels = { unavailable:'No disponible', unknown_stock:'Stock por confirmar', insufficient_stock:'Sin unidades por ahora', reserved:'Otro comprador lo está pagando. Si no completa el pago, vuelve a estar disponible', sales_disabled:'Venta online aún no habilitada', available:'Disponible' }
 
 export function useCart() {
@@ -83,7 +83,7 @@ export default function Cart({ cart, products, onClose }) {
       return <div key={item.sku} className="ap-cart-line">
         {product?.assets.heroFront && <img src={product.assets.heroFront} alt="" className="ap-cart-image" />}
         <div className="min-w-32 flex-1"><p>{product?.title || item.sku}</p><p className="text-xs text-neutral-600">{line ? labels[line.status] : 'Precio y stock por confirmar'}</p>
-          {limited.includes(item.sku) && <p role="status" className="ap-notice">Volaron todos de la facha que tenían y te quedaste con el último. Aprovechá y llevátelo. Si querés más, <a className="ap-text-link" href={whatsapp('Hola, avisame cuando vuelva a entrar ' + (product?.title || item.sku) + '.')} target="_blank" rel="noreferrer">te avisamos cuando entren</a>.</p>}</div>
+          {limited.includes(item.sku) && <p role="status" className="ap-notice">Queda una sola unidad de este modelo. Si querés más, <a className="ap-text-link" href={whatsapp('Hola, avisame cuando vuelva a entrar ' + (product?.title || item.sku) + '.')} target="_blank" rel="noreferrer">te avisamos cuando entren</a>.</p>}</div>
         <div className="flex items-center gap-3">
           <button type="button" className="ap-button" aria-label={'Quitar una unidad de ' + item.sku} disabled={item.quantity <= 1} onClick={() => cart.change(item.sku,item.quantity-1)}><Minus aria-hidden="true" size={16} /></button>
           <span>{item.quantity}</span>
