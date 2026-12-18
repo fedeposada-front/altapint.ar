@@ -78,7 +78,9 @@ Cada lote: PR chico, CI verde, verificado en navegador a 1440/390. No se mezclan
 | **C. Estructura** (hecho, PR #21) | Carrito como cajón, ficha con galería ordenada, navegación con texto, código de seguimiento plegado | 10–12, 16 | Medio: cambia la composición; revisión visual con Federico |
 | **D. Descubrimiento y peso** (parcial: descripción del sitio y segunda imagen del héroe en carga diferida; faltan imagen para compartir en redes y tamaños por dispositivo, que necesitan archivos nuevos de Federico/Code) | Meta/OG, imágenes por tamaño | 17, 18 | Medio: depende de regenerar recursos |
 
-Orden: A, B, C, D. Después de cada lote se actualiza esta tabla (marcar hecho) y se informa con HECHO / VERIFICADO / PENDIENTE.
+| **E. Fluidez y microinteracciones** (hecho, PR de lote E) | Cajón con entrada y salida, imágenes con fundido al cargar, aparición de la ficha y de la grilla al filtrar, tarjetas que aparecen al desplazarse (solo navegadores con línea de tiempo por scroll), contador del carrito que reacciona, botones con respuesta al presionar. Solo `opacity` y `transform`; todo se apaga con «reducir movimiento». | — | Bajo |
+
+Orden: A, B, C, D, E. Después de cada lote se actualiza esta tabla (marcar hecho) y se informa con HECHO / VERIFICADO / PENDIENTE.
 
 ## Coordinación con el carril de Code
 

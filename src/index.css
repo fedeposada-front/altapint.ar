@@ -145,13 +145,34 @@ button:disabled { cursor: not-allowed; }
   .ap-collection-heading { align-items: start; }
 }
 @media (max-width: 380px) { .ap-nav a[href="#catalogo"] { display: none; } }
+/* Motion: opacity and transform only. Reduced-motion rules below switch it all off. */
+.ap-button, .ap-chip, .ap-thumb { transition: background var(--ap-duration) var(--ap-ease), color var(--ap-duration) var(--ap-ease), border-color var(--ap-duration) var(--ap-ease), transform 140ms var(--ap-ease); }
+.ap-button:not(:disabled):active, .ap-chip:active, .ap-thumb:active { transform: scale(.97); }
+@media (hover: hover) { .ap-thumb:not([aria-pressed="true"]):hover { border-color: var(--ap-line); } }
+.ap-media img.ap-fade { opacity: 0; transition: opacity .6s var(--ap-ease), transform 400ms var(--ap-ease); }
+.ap-media img.ap-fade.is-loaded { opacity: 1; }
+.ap-media img.ap-fade:not(.is-loaded) { animation: ap-force-visible 0s 2s forwards; }
+@keyframes ap-force-visible { to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
+  .ap-cart-wrap { animation: ap-fade-in .22s ease both; }
+  .ap-cart-panel { animation: ap-slide-in .34s var(--ap-ease) both; }
+  .ap-cart-wrap.is-closing { animation: ap-fade-out .2s ease forwards; }
+  .ap-cart-wrap.is-closing .ap-cart-panel { animation: ap-slide-out .2s ease-in forwards; }
+  .ap-count { display: inline-block; animation: ap-bump .4s var(--ap-ease); }
+  .ap-detail, .ap-products { animation: ap-rise .45s var(--ap-ease) both; }
+  @keyframes ap-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ap-fade-out { to { opacity: 0; } }
+  @keyframes ap-slide-in { from { transform: translateX(2.5rem); opacity: .4; } to { transform: none; opacity: 1; } }
+  @keyframes ap-slide-out { to { transform: translateX(2.5rem); opacity: 0; } }
+  @keyframes ap-bump { 40% { transform: scale(1.5); } }
+  @keyframes ap-rise { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
   .ap-hero-copy { animation: ap-enter .55s var(--ap-ease) both; }
   .ap-hero-media img { animation: ap-reveal .75s var(--ap-ease) both; }
   @keyframes ap-reveal { from { opacity: .65; } to { opacity: 1; } }
   @keyframes ap-enter { from { opacity: .2; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
   @supports (animation-timeline: view()) {
     .ap-scroll-title { animation: ap-scroll-in linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .ap-product { animation: ap-scroll-in linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
     @keyframes ap-scroll-in { from { opacity: .65; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
   }
 }
