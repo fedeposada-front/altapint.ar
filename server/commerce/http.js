@@ -1,3 +1,6 @@
+// Operational log: error code only, never request bodies, emails, addresses or tokens.
+export function logError(scope, error) { console.error(scope, error?.message ?? 'unknown') }
+
 export function json(data, status = 200, extra = {}) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra } })
 }

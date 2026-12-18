@@ -1,4 +1,4 @@
-import { catalogGate, json, readSmallJson } from '../../../server/commerce/http.js'
+import { catalogGate, json, logError, readSmallJson } from '../../../server/commerce/http.js'
 import { enabledCheckoutOptions, requestReturn, startCheckout, trackCheckout } from '../../../server/commerce/checkout.js'
 
 export async function onRequest(context) {
@@ -30,6 +30,7 @@ export async function onRequest(context) {
     if (['invalid_order', 'invalid_delivery', 'invalid_cart'].includes(error.message)) return json({ error: error.message }, 400)
     if (['idempotency_conflict', 'stock_or_price_changed'].includes(error.message)) return json({ error: error.message }, 409)
     if (error.message === 'checkout_limit') return json({ error: 'checkout_limit' }, 429, { 'Retry-After': '600' })
+    logError('checkout', error)
     return json({ error: 'checkout_unavailable' }, 503)
   }
 }
