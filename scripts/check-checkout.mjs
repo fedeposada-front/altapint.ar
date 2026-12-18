@@ -14,6 +14,8 @@ const { hash, quoteCart } = await load('server/commerce/orders.js')
 const { onRequest: adminOrders } = await load('functions/api/admin/orders.js')
 const { recoverCheckout, reconcileOrder, schemaStatus } = await load('server/commerce/operations.js')
 const { validateCatalogEdit, editCatalog, listCatalog } = await load('server/commerce/catalog.js')
+const { onRequest: mediaFile } = await load('functions/media/[[path]].js')
+const { mediaMatches, uploadMedia, moveMedia, removeMedia, listMedia, mediaBySku } = await load('server/commerce/media.js')
 const { validateContentEdit, validateContentCreate, saveContent, listContent, createContent } = await load('server/commerce/content.js')
 const sql = new DatabaseSync(':memory:')
 for (const migration of (await readdir('migrations')).sort()) sql.exec(await readFile('migrations/' + migration,'utf8'))
@@ -40,7 +42,7 @@ const db = {
     }
   }
 }
-assert.deepEqual(await schemaStatus(db), { checkout_0005: true, confirmation_email_0006: true, catalog_content_0007: true })
+assert.deepEqual(await schemaStatus(db), { checkout_0005: true, confirmation_email_0006: true, catalog_content_0007: true, catalog_media_0008: true })
 assert.equal(await schemaStatus({}), null)
 const origin = sandboxOrigin
 const testToken = 'APP_USR-fixture'
@@ -396,6 +398,60 @@ assert.equal((await notify(newOrder.provider_order_id, env, newOrder.provider_or
 assert.equal(getLocal(newOrder.id).payment_state,'paid')
 assert.equal(sql.prepare('SELECT stock_on_hand AS n FROM catalog_skus WHERE sku = ?').get(made.sku).n,0)
 assert.equal((await notify('ORDDESCONOCIDO12345', env, 'ORDDESCONOCIDO12345')).status,503)
+// Photos and videos (R2): bytes decide the type, order is explicit, files are served with Range, a media failure never breaks the catalog.
+const r2Objects = new Map()
+const fakeR2 = {
+  async put(mediaKey, body, options) { r2Objects.set(mediaKey, { body, type: options.httpMetadata.contentType }) },
+  async delete(mediaKey) { r2Objects.delete(mediaKey) },
+  async head(mediaKey) { const o = r2Objects.get(mediaKey); return o ? { size: o.body.length, httpMetadata: { contentType: o.type }, httpEtag: '"' + mediaKey.length + '"' } : null },
+  async get(mediaKey, options) { const o = r2Objects.get(mediaKey); if (!o) return null; const r = options?.range; return { body: r ? o.body.slice(r.offset, r.offset + r.length) : o.body } }
+}
+const webp = n => { const b = new Uint8Array(n); b.set([82,73,70,70,0,0,0,0,87,69,66,80]); return b }
+const mp4 = n => { const b = new Uint8Array(n); b.set([0,0,0,24,102,116,121,112,105,115,111,109]); return b }
+assert.equal(mediaMatches('image',webp(20)),true)
+assert.equal(mediaMatches('image',mp4(20)),false)
+assert.equal(mediaMatches('video',mp4(20)),true)
+assert.equal(mediaMatches('video',new Uint8Array(20)),false)
+const photoA = await uploadMedia(db,fakeR2,{ sku:other, kind:'image', body:webp(100) },'fixture-admin')
+const photoB = await uploadMedia(db,fakeR2,{ sku:other, kind:'image', body:webp(50) },'fixture-admin')
+const videoA = await uploadMedia(db,fakeR2,{ sku:other, kind:'video', body:mp4(1000) },'fixture-admin')
+assert.match(photoA.url,/^\/media\/p\/bulevar-lima\/[a-f0-9-]{36}\.webp$/)
+assert.deepEqual([photoA.sort_order,photoB.sort_order,videoA.sort_order],[10,20,30])
+await assert.rejects(uploadMedia(db,fakeR2,{ sku:other, kind:'image', body:mp4(100) },'fixture-admin'),{ message:'invalid_file' })
+await assert.rejects(uploadMedia(db,fakeR2,{ sku:other, kind:'image', body:webp(2 * 1024 * 1024 + 1) },'fixture-admin'),{ message:'file_too_large' })
+await assert.rejects(uploadMedia(db,fakeR2,{ sku:'no-existe', kind:'image', body:webp(100) },'fixture-admin'),{ message:'unknown_sku' })
+await assert.rejects(uploadMedia(db,fakeR2,{ sku:other, kind:'audio', body:webp(100) },'fixture-admin'),{ message:'invalid_request' })
+assert.equal(r2Objects.size,3)
+await saveContent(db,{ ...content, revision:(await listContent(db)).find(row => row.sku === other).revision, visible:true },'fixture-admin')
+const withMedia = (await listCatalog(db)).find(row => row.sku === other).content
+assert.deepEqual(withMedia.media.map(m => m.kind),['image','image','video'])
+assert.equal((await moveMedia(db,{ id:photoB.id, sort_order:5 },'fixture-admin')).sort_order,5)
+assert.equal((await listCatalog(db)).find(row => row.sku === other).content.media[0].url,photoB.url)
+assert.equal(await moveMedia(db,{ id:'00000000-0000-4000-8000-000000000000', sort_order:1 },'fixture-admin'),null)
+const mediaGet = (path, headers = {}, method = 'GET', current = { MEDIA:fakeR2 }) => mediaFile({ request:new Request(origin + '/media/' + path, { method, headers }), env:current, params:{ path:path.split('/') } })
+const mediaKey = videoA.url.slice('/media/'.length)
+const full = await mediaGet(mediaKey)
+assert.equal(full.status,200)
+assert.equal(full.headers.get('Content-Type'),'video/mp4')
+assert.equal(full.headers.get('Content-Length'),'1000')
+assert.equal((await full.arrayBuffer()).byteLength,1000)
+const chunk = await mediaGet(mediaKey,{ Range:'bytes=0-99' })
+assert.equal(chunk.status,206)
+assert.equal(chunk.headers.get('Content-Range'),'bytes 0-99/1000')
+assert.equal((await chunk.arrayBuffer()).byteLength,100)
+assert.equal((await mediaGet(mediaKey,{ Range:'bytes=-10' })).headers.get('Content-Range'),'bytes 990-999/1000')
+assert.equal((await mediaGet(mediaKey,{ Range:'bytes=5000-' })).status,416)
+assert.equal((await mediaGet(mediaKey,{ Range:'items=1-2' })).status,416)
+assert.equal((await mediaGet(mediaKey,{},'HEAD')).status,200)
+assert.equal((await mediaGet('p/bulevar-lima/' + '0'.repeat(8) + '-0000-4000-8000-' + '0'.repeat(12) + '.webp')).status,404)
+assert.equal((await mediaGet('../secreto.txt')).status,404)
+assert.equal((await mediaGet(mediaKey,{},'POST')).status,405)
+assert.equal((await mediaGet(mediaKey,{},'GET',{})).status,503)
+assert.equal(await removeMedia(db,fakeR2,videoA.id),true)
+assert.equal(r2Objects.size,2)
+assert.equal(await removeMedia(db,fakeR2,videoA.id),false)
+assert.equal((await listMedia(db)).length,2)
+assert.equal((await mediaBySku({ prepare() { throw new Error('sin tabla') } })).size,0)
 // Mode isolation: test only on the Preview alias, live only on altapint.ar with its own fingerprint.
 const liveEnv = { ...env, COMMERCE_MODE:'live', COMMERCE_ORIGIN:liveOrigin, MP_TEST_ACCESS_TOKEN_SHA256:undefined, MP_ACCESS_TOKEN_SHA256: await hash(testToken) }
 const options = (current, at) => checkout({ request:new Request(at + '/api/checkout'), env:current })
