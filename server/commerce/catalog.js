@@ -16,6 +16,7 @@ export function validateCatalogEdit(value) {
 }
 
 import { publicContent } from './content.js'
+import { mediaBySku } from './media.js'
 
 export function publicSku(row) {
   const stockStatus = row.stock_on_hand === null ? 'unknown'
@@ -26,7 +27,12 @@ export function publicSku(row) {
 export async function listCatalog(db, admin = false) {
   const result = await db.prepare(admin ? select : publicSelect).all()
   if (!result.success || !Array.isArray(result.results)) throw new Error('Catalog query failed')
-  return admin ? result.results : result.results.map(publicSku)
+  if (admin) return result.results
+  const media = await mediaBySku(db)
+  return result.results.map(row => {
+    const sku = publicSku(row)
+    return sku.content?.visible ? { ...sku, content: { ...sku.content, media: media.get(row.sku) ?? [] } } : sku
+  })
 }
 
 // One atomic, parameterized UPDATE. Revisions must also advance on future reservation writes.

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { onRequest as adminOrders } from '../functions/api/admin/orders.js'
+import { onRequest as adminMedia } from '../functions/api/admin/catalog/media.js'
 import { onRequest as adminContent } from '../functions/api/admin/catalog/content.js'
 import { sandboxOrigin } from '../server/commerce/mercadopago.js'
 import { hash } from '../server/commerce/orders.js'
@@ -108,4 +109,13 @@ assert.equal((await contentCall('POST', signed, { origin: sandboxOrigin }, {})).
 assert.equal((await contentCall('POST', signed, { origin: 'https://other.invalid' }, {})).status, 403)
 assert.equal((await contentCall('POST', undefined, { origin: sandboxOrigin }, {})).status, 403)
 assert.equal((await contentCall('DELETE', signed, { origin: sandboxOrigin })).status, 405)
+const mediaCall = (method, token, headers = {}, query = '', configuration = { MEDIA: {} }) => adminMedia({ env: { ...diagnosticsEnv, COMMERCE_DB: {}, ...configuration }, request: new Request(sandboxOrigin + '/api/admin/catalog/media' + query, {
+  method, headers: { ...(token ? { 'cf-access-jwt-assertion': token } : {}), ...headers } }) })
+assert.equal((await mediaCall('GET')).status, 403)
+assert.equal((await mediaCall('POST', undefined, { origin: sandboxOrigin }, '?sku=x&kind=image')).status, 403)
+assert.equal((await mediaCall('POST', signed, { origin: 'https://other.invalid' }, '?sku=x&kind=image')).status, 403)
+assert.equal((await mediaCall('POST', signed, { origin: sandboxOrigin }, '?sku=x&kind=audio')).status, 400)
+assert.equal((await mediaCall('DELETE', signed, { origin: sandboxOrigin }, '?id=nope')).status, 400)
+assert.equal((await mediaCall('PUT', signed, { origin: sandboxOrigin })).status, 405)
+assert.equal((await mediaCall('GET', signed, {}, '', { MEDIA: undefined })).status, 503)
 console.log('Access local: JWT válido aceptado, token ausente, firma alterada y claims ajenos rechazados.')
