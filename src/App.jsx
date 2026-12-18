@@ -1,5 +1,5 @@
 import { ArrowDownRight, ArrowUp, ArrowUpRight, Gem, Grid2x2, MessageCircle, ShoppingBag } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { commercialEnabled, editorialPreview, useCommercialCatalog } from './commerce/useCommercialCatalog.js'
 import Cart, { useCart } from './commerce/Cart.jsx'
 import Legal from './Legal.jsx'
@@ -10,6 +10,8 @@ const TABS = [
   { label: 'Anteojos de sol', category: 'anteojos-de-sol' },
   { label: 'Armazones', category: 'armazones' },
 ]
+// Layout position, unaffected by entrance animations (transforms).
+const pageTop = element => { let top = 0; for (let e = element; e; e = e.offsetParent) top += e.offsetTop; return top }
 const behavior = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 const contact = whatsapp('Hola, quiero consultar por el catálogo de altapint.ar.')
 
@@ -23,6 +25,8 @@ function App() {
   const [legalOpen,setLegalOpen] = useState(window.location.hash === '#legal')
   const detailRef = useRef(null)
   const detailTrigger = useRef(null)
+  const detailAnchor = useRef(0)
+  const restoreScroll = useRef(false)
   const cartRef = useRef(null)
   const cartTrigger = useRef(null)
   const selectedProduct = products.find(product => product.id === selectedSku) || null
@@ -32,6 +36,7 @@ function App() {
 
   function viewDetail(product, event) {
     detailTrigger.current = event?.currentTarget || document.activeElement
+    detailAnchor.current = pageTop(detailTrigger.current) - window.scrollY
     if (selectedSku === product.id) {
       detailRef.current?.focus({preventScroll:true})
       detailRef.current?.scrollIntoView({behavior:behavior(),block:'start'})
@@ -59,10 +64,19 @@ function App() {
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   },[])
+  // Closing removes the panel, so the grid shifts. Put the card the person pressed back where it was on screen.
   function closeDetail() {
+    restoreScroll.current = true
     setSelectedSku(null)
-    detailTrigger.current?.focus()
   }
+  useLayoutEffect(() => {
+    if (selectedSku || !restoreScroll.current) return
+    restoreScroll.current = false
+    const trigger = detailTrigger.current
+    if (!trigger?.isConnected) return
+    window.scrollBy({ top: pageTop(trigger) - window.scrollY - detailAnchor.current, behavior: 'instant' })
+    trigger.focus({ preventScroll: true })
+  },[selectedSku])
   function showCart(event) {
     cartTrigger.current = event?.currentTarget || document.activeElement
     if (cartOpen) cartRef.current?.focus({preventScroll:true})
