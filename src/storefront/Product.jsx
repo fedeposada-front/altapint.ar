@@ -5,12 +5,14 @@ const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: '
 export const formatPrice = price => price === null ? 'Precio a consultar' : currency.format(price)
 export const categoryLabel = category => category === 'anteojos-de-sol' ? 'Anteojos de sol' : 'Armazones'
 const whatsappNumber = '5491124562515'
+// Images fade in once decoded; see .ap-fade in index.css.
+const fade = { className: 'ap-fade', onLoad: event => event.currentTarget.classList.add('is-loaded') }
 export const whatsapp = message => 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(message)
 
 export function ProductCard({ product, onDetail, onAdd, commercialEnabled }) {
   return <article className="ap-product">
     <button type="button" className="ap-product-image ap-media" onClick={onDetail} aria-label={'Ver detalle de ' + product.title}>
-      {product.assets.heroFront && <img src={product.assets.heroFront} alt={product.title} loading="lazy" decoding="async" />}
+      {product.assets.heroFront && <img src={product.assets.heroFront} alt={product.title} loading="lazy" decoding="async" {...fade} />}
     </button>
     <div className="ap-product-meta">
       <div><p className="ap-eyebrow">{categoryLabel(product.category)}</p><h3>{product.name}</h3><p className="ap-muted">{product.variant}</p></div>
@@ -39,11 +41,11 @@ export function ProductDetail({ product, onClose, onAdd, commercialEnabled, deta
     <div className="ap-detail-grid">
       <div className="ap-gallery">
         {images[active] && <figure className="ap-gallery-main ap-media">
-          <img src={images[active][0]} alt={product.title + ' — ' + images[active][1]} decoding="async" />
+          <img key={images[active][0]} src={images[active][0]} alt={product.title + ' — ' + images[active][1]} decoding="async" {...fade} />
         </figure>}
         <div className="ap-gallery-thumbs">
           {images.map(([url,label], index) => <button key={url} type="button" className="ap-thumb ap-media" aria-pressed={index === active} aria-label={label} onClick={() => setActive(index)}>
-            <img src={url} alt="" loading="lazy" decoding="async" />
+            <img src={url} alt="" loading="lazy" decoding="async" {...fade} />
           </button>)}
         </div>
         {[product.assets.productVideo, product.assets.lifestyleVideo].filter(Boolean).map((url,index) => <div className="ap-video" key={url}>

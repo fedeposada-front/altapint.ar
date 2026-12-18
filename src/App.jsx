@@ -17,6 +17,7 @@ function App() {
   const { products, loading, unavailable } = useCommercialCatalog()
   const cart = useCart()
   const [cartOpen,setCartOpen] = useState(false)
+  const [cartClosing,setCartClosing] = useState(false)
   const [activeTab,setActiveTab] = useState('Todos')
   const [selectedSku,setSelectedSku] = useState(null)
   const [legalOpen,setLegalOpen] = useState(window.location.hash === '#legal')
@@ -67,7 +68,13 @@ function App() {
     if (cartOpen) cartRef.current?.focus({preventScroll:true})
     else setCartOpen(true)
   }
-  function closeCart() { setCartOpen(false); cartTrigger.current?.focus() }
+  function closeCart() {
+    if (cartClosing) return
+    const finish = () => { setCartOpen(false); setCartClosing(false); cartTrigger.current?.focus() }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish()
+    setCartClosing(true)
+    setTimeout(finish, 200)
+  }
   function toggleCart(event) {
     if (cartOpen) {
       cartTrigger.current = event.currentTarget
@@ -92,12 +99,12 @@ function App() {
         <a className="ap-brand" href="#inicio" aria-label="altapint.ar — inicio"><img src="/logo.png" alt="altapint.ar" width="900" height="172" /></a>
         <nav aria-label="Navegación principal" className="ap-nav">
           <a href="#catalogo" aria-label="Colección"><Grid2x2 className="ap-nav-icon" aria-hidden="true" size={20} /><span className="ap-nav-label">Colección</span></a><a href="#marca" className="ap-nav-story" aria-label="Marca"><Gem className="ap-nav-icon" aria-hidden="true" size={20} /><span className="ap-nav-label">Marca</span></a>
-          {commercialEnabled && <button className="ap-text-link" type="button" aria-label={'Carrito (' + cart.count + ')'} aria-expanded={cartOpen} onClick={toggleCart}><ShoppingBag aria-hidden="true" size={20} /> {cart.count}</button>}
+          {commercialEnabled && <button className="ap-text-link" type="button" aria-label={'Carrito (' + cart.count + ')'} aria-expanded={cartOpen} onClick={toggleCart}><ShoppingBag aria-hidden="true" size={20} /> <span key={cart.count} className={cart.count ? 'ap-count' : undefined}>{cart.count}</span></button>}
           <a className="ap-nav-contact" href={contact} target="_blank" rel="noreferrer" aria-label="Contacto por WhatsApp"><MessageCircle className="ap-nav-icon" aria-hidden="true" size={20} /><span className="ap-nav-label">Contacto</span></a>
         </nav>
       </div>
     </header>
-    {commercialEnabled && cartOpen && <div className="ap-cart-wrap" onClick={e => { if (e.target === e.currentTarget) closeCart() }}><div ref={cartRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Carrito" className="ap-cart-panel" onKeyDown={drawerKeys}><Cart cart={cart} products={products} onClose={closeCart} /></div></div>}
+    {commercialEnabled && cartOpen && <div className={'ap-cart-wrap' + (cartClosing ? ' is-closing' : '')} onClick={e => { if (e.target === e.currentTarget) closeCart() }}><div ref={cartRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Carrito" className="ap-cart-panel" onKeyDown={drawerKeys}><Cart cart={cart} products={products} onClose={closeCart} /></div></div>}
     <main>
       {legalOpen ? <Legal /> : <>
       {editorialPreview && <p className="ap-preview-banner">Preview privada · Compras y pagos desactivados</p>}
@@ -123,7 +130,7 @@ function App() {
         {unavailable && <p role="status" className="ap-notice">Algunos precios o datos no están disponibles. Consultanos por WhatsApp.</p>}
         <p className="ap-eyebrow ap-result-count" aria-live="polite">{filteredProducts.length} modelos</p>
         {selectedProduct && <ProductDetail key={selectedProduct.id} product={selectedProduct} detailRef={detailRef} commercialEnabled={commercialEnabled} onClose={closeDetail} onAdd={e=>addProduct(selectedProduct,e)} />}
-        <div className="ap-products">{filteredProducts.map(product => <ProductCard key={product.id} product={product} commercialEnabled={commercialEnabled} onDetail={e=>viewDetail(product,e)} onAdd={e=>addProduct(product,e)} />)}</div>
+        <div className="ap-products" key={activeTab}>{filteredProducts.map(product => <ProductCard key={product.id} product={product} commercialEnabled={commercialEnabled} onDetail={e=>viewDetail(product,e)} onAdd={e=>addProduct(product,e)} />)}</div>
       </section>
 
       <section id="marca" className="ap-story">
