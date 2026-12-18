@@ -17,6 +17,8 @@
 
 # Mission
 
+Brand, business and product context lives in docs/contexto/README.md. Read it before design, copy or product decisions. It is context, not a plan or a permission.
+
 AGENTS.md is the binding contract. Read it and docs/V2-COMMERCE-FOUNDATION.md before editing. Definitive decision: ALTAPINT.AR is an editorial catalog with online purchase through Mercado Pago. Any earlier text that calls it a catalog only or "not an ecommerce" is superseded.
 
 Build altapint.ar with the same philosophy used to design the brand.
