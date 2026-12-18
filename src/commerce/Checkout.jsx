@@ -1,12 +1,12 @@
+import { CheckCircle2, Check, Clock, Copy, CreditCard, Lock, MessageCircle, Package, Search, Truck, Undo2, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { contactEmail } from '../Legal.jsx'
+import { whatsapp } from '../storefront/Product.jsx'
 import { editorialPreview } from './useCommercialCatalog.js'
 
 const attemptKey = 'altapint-checkout-attempt'
 const validCode = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
 const randomCode = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('')
-const mercadoPagoUrl = value => {
-  try { return new URL(value).origin === 'https://www.mercadopago.com.ar' ? value : null } catch { return null }
-}
 const money = minor => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(minor / 100)
 
 function readAttempt() {
@@ -76,12 +76,12 @@ export function CheckoutForm({ items, subtotal, onRequote }) {
         setAttempt(current)
       }
       const data = new FormData(event.currentTarget)
-      const order = await checkoutRequest({ method: 'POST', body: {
+      await checkoutRequest({ method: 'POST', body: {
         ...current, items, option: option.id,
         expected_subtotal_minor: subtotal, expected_shipping_minor: option.fee_minor,
         email: data.get('email'), address: data.get('address'), area: data.get('area')
       } })
-      window.location.assign(mercadoPagoUrl(order.checkout_url) ?? '/pedido')
+      window.location.assign('/pedido')
     } catch (failure) {
       const messages = {
         invalid_delivery: 'Revisá la zona y el domicilio para esta opción de envío.',
@@ -112,9 +112,8 @@ export function CheckoutForm({ items, subtotal, onRequote }) {
       </select></label>
       <label className="block">Domicilio completo<input className="ap-field" name="address" autoComplete="street-address" maxLength={250} required /></label>
     </>}
-    {option && !editorialPreview && <p>Total con entrega: {money(subtotal + option.fee_minor)}. Pagás en Mercado Pago con tarjeta, transferencia o efectivo.</p>}
-    <p className="ap-muted text-sm">Usamos tu email solo para avisarte de este pedido.</p>
-    <button className="ap-button ap-button-primary" disabled={busy || !option}>{editorialPreview ? "Simular confirmación" : (option ? `Ir a pagar · ${money(subtotal + option.fee_minor)}` : "Ir a pagar")}</button>
+    {option && !editorialPreview && <p>Total con entrega: {money(subtotal + option.fee_minor)}</p>}
+    <button className="ap-button ap-button-primary" disabled={busy || !option}>{editorialPreview ? "Simular confirmación" : <><Lock aria-hidden="true" size={16} /> Confirmar pedido de prueba</>}</button>
     {editorialPreview && complete && <p role="status">Demostración finalizada. No se creó un pedido ni se inició un pago.</p>}
     {attempt && <a className="ap-text-link block" href="/pedido">Consultar el pedido</a>}
     {error && <p role="alert">{error}{error === stockChangedMessage && <> <button type="button" className="ap-text-link" onClick={() => {
@@ -126,12 +125,21 @@ export function CheckoutForm({ items, subtotal, onRequote }) {
 
 const payment = {
   reserved: 'Estamos verificando el inicio del pago.',
-  pending: 'Pago pendiente. Si pagás en efectivo, tenés 3 días con el código de Mercado Pago.',
-  paid: 'Pago confirmado.',
-  canceled: 'Pago cancelado o vencido.', review: 'El pago requiere revisión. Te vamos a contactar.'
+  pending: 'Pago pendiente.', paid: 'Pago confirmado.',
+  canceled: 'Pago cancelado o vencido.', review: 'El pago requiere revisión.'
+}
+const statusTitle = {
+  reserved: 'Estamos verificando tu pago', pending: 'Esperando tu pago', paid: '¡Gracias! Tu pago está confirmado.',
+  canceled: 'El pago no se completó', review: 'Estamos revisando tu pago'
+}
+const statusText = {
+  reserved: 'Esta pantalla se actualiza sola. No hace falta que hagas nada.',
+  pending: 'Si pagás en efectivo (Rapipago o Pago Fácil), tenés 3 días con el código de pago. Esta pantalla se actualiza sola cuando lo recibimos.',
+  paid: 'Ya reservamos tu pedido y lo estamos preparando. Te escribimos con las novedades del envío.',
+  canceled: 'No se hizo ningún cobro. Podés volver a la tienda e intentar de nuevo.',
+  review: 'Mercado Pago está validando el pago. Te escribimos apenas tengamos novedades.'
 }
 const fulfillment = { unfulfilled: 'Sin preparar', processing: 'En preparación', fulfilled: 'Entregado o despachado', canceled: 'Cancelado' }
-const when = value => new Date(value.replace(' ', 'T') + 'Z').toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })
 
 export default function OrderTracking() {
   const [code, setCode] = useState(() => readAttempt()?.tracking_token ?? '')
@@ -139,75 +147,75 @@ export default function OrderTracking() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [ask, setAsk] = useState('')
-  async function lookup(token, method = 'GET', quiet = false) {
-    if (!quiet) { setBusy(true); setOrder(null) }
-    setError('')
-    setAsk('')
+  async function lookup(token, method = 'GET', silent = false) {
+    if (!silent) { setBusy(true); setOrder(null); setError('') }
     try {
-      setOrder(await checkoutRequest({ method, token }))
+      const result = await checkoutRequest({ method, token })
+      setOrder(result)
     } catch (failure) {
-      setError(failure.message === 'not_found' ? 'No encontramos un pedido para ese código.' : 'El seguimiento no está disponible por el momento.')
-    } finally { setBusy(false) }
+      if (!silent) setError(failure.message === 'not_found' ? 'No encontramos un pedido para ese código.' : 'El seguimiento no está disponible por el momento.')
+    } finally { if (!silent) setBusy(false) }
   }
   useEffect(() => {
     const token = readAttempt()?.tracking_token
     if (token) void lookup(token)
   }, [])
-  // Returning from Mercado Pago can precede the payment notice by a few seconds.
+  const waiting = ['reserved', 'pending'].includes(order?.payment_state)
   useEffect(() => {
-    if (!['reserved', 'pending'].includes(order?.payment_state) || order.checkout_url) return
-    const timer = setTimeout(() => void lookup(code, 'GET', true), 5000)
-    return () => clearTimeout(timer)
-  }, [order])
-  const ownCode = readAttempt()?.tracking_token === code
-  const paid = order?.payment_state === 'paid'
-  async function copy() {
-    try { await navigator.clipboard.writeText(code); setCopied(true) } catch { setError('No se pudo copiar. Seleccioná el código y copialo a mano.') }
-  }
+    if (!waiting || !validCode(code)) return
+    const timer = setInterval(() => void lookup(code, 'GET', true), 5000)
+    return () => clearInterval(timer)
+  }, [waiting, code])
+  const copyCode = () => navigator.clipboard?.writeText(code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })
   return <main className="ap-shell max-w-xl space-y-5 py-10">
-    <a href="/" className="ap-text-link">Volver a la tienda</a>
-    <h1 className="text-2xl">{paid ? '¡Pedido confirmado!' : 'Seguí tu pedido'}</h1>
-    {paid && <p>Recibimos tu pago. Te enviamos el resumen por email; si no lo ves, revisá spam o escribinos. Acá vas a ver cada novedad de la preparación y el envío.</p>}
-    {!order && !busy && <form className="space-y-3" onSubmit={event => { event.preventDefault(); void lookup(code.trim()) }}>
-      <label className="block">Código privado de seguimiento<input className="ap-field" autoComplete="off" spellCheck={false} value={code} onChange={event => setCode(event.target.value)} maxLength={64} required /></label>
-      <button className="ap-button" disabled={!validCode(code)}>Consultar estado</button>
+    <a href="/" className="ap-brand" aria-label="altapint.ar — volver a la tienda"><img src="/logo.png" alt="altapint.ar" width="900" height="172" /></a>
+    <h1 className="text-2xl">{order?.payment_state === 'paid' ? 'Tu pedido' : 'Seguí tu pedido'}</h1>
+    {!order && <form className="space-y-3" onSubmit={event => { event.preventDefault(); void lookup(code.trim()) }}>
+      <label className="block">Código privado de seguimiento<input className="ap-field" autoComplete="off" spellCheck={false} value={code} onChange={event => { setOrder(null); setCode(event.target.value) }} maxLength={64} disabled={busy} required /></label>
+      <button className="ap-button" disabled={busy || !validCode(code)}><Search aria-hidden="true" size={16} /> Consultar estado</button>
     </form>}
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Consultando pedido…</p>}
     {order && <section className="space-y-3" aria-label="Estado del pedido" aria-live="polite">
-      <p className="ap-notice">{payment[order.payment_state]}</p>
-      {order.checkout_url && <a className="ap-button ap-button-primary" href={order.checkout_url} referrerPolicy="no-referrer">Continuar a Mercado Pago</a>}
-      <p>Entrega: {fulfillment[order.fulfillment_state]}</p>
+      <div className={'ap-status ap-status-' + order.payment_state}>
+        {order.payment_state === 'paid' ? <CheckCircle2 aria-hidden="true" size={32} /> : ['canceled', 'review'].includes(order.payment_state) ? <XCircle aria-hidden="true" size={32} /> : <Clock aria-hidden="true" size={32} />}
+        <div>
+          <p className="ap-status-title">{statusTitle[order.payment_state]}</p>
+          <p>{statusText[order.payment_state]}</p>
+        </div>
+      </div>
+      {order.payment_state === 'paid' && <p className="flex items-center gap-2">{order.fulfillment_state === 'fulfilled' ? <Truck aria-hidden="true" size={18} /> : <Package aria-hidden="true" size={18} />}{fulfillment[order.fulfillment_state]}</p>}
+      <div className="ap-code">
+        <p className="ap-eyebrow">Tu código de seguimiento</p>
+        <p className="break-all text-sm">{code}</p>
+        <button type="button" className="ap-text-link" onClick={copyCode}>{copied ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />} {copied ? 'Copiado' : 'Copiar código'}</button>
+        <p className="ap-muted text-sm">Guardalo para ver tu pedido desde otro dispositivo.</p>
+      </div>
       {order.tracking_code && <p className="break-words">{order.carrier}: {order.tracking_code}</p>}
       <p>Total: {money(order.total_minor)}</p>
-      <div className="space-y-2">
-        <p>Tu código privado de seguimiento. Guardalo: es la única forma de volver a ver este pedido desde otro dispositivo.</p>
-        <code className="block break-all text-sm">{code}</code>
-        <button className="ap-button" type="button" onClick={copy}>{copied ? 'Código copiado' : 'Copiar código'}</button>
-      </div>
+      <p className="flex flex-wrap items-center gap-4"><a className="ap-text-link" href={whatsapp('Hola, consulto por mi pedido. Código: ' + code.slice(0, 8))} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true" size={16} /> WhatsApp</a><a className="ap-text-link" href={'mailto:' + contactEmail}>{contactEmail}</a></p>
       {!!order.events?.length && <details>
         <summary>Actualizaciones del pedido</summary>
         <ul className="mt-2 space-y-1">
           {order.events.map((event, index) => <li key={index}>
-            {when(event.created_at)} · {event.kind === 'payment' ? payment[event.payment_state] :
+            {event.created_at} UTC · {event.kind === 'payment' ? payment[event.payment_state] :
               event.return_state === 'open' ? 'Devolución solicitada.' :
               event.return_state === 'closed' ? 'Solicitud cerrada.' : fulfillment[event.fulfillment_state]}
           </li>)}
         </ul>
       </details>}
+      {order.checkout_url && <a className="ap-button ap-button-primary" href={order.checkout_url} referrerPolicy="no-referrer"><CreditCard aria-hidden="true" size={16} /> Continuar a Mercado Pago</a>}
       {order.return_state === 'open' && <p>Solicitud de devolución recibida.</p>}
       {order.return_state === 'closed' && <p>Solicitud de devolución cerrada.</p>}
-      {['paid', 'canceled'].includes(order.payment_state) && ownCode && (ask === 'new'
-        ? <p role="alert">¿Ya guardaste el código? Después de volver a comprar no vas a poder verlo desde este navegador.{' '}
-            <button className="ap-text-link" type="button" onClick={() => { sessionStorage.removeItem(attemptKey); window.location.assign('/') }}>Sí, volver a la tienda</button>{' '}
-            <button className="ap-text-link" type="button" onClick={() => setAsk('')}>Cancelar</button></p>
-        : <button className="ap-button" type="button" onClick={() => setAsk('new')}>Volver a comprar</button>)}
-      {paid && order.return_state === 'none' && (ask === 'return'
-        ? <p role="alert">¿Querés solicitar la devolución de este pedido?{' '}
-            <button className="ap-text-link" type="button" onClick={() => void lookup(code, 'POST')}>Sí, solicitarla</button>{' '}
-            <button className="ap-text-link" type="button" onClick={() => setAsk('')}>Cancelar</button></p>
-        : <button className="ap-button" type="button" onClick={() => setAsk('return')}>Solicitar devolución</button>)}
+      {['paid', 'canceled'].includes(order.payment_state) && readAttempt()?.tracking_token === code &&
+        <button className="ap-button" type="button" onClick={() => {
+          if (window.confirm('¿Guardaste el código de seguimiento?')) {
+            sessionStorage.removeItem(attemptKey)
+            window.location.assign('/')
+          }
+        }}>Volver a comprar</button>}
+      {order.payment_state === 'paid' && order.return_state === 'none' &&
+        <button className="ap-button" type="button" onClick={() => { if (window.confirm('¿Querés solicitar la devolución de este pedido?')) void lookup(code, 'POST') }}><Undo2 aria-hidden="true" size={16} /> Solicitar devolución</button>}
     </section>}
   </main>
 }

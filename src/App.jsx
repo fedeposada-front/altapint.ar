@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUp, ArrowUpRight } from 'lucide-react'
+import { ArrowDownRight, ArrowUp, ArrowUpRight, Gem, Grid2x2, MessageCircle, ShoppingBag } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { commercialEnabled, editorialPreview, useCommercialCatalog } from './commerce/useCommercialCatalog.js'
 import Cart, { useCart } from './commerce/Cart.jsx'
@@ -19,6 +19,7 @@ function App() {
   const [cartOpen,setCartOpen] = useState(false)
   const [activeTab,setActiveTab] = useState('Todos')
   const [selectedSku,setSelectedSku] = useState(null)
+  const [legalOpen,setLegalOpen] = useState(window.location.hash === '#legal')
   const detailRef = useRef(null)
   const detailTrigger = useRef(null)
   const cartRef = useRef(null)
@@ -47,6 +48,16 @@ function App() {
       cartRef.current.scrollIntoView({behavior:behavior(),block:'start'})
     }
   },[cartOpen])
+  useEffect(() => {
+    const sync = () => {
+      const legal = window.location.hash === '#legal'
+      setLegalOpen(legal)
+      window.scrollTo(0,0)
+      if (!legal) setTimeout(() => document.querySelector(window.location.hash || '#inicio')?.scrollIntoView(), 0)
+    }
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  },[])
   function closeDetail() {
     setSelectedSku(null)
     detailTrigger.current?.focus()
@@ -71,16 +82,17 @@ function App() {
     <a className="ap-skip" href="#catalogo">Saltar al catálogo</a>
     <header className="ap-header">
       <div className="ap-shell ap-header-inner">
-        <a className="ap-brand" href="#inicio" aria-label="altapint.ar — inicio">altapint.ar</a>
+        <a className="ap-brand" href="#inicio" aria-label="altapint.ar — inicio"><img src="/logo.png" alt="altapint.ar" width="900" height="172" /></a>
         <nav aria-label="Navegación principal" className="ap-nav">
-          <a href="#catalogo">Colección</a><a href="#marca" className="ap-nav-story">Identidad</a>
-          {commercialEnabled && <button className="ap-text-link" type="button" aria-expanded={cartOpen} onClick={toggleCart}>Carrito ({cart.count})</button>}
-          <a className="ap-nav-contact" href={contact} target="_blank" rel="noreferrer">Contacto <ArrowUpRight aria-hidden="true" size={14} className="inline-block" /></a>
+          <a href="#catalogo" aria-label="Colección"><Grid2x2 aria-hidden="true" size={20} /></a><a href="#marca" className="ap-nav-story" aria-label="Identidad"><Gem aria-hidden="true" size={20} /></a>
+          {commercialEnabled && <button className="ap-text-link" type="button" aria-label={'Carrito (' + cart.count + ')'} aria-expanded={cartOpen} onClick={toggleCart}><ShoppingBag aria-hidden="true" size={20} /> {cart.count}</button>}
+          <a className="ap-nav-contact" href={contact} target="_blank" rel="noreferrer" aria-label="Contacto por WhatsApp"><MessageCircle aria-hidden="true" size={20} /></a>
         </nav>
       </div>
     </header>
     {commercialEnabled && cartOpen && <div ref={cartRef} tabIndex={-1} className="ap-cart-wrap"><Cart cart={cart} products={products} onClose={closeCart} /></div>}
     <main>
+      {legalOpen ? <Legal /> : <>
       {editorialPreview && <p className="ap-preview-banner">Preview privada · Compras y pagos desactivados</p>}
       <section className="ap-hero">
         <div className="ap-hero-copy">
@@ -113,10 +125,10 @@ function App() {
           <p className="ap-lead">El sistema es simple: pocas monturas, una mirada clara y nombres con carácter. El color lo pone el anteojo. El resto baja la voz.</p>
         </div>
       </section>
-      <section className="ap-story ap-contact"><div className="ap-shell ap-section-top"><div><p className="ap-eyebrow">Hablemos</p><h2 className="ap-display">Encontrá tu marco.</h2></div><a className="ap-button ap-button-inverse" href={contact} target="_blank" rel="noreferrer">Consultar por WhatsApp <ArrowUpRight aria-hidden="true" size={14} className="inline-block" /></a></div></section>
-      <Legal />
+      <section className="ap-story ap-contact"><div className="ap-shell ap-section-top"><div><p className="ap-eyebrow">Hablemos</p><h2 className="ap-display">Encontrá tu marco.</h2></div><a className="ap-button ap-button-inverse" href={contact} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true" size={16} /> WhatsApp</a></div></section>
+      </>}
     </main>
-    <footer className="ap-shell ap-footer"><a className="ap-brand" href="#inicio">altapint.ar</a><span>Marcos distintos. · Buenos Aires, Argentina.</span><a className="ap-text-link" href="#legal">Información legal</a><a className="ap-text-link" href="#inicio">Volver arriba <ArrowUp aria-hidden="true" size={14} /></a></footer>
+    <footer className="ap-shell ap-footer"><a className="ap-brand" href="#inicio" aria-label="altapint.ar — inicio"><img src="/logo.png" alt="altapint.ar" width="900" height="172" /></a><span>Marcos distintos. · Buenos Aires, Argentina.</span><a className="ap-legal-link" href="#legal">Información legal</a><a className="ap-text-link" href="#inicio" aria-label="Volver arriba"><ArrowUp aria-hidden="true" size={16} /></a></footer>
   </div>
 }
 export default App

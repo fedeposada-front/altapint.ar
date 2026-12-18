@@ -1,3 +1,4 @@
+import { Lock, Minus, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { CheckoutForm } from './Checkout.jsx'
 import { commercialEnabled, editorialPreview } from './useCommercialCatalog.js'
@@ -75,7 +76,7 @@ export default function Cart({ cart, products, onClose }) {
     setLimited(list => list.includes(over.sku) ? list : [...list, over.sku])
   })
   return <section id="carrito" aria-label="Carrito" className="ap-shell ap-cart">
-    <div className="mb-5 flex items-center justify-between"><h2 className="ap-display">Tu carrito.</h2><button type="button" className="ap-button" onClick={onClose}>Cerrar</button></div>
+    <div className="mb-5 flex items-center justify-between"><h2 className="ap-display">Tu carrito.</h2><button type="button" className="ap-button" onClick={onClose} aria-label="Cerrar carrito"><X aria-hidden="true" size={16} /></button></div>
     {!cart.items.length && <p>Tu carrito está vacío.</p>}
     {cart.items.map(item => {
       const product = products.find(p => p.id === item.sku), line = bySku.get(item.sku)
@@ -84,10 +85,10 @@ export default function Cart({ cart, products, onClose }) {
         <div className="min-w-32 flex-1"><p>{product?.title || item.sku}</p><p className="text-xs text-neutral-600">{line ? labels[line.status] : 'Precio y stock por confirmar'}</p>
           {limited.includes(item.sku) && <p role="status" className="ap-notice">Volaron todos de la facha que tenían y te quedaste con el último. Aprovechá y llevátelo. Si querés más, <a className="ap-text-link" href={whatsapp('Hola, avisame cuando vuelva a entrar ' + (product?.title || item.sku) + '.')} target="_blank" rel="noreferrer">te avisamos cuando entren</a>.</p>}</div>
         <div className="flex items-center gap-3">
-          <button type="button" className="ap-button" aria-label={'Quitar una unidad de ' + item.sku} disabled={item.quantity <= 1} onClick={() => cart.change(item.sku,item.quantity-1)}>−</button>
+          <button type="button" className="ap-button" aria-label={'Quitar una unidad de ' + item.sku} disabled={item.quantity <= 1} onClick={() => cart.change(item.sku,item.quantity-1)}><Minus aria-hidden="true" size={16} /></button>
           <span>{item.quantity}</span>
-          <button type="button" className="ap-button" aria-label={'Agregar una unidad de ' + item.sku} disabled={item.quantity >= 10} onClick={() => cart.change(item.sku,item.quantity+1)}>+</button>
-          <button type="button" className="ap-text-link" onClick={() => cart.change(item.sku,0)}>Quitar</button>
+          <button type="button" className="ap-button" aria-label={'Agregar una unidad de ' + item.sku} disabled={item.quantity >= 10} onClick={() => cart.change(item.sku,item.quantity+1)}><Plus aria-hidden="true" size={16} /></button>
+          <button type="button" className="ap-text-link" aria-label={'Quitar ' + item.sku + ' del carrito'} onClick={() => cart.change(item.sku,0)}><Trash2 aria-hidden="true" size={16} /></button>
         </div>
         <p>{line ? money(line.line_total_minor) : 'A confirmar'}</p>
       </div>
@@ -101,7 +102,7 @@ export default function Cart({ cart, products, onClose }) {
           ? <section className="ap-checkout" ref={checkoutRef} tabIndex={-1} aria-labelledby="checkout-heading">
               <CheckoutForm items={cart.items} subtotal={current.quote.subtotal_minor} onRequote={requote} />
             </section>
-          : <button type="button" className="ap-button ap-button-primary" onClick={() => setCheckoutKey(key)}>Ir al checkout</button>
+          : <button type="button" className="ap-button ap-button-primary" onClick={() => setCheckoutKey(key)}><Lock aria-hidden="true" size={16} /> Ir al checkout</button>
         : current.quote && <p className="text-sm text-neutral-600">Envío a confirmar. El carrito no reserva productos. La compra online todavía no está habilitada.</p>}
     </div>}
   </section>

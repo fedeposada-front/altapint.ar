@@ -1,9 +1,12 @@
-export const contactEmail = 'hola.altapint.ar@gmail.com'
+import { ArrowLeft } from 'lucide-react'
+
+export const contactEmail = 'hola@altapint.ar'
 const regret = 'mailto:' + contactEmail + '?subject=' + encodeURIComponent('Botón de arrepentimiento') +
   '&body=' + encodeURIComponent('Quiero arrepentirme de mi compra.\n\nNúmero o código de pedido:\nNombre y apellido:\n')
 
 export default function Legal() {
   return <section id="legal" tabIndex={-1} className="ap-shell ap-legal" aria-labelledby="legal-heading">
+    <a className="ap-text-link" href="#inicio" aria-label="Volver a la tienda"><ArrowLeft aria-hidden="true" size={16} /> Volver</a>
     <h2 className="ap-display" id="legal-heading">Información legal.</h2>
 
     <h3>Quién vende</h3>
@@ -23,7 +26,7 @@ export default function Legal() {
     <p>Los productos nuevos tienen la garantía legal de 6 meses por defectos de fabricación (Ley 24.240). No cubre golpes, mal uso ni desgaste normal.</p>
 
     <h3>Privacidad</h3>
-    <p>Para procesar tu pedido pedimos tu email, domicilio y barrio o localidad de entrega. Los usamos solo para cobrar, entregar, facturar y contactarte por tu pedido. El email de confirmación se envía a través de Resend, que lo procesa solo para entregarlo. No los vendemos ni los usamos para otra cosa. Podés pedir acceso, corrección o eliminación de tus datos escribiendo a {contactEmail}. La Agencia de Acceso a la Información Pública (AAIP), órgano de control de la Ley 25.326, atiende denuncias y reclamos sobre datos personales.</p>
+    <p>Para procesar tu pedido pedimos tu email, domicilio y barrio o localidad de entrega. Los usamos solo para cobrar, entregar, facturar y contactarte por tu pedido. No los vendemos ni los usamos para otra cosa. Podés pedir acceso, corrección o eliminación de tus datos escribiendo a {contactEmail}. La Agencia de Acceso a la Información Pública (AAIP), órgano de control de la Ley 25.326, atiende denuncias y reclamos sobre datos personales.</p>
 
     <h3>Defensa del Consumidor</h3>
     <p><a className="ap-text-link" href="https://www.argentina.gob.ar/produccion/defensadelconsumidor" target="_blank" rel="noreferrer">Defensa de las y los Consumidores. Para reclamos ingresá acá.</a></p>
