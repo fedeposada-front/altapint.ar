@@ -30,13 +30,13 @@ export function ProductDetail({ product, onClose, onAdd, commercialEnabled, deta
     [product.assets.heroFront, 'Vista frontal'], [product.assets.threeQuarter, 'Vista en tres cuartos'],
     [product.assets.sideLeft, 'Vista lateral'], [product.assets.rearThreeQuarter, 'Vista posterior'],
     [product.assets.detailGrid, 'Detalles del armazón'],
-    ...product.assets.lifestyle.map((url, index) => [url, 'Imagen editorial ' + (index + 1)])
+    ...product.assets.lifestyle.map((url, index) => [url, 'Imagen editorial ' + (index + 1), true])
   ].filter(([url]) => Boolean(url))
   return <section ref={detailRef} tabIndex={-1} className="ap-detail ap-shell" aria-labelledby="product-detail-heading">
     <div className="ap-section-top"><p className="ap-eyebrow">Ficha de producto</p><button className="ap-button" type="button" onClick={onClose} aria-label="Cerrar detalle"><X aria-hidden="true" size={16} /></button></div>
     <div className="ap-detail-grid">
       <div className="ap-gallery">
-        {images.map(([url,label], index) => <figure className={'ap-gallery-item ap-media' + (index === 0 ? ' ap-gallery-lead' : '')} key={url}>
+        {images.map(([url,label,tall], index) => <figure className={'ap-gallery-item ap-media' + (index === 0 ? ' ap-gallery-lead' : '') + (tall ? ' ap-gallery-tall' : '')} key={url}>
           <img src={url} alt={product.title + ' — ' + label} loading="lazy" decoding="async" />
           <figcaption>{label}</figcaption>
         </figure>)}
