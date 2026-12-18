@@ -72,7 +72,7 @@ Cada lote: PR chico, CI verde, verificado en navegador a 1440/390. No se mezclan
 |---|---|---|---|
 | **A. Compra clara** (hecho, PR de lote A) | Texto del botón de pago, redirección directa a Mercado Pago, etiqueta "Disponible", aviso de carrito sobrio, confirmaciones en línea, fechas locales, precios sin ",00", botones de pedido alineados | 1–5, 8, 13, 14 | Bajo (solo `src/`); el #2 toca el flujo de pago: probar con el simulador antes de fusionar |
 | **B. Base visual** (hecho, PR de lote B; el hallazgo 9 sobre botones idénticos era un efecto de hover en la captura: se corrigió el centrado y el hover solo aplica con puntero) | Fuente cargada, tokens de tinta, recuadro de imagen sin bandas, botones de la ficha, áreas táctiles | 6, 7, 9, 15, 19, 20 | Bajo |
-| **C. Estructura** | Carrito como cajón, ficha con galería ordenada, navegación con texto, código de seguimiento plegado | 10–12, 16 | Medio: cambia la composición; revisión visual con Federico |
+| **C. Estructura** (hecho, PR de lote C) | Carrito como cajón, ficha con galería ordenada, navegación con texto, código de seguimiento plegado | 10–12, 16 | Medio: cambia la composición; revisión visual con Federico |
 | **D. Descubrimiento y peso** | Meta/OG, imágenes por tamaño | 17, 18 | Medio: depende de regenerar recursos |
 
 Orden: A, B, C, D. Después de cada lote se actualiza esta tabla (marcar hecho) y se informa con HECHO / VERIFICADO / PENDIENTE.
