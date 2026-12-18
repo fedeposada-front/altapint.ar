@@ -1,6 +1,8 @@
 # ALTAPINT.AR — Comercio V2: estado, decisiones y operación
 
 Documento canónico único. Se actualiza reemplazando el estado, no agregando bitácora: la historia de cada cambio vive en git y en sus PR. Versión extensa anterior: `git show 3a05f01:docs/V2-COMMERCE-FOUNDATION.md`.
+Carril UX/UI (relevamiento, decisiones de marca aprobadas y plan por lotes): `docs/UX-UI-RELEVAMIENTO.md`. Es parte de este plan, no una hoja de ruta aparte.
+
 
 ## Objetivo y criterio de terminado
 
