@@ -12,6 +12,7 @@ Base de conocimiento para entender el proyecto completo antes de decidir diseño
 |---|---|
 | Panorama completo (leer primero) | `CONTEXTO-INTEGRAL.md` |
 | Qué fuente manda cuando se contradicen | `CONTRADICCIONES-Y-PRECEDENCIA.md` |
+| Logo (masters PNG: isotipo, negro, blanco) | `01-identidad-y-marca/logos/` (original también en Drive, carpeta «identidad visual») |
 | Sistema visual, nombre, voz, tipografía y paleta (texto completo) | `01-identidad-y-marca/transcripciones/` |
 | Casting, locaciones y dirección de foto lifestyle | `01-identidad-y-marca/transcripciones/LS-01-lifestyle-system-48-frames.txt` |
 | Video de producto de referencia | `05-referencias-visuales/` |
