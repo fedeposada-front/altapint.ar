@@ -1,7 +1,6 @@
 import { PRODUCTS } from '../../src/data/products.js'
 
-// Coupling by design: the server validates SKUs and titles against the same editorial list the front renders.
-// Do not move or rename src/data/products.js without updating this import (CI covers it).
+// src/data/products.js is only a title fallback for models without a content row; catalog_skus decides which models exist.
 const titles = new Map(PRODUCTS.map(p => [p.id, p.title]))
 const maxQuantity = 10
 const maxLines = 12
@@ -13,7 +12,7 @@ export function normalizeCart(items) {
     if (!item || typeof item !== 'object' || Array.isArray(item) ||
       Object.keys(item).length !== 2 || !Object.hasOwn(item, 'sku') || !Object.hasOwn(item, 'quantity') ||
       typeof item.sku !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.sku) || item.sku.length > 100 ||
-      !titles.has(item.sku) || seen.has(item.sku) || !Number.isSafeInteger(item.quantity) ||
+      seen.has(item.sku) || !Number.isSafeInteger(item.quantity) ||
       item.quantity < 1 || item.quantity > maxQuantity) throw new Error('invalid_cart')
     seen.add(item.sku)
     return { sku: item.sku, quantity: item.quantity }
@@ -26,11 +25,13 @@ export async function quoteCart(db, items) {
   const result = await db.prepare('SELECT s.sku, s.currency, s.price_minor, s.stock_on_hand, s.stock_reserved, s.sales_enabled, c.name, c.variant, c.visible FROM catalog_skus s LEFT JOIN catalog_content c ON c.sku = s.sku WHERE s.sku IN (' + cart.map(() => '?').join(',') + ')').bind(...cart.map(i => i.sku)).all()
   if (!result.success || !Array.isArray(result.results)) throw new Error('catalog_unavailable')
   const rows = new Map(result.results.map(row => [row.sku,row]))
+  // The database decides which models exist; an unknown SKU is rejected like a malformed cart.
+  if (cart.some(item => !rows.has(item.sku))) throw new Error('invalid_cart')
   const lines = cart.map(item => {
     const row = rows.get(item.sku)
     // A hidden product (visible = 0) cannot be bought even with a direct link.
     const known = row?.currency === 'ARS' && Number.isSafeInteger(row.price_minor) && row.price_minor > 0 && row.visible !== 0
-    const title = row?.name ? (row.variant ? row.name + ' — ' + row.variant : row.name) : titles.get(item.sku)
+    const title = row.name ? (row.variant ? row.name + ' — ' + row.variant : row.name) : titles.get(item.sku) ?? item.sku
     const available = known && row.stock_on_hand !== null && row.stock_on_hand - row.stock_reserved >= item.quantity
     return { ...item, title, unit_price_minor: known ? row.price_minor : null,
       line_total_minor: known ? row.price_minor * item.quantity : null,
