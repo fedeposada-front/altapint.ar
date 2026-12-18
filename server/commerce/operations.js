@@ -1,3 +1,4 @@
+import { sendOrderConfirmation } from './email.js'
 import { attachProviderOrder, getProviderOrder, matchesOrder, reconcileProviderOrder } from './mercadopago.js'
 
 const fields = 'id,currency,subtotal_minor,shipping_minor,total_minor,fulfillment_method,payment_state,inventory_state,fulfillment_state,provider_order_id,created_at,updated_at,ops_revision,carrier,tracking_code,return_state,return_note,checkout_started_at'
@@ -71,6 +72,8 @@ export async function reconcileOrder(db,env,id) {
 
 export async function reconcilePaymentSignal(db, env, id, providerId, signalToken) {
   await reconcileProviderOrder(db, env, providerId)
+  // The confirmation email never decides whether the payment signal succeeds.
+  await sendOrderConfirmation(db, env, id).catch(() => {})
   // A newer signal arriving while GET is in flight must not be removed.
   if (signalToken) await db.prepare('DELETE FROM commerce_payment_signals WHERE order_id = ? AND signal_token = ?').bind(id,signalToken).run()
 }
