@@ -9,6 +9,10 @@ Las fechas de documentos antiguos indican cuándo se generaron esas fuentes, no 
 
 ---
 
+> **Nota 2026-12-17:** este documento es el snapshot original. Donde difiera de `CONTRADICCIONES-Y-PRECEDENCIA.md` (tipografía, paleta, formato, detail grid, arquetipos), vale esa tabla. La sección 3.1 afirma que no hay tipografía única: con las transcripciones nuevas, el documento de marca apunta a Helvetica Neue (ver tabla, fila 7).
+
+---
+
 # 1. Qué es ALTAPINT.AR
 
 ALTAPINT.AR es un proyecto propio de Federico Posada: una marca argentina de anteojos y armazones con una identidad editorial, urbana y cultural. No es un proyecto de cliente ni una marca de FA.ESTUDIO. Federico lo presentó como proyecto propio de diseño y desarrollo independiente.
