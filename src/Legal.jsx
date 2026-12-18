@@ -1,9 +1,12 @@
+import { ArrowLeft } from 'lucide-react'
+
 export const contactEmail = 'hola@altapint.ar'
 const regret = 'mailto:' + contactEmail + '?subject=' + encodeURIComponent('Botón de arrepentimiento') +
   '&body=' + encodeURIComponent('Quiero arrepentirme de mi compra.\n\nNúmero o código de pedido:\nNombre y apellido:\n')
 
 export default function Legal() {
   return <section id="legal" tabIndex={-1} className="ap-shell ap-legal" aria-labelledby="legal-heading">
+    <a className="ap-text-link" href="#inicio" aria-label="Volver a la tienda"><ArrowLeft aria-hidden="true" size={16} /> Volver</a>
     <h2 className="ap-display" id="legal-heading">Información legal.</h2>
 
     <h3>Quién vende</h3>
