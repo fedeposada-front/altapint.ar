@@ -62,7 +62,10 @@ Contradicciones filas 7, 8, 9 y 15 de `docs/contexto/CONTRADICCIONES-Y-PRECEDENC
 3. Voz: sobria, breve, sin chistes ni urgencia; lunfardo solo si suma.
 4. `index.html`: la descripción debe reflejar la compra online.
 
-Siguen **pendientes de Federico** (no se inventan): la frase principal entre las seis opciones y los masters originales del logo.
+5. Frase principal: «Anteojos, nada más.»; secundarias «Marcos distintos.» y «El color lo pone el anteojo.» (fila 13).
+6. Logo: los masters están en `docs/contexto/01-identidad-y-marca/logos/`; el del sitio ya es fiel al master (fila 14).
+
+No quedan decisiones de marca pendientes de Federico para los lotes A–D.
 
 ## Plan por lotes
 
