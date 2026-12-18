@@ -57,7 +57,7 @@ export function ProductDetail({ product, onClose, onAdd, commercialEnabled, deta
         <h2 id="product-detail-heading" className="ap-display">{product.name}<span className="ap-muted ap-variant">{product.variant}</span></h2>
         <p className="ap-detail-price">{formatPrice(product.price)}</p><p className="ap-muted">{product.status}</p>
         <div className="ap-detail-actions">
-          {commercialEnabled && product.price !== null && <button className="ap-button ap-button-primary" type="button" onClick={onAdd}><ShoppingBag aria-hidden="true" size={16} /> Agregar al carrito</button>}
+          {commercialEnabled && product.price !== null && <button className="ap-button ap-button-primary" type="button" onClick={onAdd} disabled={product.soldOut}><ShoppingBag aria-hidden="true" size={16} /> {product.soldOut ? 'Sin stock' : 'Agregar al carrito'}</button>}
           <a className={'ap-button' + (!commercialEnabled ? ' ap-button-primary' : '')} href={whatsapp(product.whatsappText)} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true" size={16} /> WhatsApp</a>
         </div>
         <div className="ap-description"><p className="ap-eyebrow">El carácter</p><p className="whitespace-pre-line">{product.emotionalDescription}</p></div>

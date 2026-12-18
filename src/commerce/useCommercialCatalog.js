@@ -30,7 +30,7 @@ export function useCommercialCatalog() {
   const products = PRODUCTS.map(({ price, status, ...editorial }) => {
     const row = rows.get(editorial.id)
     const valid = row?.currency === 'ARS' && Number.isSafeInteger(row.price_minor) && row.price_minor > 0
-    return { ...editorial, price: valid ? row.price_minor / 100 : null,
+    return { ...editorial, price: valid ? row.price_minor / 100 : null, soldOut: valid && row.stock_status === 'out_of_stock',
       status: valid ? (stockLabels[row.stock_status] || 'Stock sin confirmar') : 'Disponibilidad por confirmar' }
   })
   return { products, loading: !state.rows && !state.unavailable, unavailable: state.unavailable || (!!state.rows && products.some(p => p.price === null)) }
