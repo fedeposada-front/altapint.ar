@@ -1,7 +1,7 @@
 import { catalogGate,json,logError,readSmallJson } from '../../../server/commerce/http.js'
 import { prepareProviderCheckout, providerOrigin, reconcileStaleOrders } from '../../../server/commerce/mercadopago.js'
 import { adminIdentity } from '../../../server/commerce/access.js'
-import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
+import { schemaStatus,validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
 
 export async function onRequest(context) {
   const {request,env} = context
@@ -18,6 +18,7 @@ export async function onRequest(context) {
       checkout_enabled: env.COMMERCE_CHECKOUT_ENABLED === '1',
       reconcile_enabled: env.COMMERCE_RECONCILE_ENABLED === '1'
     }
+    checks.schema = checks.database_bound ? await schemaStatus(env.COMMERCE_DB) : null
     try {
       await prepareProviderCheckout(env)
       return json({ ...checks, credentials_verified:true })

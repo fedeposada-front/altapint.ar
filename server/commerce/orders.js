@@ -1,5 +1,7 @@
 import { PRODUCTS } from '../../src/data/products.js'
 
+// Coupling by design: the server validates SKUs and titles against the same editorial list the front renders.
+// Do not move or rename src/data/products.js without updating this import (CI covers it).
 const titles = new Map(PRODUCTS.map(p => [p.id, p.title]))
 const maxQuantity = 10
 const maxLines = 12

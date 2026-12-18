@@ -12,7 +12,7 @@ const { signedOrderId } = await load('server/commerce/webhook.js')
 const { sandboxOrigin, liveOrigin, hasProviderCredentials } = await load('server/commerce/mercadopago.js')
 const { hash } = await load('server/commerce/orders.js')
 const { onRequest: adminOrders } = await load('functions/api/admin/orders.js')
-const { recoverCheckout, reconcileOrder } = await load('server/commerce/operations.js')
+const { recoverCheckout, reconcileOrder, schemaStatus } = await load('server/commerce/operations.js')
 const { validateCatalogEdit, editCatalog } = await load('server/commerce/catalog.js')
 const sql = new DatabaseSync(':memory:')
 for (const migration of (await readdir('migrations')).sort()) sql.exec(await readFile('migrations/' + migration,'utf8'))
@@ -39,6 +39,8 @@ const db = {
     }
   }
 }
+assert.deepEqual(await schemaStatus(db), { checkout_0005: true, confirmation_email_0006: true })
+assert.equal(await schemaStatus({}), null)
 const origin = sandboxOrigin
 const testToken = 'APP_USR-fixture'
 const sku = 'acuario-cian-lima'
@@ -206,6 +208,7 @@ assert.ok(responses.every(response => [200,202].includes(response.status)))
 assert.equal(postCount,1)
 assert.equal(orderCount(),1)
 const buyer = await (await doCheckout('GET',{token:first.tracking_token})).json()
+assert.equal(buyer.reference, buyer.id.slice(0,8))
 assert.equal(buyer.payment_state,'pending')
 assert.ok(buyer.checkout_url)
 assert.equal(buyer.email,undefined)

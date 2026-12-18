@@ -2,6 +2,14 @@ import { sendOrderConfirmation } from './email.js'
 import { attachProviderOrder, getProviderOrder, matchesOrder, reconcileProviderOrder } from './mercadopago.js'
 
 const fields = 'id,currency,subtotal_minor,shipping_minor,total_minor,fulfillment_method,payment_state,inventory_state,fulfillment_state,provider_order_id,created_at,updated_at,ops_revision,carrier,tracking_code,return_state,return_note,checkout_started_at'
+// Production has no migration table (applied through the API): this reports which late migrations exist.
+export async function schemaStatus(db) {
+  try {
+    const result = await db.prepare("SELECT name FROM pragma_table_info('commerce_orders')").all()
+    const columns = new Set(result.results.map(row => row.name))
+    return { checkout_0005: columns.has('checkout_started_at'), confirmation_email_0006: columns.has('confirmation_email_at') }
+  } catch { return null }
+}
 export const validOrderId = id => typeof id === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)
 const paymentStates = ['reserved','pending','paid','canceled','review']
 const clean = (v,max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max && !/[\u0000-\u001f\u007f]/.test(v)
