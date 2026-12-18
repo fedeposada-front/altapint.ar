@@ -1,0 +1,306 @@
+A LTA P I N T. A R B U E N O S AI R ES · A R
+E D I C I Ó N 02 · V 1.0
+M AY O 2026
+0 2 · S I S T E M A V I S U A L
+Sistema
+Visual.
+Sistema visual técnico para producto y consistencia editorial. Define
+los principios, ángulos exactos, grillas de detalle, sombras,
+composición y criterios de control de calidad que sostienen la
+identidad de altapint.ar a través de cada imagen.
+M A N U A L D E P R O D U C T O · U S O I N T E R N O ● A LTA P I N T. A R / 02 F R A M E 001 · S Q U A R E O V E R S I Z E D
+Índice SIX SE C T I O N S · SIXTEE N PLATES
+01 Principios Visuales EDITORIAL · PRODUCTO
+PROTAGONISTA
+004
+02 Sistema de Ángulos 0 ° · 3 5 ° · 9 0 ° · 1 4 5 ° 006
+03 Detail Grid System BRIDGE · HINGE · TE M PLE ·
+EDGE
+009
+04 Sistema de Sombras SUAVES · DIFUSAS · NATURALES 011
+05 Composición y Márgenes AIRE · BALANCE · RESPIRACIÓN 013
+06 Checklist QA CONTROL DE SAL IDA 015
+A LTA P I N T. A R 02 · SISTE M A VISUAL
+ÍNDICE 001
+SE C C I Ó N U N O P G S. 004 — 005
+§Princi
+0
+pios
+1
+Visuales.
+Cada imagen de producto se sostiene sobre seis decisiones
+cerradas: fondo, sombra, encuadre, espacio negativo, render
+y tono editorial. Si una falla, la imagen no sale.
+A LTA P I N T. A R SECCIÓN 01
+PRINCIPIOS VISUALES 002
+El producto siempre
+es protagonista.
+R E G L A 01 · N Ú C LE O
+Todas las imágenes de producto de altapint.ar deben sentirse editoriales,
+limpias, premium, minimalistas, escultóricas y modernas. El producto nunca
+compite con fondos, branding, props o colores adicionales.
+R E G LAS ABS O L U TAS
+→ Fondo blanco puro. RGB 255 sin tinte.
+→ Sombras suaves. Difusas, baja opacidad.
+→ Composición centrada. Eje vertical perfecto.
+→ Espacio negativo amplio. Mínimo 12% por lado.
+→ Render hiperrealista. Sin estilizaciones.
+→ Estética editorial. Contemporánea, no luxury.
+NOTAS · LAS REGLAS NO SE RELATIVIZAN POR CONTEXTO. EL SISTEMA VIVE EN EL CUMPLIMIENTO ABSOLUTO. §01.A
+PLATE 01.01
+HERO · THREE QUARTER · 35°
+REF / FH-001
+A LTA P I N T. A R 01 · PRINCIPIOS VISUALES
+REGLAS ABSOLUTAS 004
+Cómo se siente
+una imagen altapint.ar.
+R E G LA 01 · TO N O
+CINE M ATIC / 2400×3000 TACTILE / 2400×3000 ARCHITECTURAL / 2400×3000
+D EBE SE N T I R SE
+● Arquitectónica. Línea, peso, proporción.
+● Controlada. Nada queda al azar.
+● Cinematográfica. Luz como decisión.
+● Humana. Tactilidad, no plástico.
+● Premium sin esfuerzo. Lujo cliché jamás.
+N U N C A
+✕ Tech startup. Sin gradientes saturados.
+✕ Dropshipping. Sin sombras duras.
+✕ Ecommerce genérico. Sin packshots planos.
+✕ Lujo cliché. Sin terciopelo ni dorado.
+✕ Render CGI flotante. Siempre apoyado.
+PLATE 01.02
+CINEMATIC · SOFT LIGHT
+CN-002
+PLATE 01.03
+TACTILE · MATERIAL MACRO
+TC-003
+PLATE 01.04
+ARCHITECTURAL · SYMMETRIC
+AR-004
+A LTA P I N T. A R 01 · PRINCIPIOS VISUALES
+TONO EDITORIAL 005
+SE C C I Ó N D O S P G S. 007 — 008
+§Sistem
+0
+a
+2
+de Ángulos.
+Toda referencia se renderiza con cuatro tomas idénticas:
+Front Hero a 0°, Side Profile a 90°, Three Quarter a 35° y
+Rear Three Quarter a 145°. Sin excepciones.
+A LTA P I N T. A R SECCIÓN 02
+SISTE M A DE ÁNGULOS 006
+Cuatro tomas.
+Misma órbita.
+R E G L A 02 · N Ú C LE O
+P O R Q U É Á N G U L O S EXA C TO S
+La identidad de un sistema editorial se construye en la repetición
+precisa. Cuatro ángulos fijos generan coherencia visual entre
+catálogos, campañas y piezas sociales sin necesidad de sumar
+elementos gráficos.
+PA R Á M ET R O S D E C Á M A R A
+FOCAL 85 mm
+APERTURE f/8
+DISTANCE 1.4 m
+EYE LEVEL +0 mm
+BG WHITE SEAMLESS
+0°
+F R O N T H E R O
+35°
+T H R E E Q U A R T E R
+90°
+S I D E
+P R O F I L E
+145°
+R E A R ¾
+A LTA P I N T. A R 02 · SISTE M A DE ÁNGULOS
+DIAGRA M A DE TO M AS 007
+Las cuatro tomas. PLATE SET 02
+FRONT HERO / 0° THREE QUARTER / 35° SIDE PROFILE / 90° REAR ¾ / 145°
+Mostrar la frontalidad. Geometría completa, simetría
+como protagonista.
+El ángulo que define personalidad. Volumen visible
+sin sacrificar lectura del frente.
+El perfil revela el patillaje, bisagra, terminación y peso
+lateral del armazón.
+Cierra la órbita. Confirma terminación trasera, color
+interior y largo de patilla.
+DISTANCIA CONSTANTE · EJE HORIZONTAL SIN ROTACIÓN · 4 TOMAS POR SKU §02.B
+02.01
+FRONT HERO
+0°
+02.02
+THREE QUARTER
+35°
+02.03
+SIDE PROFILE
+90°
+02.04
+REAR ¾
+145°
+A LTA P I N T. A R 02 · SISTE M A DE ÁNGULOS
+PLATES 02.01 — 02.04 008
+SE C C I Ó N T R ES P G . 010
+§Detai
+0
+l Grid
+3
+System.
+La imagen de detalle se divide siempre en cuatro cuadrantes
+exactos. Bridge, hinge, temple tip y frame edge construyen la
+lectura material del producto.
+A LTA P I N T. A R SECCIÓN 03
+DETAIL GRID SYSTE M 009
+Detail grid: 2×2. R E G L A 03 · N Ú C LE O
+C U A D R A N TES
+Q1 · Bridge
+MACRO · 45°
+Q2 · Hinge
+MACRO · 35°
+Q3 · Temple Tip
+MACRO · 20°
+Q4 · Frame Edge
+MACRO · 45°
+C A R A C TE R ÍST I C AS
+· Fondo blanco
+· Sombras suaves
+· Nitidez alta
+· Profundidad controlada
+· Sensación premium
+CADA PRODUCTO REQUIERE EXACTAMENTE CUATRO DETALLES. NI MÁS, NI MENOS. §03.A
+Q 1 · B R I D G E M A C R O 45°
+03.Q1
+BRIDGE · 45°
+Q 2 · H I N G E M A C R O 35°
+03.Q2
+HINGE · 35°
+Q 3 · TE M PLE T IP 20°
+03.Q3
+TEMPLE TIP · 20°
+Q 4 · F R A M E E D G E 45°
+03.Q4
+FRAME EDGE · 45°
+A LTA P I N T. A R 03 · DETAIL GRID SYSTE M
+CUATRO CUADRANTES EXACTOS 010
+SE C C I Ó N C U AT R O P G . 012
+§Sistem
+0
+a
+4
+de Sombras.
+La sombra es la diferencia entre una imagen editorial y un
+packshot de catálogo. Suaves, difusas y naturales. Nunca
+duras, nunca contrastadas.
+A LTA P I N T. A R SECCIÓN 04
+SISTE M A DE SO M BRAS 011
+Suaves. Difusas.
+Editoriales.
+R E G L A 04 · N Ú C LE O
+● CORRECTO
+Sombra difusa con baja opacidad. Confirma el contacto del producto con la superficie sin
+competir con su silueta.
+✕ INCORRECTO
+Sombra negra, dura, recortada. Lectura plana y agresiva. Aspecto de catálogo masivo. Rechazar
+siempre.
+PA R Á M ET R O S · C O R R E C TO
+OPACIDAD 22 — 28%
+BLUR 36 — 48 px
+OFFSET Y +8 px
+SPREAD SUAVE
+P R O H IBI D O
+✕ Sombras duras y recortadas
+✕ Opacidad mayor a 50%
+✕ Sombras múltiples direccionales
+✕ Contraste extremo bajo el producto
+04.A
+SOFT SHADOW · EDITORIAL
+SHADOW / EDIT
+04.B
+HARD SHADOW · DROPSHIPPING
+SHADOW / FAIL
+A LTA P I N T. A R 04 · SISTE M A DE SO M BRAS
+ESTUDIO CO M PARATIVO 012
+SE C C I Ó N C I N C O P G . 014
+§Comp
+0
+osici
+5
+ón
+y Márgenes.
+Producto centrado, márgenes consistentes, respiración visual.
+El aire alrededor del producto es parte del producto.
+A LTA P I N T. A R SECCIÓN 05
+CO M POSICIÓN Y M ÁRGENES 013
+Producto, aire,
+silencio.
+R E G L A 05 · N Ú C LE O
+ASPECT 4 : 5 · CENTERED · 1× <Y-AXIS> ↔ 1× <X-AXIS>
+R E G LAS D E C O M P O SI C I Ó N
+→ Márgenes consistentes 12% por lado.
+→ Producto centrado eje x e y simétrico.
+→ Respiración visual silencio alrededor.
+→ Balance simétrico peso visual equilibrado.
+→ Aire editorial producto suspendido.
+LA I M A G E N D EBE SE N T I R SE
+L I M PI A SI LE N C I O S A P R E M I U M M O D E R N A
+N U N C A
+SAT U R A D A D ES O R D E N A D A C O N P R O PS VIS U AL M E N TE R U I D O SA
+SAFE 12% · TOP
+SAFE 12% · BOTTOM
+SAFE 12% · LEFT
+SAFE 12% · RIGHT
+▲ inner safe
+product safe ▼
+A LTA P I N T. A R 05 · CO M POSICIÓN Y M ÁRGENES
+ESPECIFICACIÓN DE AIRE 014
+SE C C I Ó N SEIS P G . 016
+§Chec
+0
+klist
+6
+QA.
+Control de salida. Si un solo punto no pasa, la imagen no se
+publica. El sistema es absoluto por diseño.
+A LTA P I N T. A R SECCIÓN 06
+CHECKLIST QA 015
+Siete puntos.
+Sin excepciones.
+R E G L A 06 · N Ú C LE O
+N ° ELEMENTO ESTA D O O BL I G ATO R I O
+01 Fondo Blanco puro. RGB 255,255,255 sin tinte ni gradiente. Sin textura visible. ●
+02 Sombras Suaves y difusas. Opacidad 22 — 28%. Blur 36 — 48 px. Sin recortes. ●
+03 Composición Centrada. Eje x e y verificados. Márgenes 12% por lado. ●
+04 Producto Protagonista absoluto. Sin props, sin acompañamiento, sin escenografía. ●
+05 Estética Editorial contemporánea. Sin filtros vintage, sin estilizaciones de tendencia. ●
+06 Color Solo el producto aporta color. El resto de la imagen permanece neutro absoluto. ●
+07 Render Hiperrealista. Material legible, sin CGI evidente, sin reflejos exagerados. ●
+AP R O BA D O P O R
+_______________________
+ART DIRECTION
+FE C H A
+_______________________
+YYYY · MM · DD
+VE R SI Ó N I M A G E N
+_______________________
+REF. SKU
+A LTA P I N T. A R 06 · CHECKLIST QA
+CONTROL DE SALIDA 016
+A LTA P I N T. A R C O L O F Ó N
+02 · SISTE M A VIS U AL
+El sistema vive en
+el cumplimiento
+absoluto.
+Este documento define la totalidad del lenguaje visual de producto de
+altapint.ar. Cada imagen producida bajo esta marca debe responder a
+las seis secciones aquí contenidas: principios, ángulos, detalle,
+sombras, composición y QA. Lo que no pasa el checklist, no se
+publica.
+D I R E C C I Ó N D E A RTE
+altapint.ar · Estudio interno
+T IP O G R AF ÍA
+Helvetica Neue · Helvetica
+E D I C I Ó N
+02 · v 1.0 · Mayo 2026
+P R Ó XI M O D O C U M E N TO
+03 · Catálogo editorial
+B U E N O S AI R ES · A R G E N T I N A ● A LTA PI N T. A R / 02 / 016 U S O I N TE R N O · N O D IST R IB U I R
