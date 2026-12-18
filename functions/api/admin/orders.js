@@ -1,4 +1,4 @@
-import { catalogGate,json,readSmallJson } from '../../../server/commerce/http.js'
+import { catalogGate,json,logError,readSmallJson } from '../../../server/commerce/http.js'
 import { prepareProviderCheckout, providerOrigin, reconcileStaleOrders } from '../../../server/commerce/mercadopago.js'
 import { adminIdentity } from '../../../server/commerce/access.js'
 import { validOrderId,validateOperation,listOrders,orderDetail,applyOperation,reconcileOrder,recoverCheckout } from '../../../server/commerce/operations.js'
@@ -21,7 +21,7 @@ export async function onRequest(context) {
     try {
       await prepareProviderCheckout(env)
       return json({ ...checks, credentials_verified:true })
-    } catch { return json({ ...checks, credentials_verified:false },503) }
+    } catch (error) { logError('admin.verify', error); return json({ ...checks, credentials_verified:false },503) }
   }
   const blocked = catalogGate(context)
   if (blocked) return blocked
@@ -39,9 +39,9 @@ export async function onRequest(context) {
     if ((id !== null && !validOrderId(id)) || !/^(0|[1-9]\d{0,4})$/.test(offset) || Number(offset)>10000 || (filter && !['reserved','pending','paid','canceled','review'].includes(filter))) return json({error:'invalid_request'},400)
     try {
       if (id) { const detail=await orderDetail(db,id); return detail ? json(detail) : json({error:'not_found'},404) }
-      if (!filter && offset === '0') { try { await reconcileStaleOrders(db, env) } catch {} }
+      if (!filter && offset === '0') { try { await reconcileStaleOrders(db, env) } catch (error) { logError('admin.sweep', error) } }
       return json(await listOrders(db,{filter,offset:Number(offset)}))
-    } catch { return json({error:'operations_unavailable'},503) }
+    } catch (error) { logError('admin.orders.read', error); return json({error:'operations_unavailable'},503) }
   }
   let body
   try { body = await readSmallJson(request) } catch { return json({error:'invalid_request'},400) }
@@ -54,5 +54,5 @@ export async function onRequest(context) {
     }
     const changed = await applyOperation(db,body,actor.subject)
     return changed ? json(await orderDetail(db,body.id)) : json({error:'order_conflict'},409)
-  } catch { return json({error:'operations_unavailable'},503) }
+  } catch (error) { logError('admin.orders.write', error); return json({error:'operations_unavailable'},503) }
 }

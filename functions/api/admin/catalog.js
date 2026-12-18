@@ -1,4 +1,4 @@
-import { catalogGate, json, readSmallJson } from '../../../server/commerce/http.js'
+import { catalogGate, json, logError, readSmallJson } from '../../../server/commerce/http.js'
 import { adminIdentity } from '../../../server/commerce/access.js'
 import { listCatalog, validateCatalogEdit, editCatalog } from '../../../server/commerce/catalog.js'
 
@@ -13,7 +13,7 @@ export async function onRequest(context) {
   if (!admin) return json({ error: 'forbidden' }, 403)
   if (request.method === 'GET') {
     try { return json({ products: await listCatalog(env.COMMERCE_DB, true) }) }
-    catch { return json({ error: 'catalog_unavailable' }, 503) }
+    catch (error) { logError('admin.catalog.list', error); return json({ error: 'catalog_unavailable' }, 503) }
   }
   let edit
   try { edit = await readSmallJson(request) } catch { return json({ error: 'invalid_request' }, 400) }
@@ -21,5 +21,5 @@ export async function onRequest(context) {
   try {
     const row = await editCatalog(env.COMMERCE_DB, edit, admin.subject)
     return row ? json({ product: row }) : json({ error: 'catalog_conflict' }, 409)
-  } catch { return json({ error: 'catalog_unavailable' }, 503) }
+  } catch (error) { logError('admin.catalog.edit', error); return json({ error: 'catalog_unavailable' }, 503) }
 }

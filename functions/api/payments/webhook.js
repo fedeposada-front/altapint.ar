@@ -1,4 +1,4 @@
-import { catalogGate,json } from '../../../server/commerce/http.js'
+import { catalogGate,json,logError } from '../../../server/commerce/http.js'
 import { providerOrigin } from '../../../server/commerce/mercadopago.js'
 import { reconcilePaymentSignal } from '../../../server/commerce/operations.js'
 import { signedOrderId,recordPaymentSignal } from '../../../server/commerce/webhook.js'
@@ -21,5 +21,5 @@ export async function onRequest(context) {
       await reconcilePaymentSignal(env.COMMERCE_DB, env, recorded.order_id, id, recorded.signal_token)
     }
     return json({received:true})
-  } catch { return json({error:'webhook_unavailable'},503) }
+  } catch (error) { logError('webhook', error); return json({error:'webhook_unavailable'},503) }
 }
