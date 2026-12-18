@@ -111,7 +111,7 @@ function App() {
         {featured?.assets.lifestyle[0] && <figure className="ap-hero-figure">
           <div className="ap-hero-media">
             <img src={featured.assets.lifestyle[0]} alt={featured.title + ' en una escena de Buenos Aires'} fetchPriority="high" decoding="async" />
-            <img src={featured.assets.lifestyle[1]} alt={featured.title + ' — segundo retrato editorial'} decoding="async" />
+            <img src={featured.assets.lifestyle[1]} alt={featured.title + ' — segundo retrato editorial'} loading="lazy" decoding="async" />
           </div>
           <figcaption><button type="button" className="ap-text-link" onClick={e=>viewDetail(featured,e)}>{featured.title} <ArrowUpRight aria-hidden="true" size={14} /></button></figcaption>
         </figure>}
