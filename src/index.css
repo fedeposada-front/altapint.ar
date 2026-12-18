@@ -100,6 +100,7 @@ button:disabled { cursor: not-allowed; }
 .ap-specifications ul { list-style: disc; padding-inline-start: 1.2rem; font-size: .9rem; line-height: 1.65; }
 .ap-contact { border-top: 1px solid #393939; }
 .ap-contact .ap-section-top { align-items: end; }
+.ap-legal-link { font-size: .75rem; text-decoration: underline; text-underline-offset: .25em; }
 .ap-footer { padding-block: 2rem; color: var(--ap-muted); font-size: .85rem; }
 .ap-cart-wrap { background: var(--ap-paper); scroll-margin-top: 1rem; }
 .ap-cart { padding-block: clamp(2rem, 5vw, 4rem); border-bottom: 1px solid var(--ap-line); }

@@ -1,3 +1,4 @@
+import { CreditCard, Lock, Search, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { editorialPreview } from './useCommercialCatalog.js'
 
@@ -110,7 +111,7 @@ export function CheckoutForm({ items, subtotal, onRequote }) {
       <label className="block">Domicilio completo<input className="ap-field" name="address" autoComplete="street-address" maxLength={250} required /></label>
     </>}
     {option && !editorialPreview && <p>Total con entrega: {money(subtotal + option.fee_minor)}</p>}
-    <button className="ap-button ap-button-primary" disabled={busy || !option}>{editorialPreview ? "Simular confirmación" : "Confirmar pedido de prueba"}</button>
+    <button className="ap-button ap-button-primary" disabled={busy || !option}>{editorialPreview ? "Simular confirmación" : <><Lock aria-hidden="true" size={16} /> Confirmar pedido de prueba</>}</button>
     {editorialPreview && complete && <p role="status">Demostración finalizada. No se creó un pedido ni se inició un pago.</p>}
     {attempt && <a className="ap-text-link block" href="/pedido">Consultar el pedido</a>}
     {error && <p role="alert">{error}{error === stockChangedMessage && <> <button type="button" className="ap-text-link" onClick={() => {
@@ -152,7 +153,7 @@ export default function OrderTracking() {
     <h1 className="text-2xl">Seguí tu pedido</h1>
     <form className="space-y-3" onSubmit={event => { event.preventDefault(); void lookup(code.trim()) }}>
       <label className="block">Código privado de seguimiento<input className="ap-field" autoComplete="off" spellCheck={false} value={code} onChange={event => { setOrder(null); setCode(event.target.value) }} maxLength={64} disabled={busy} required /></label>
-      <button className="ap-button" disabled={busy || !validCode(code)}>Consultar estado</button>
+      <button className="ap-button" disabled={busy || !validCode(code)}><Search aria-hidden="true" size={16} /> Consultar estado</button>
     </form>
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Consultando pedido…</p>}
@@ -172,7 +173,7 @@ export default function OrderTracking() {
           </li>)}
         </ul>
       </details>}
-      {order.checkout_url && <a className="ap-button ap-button-primary" href={order.checkout_url} referrerPolicy="no-referrer">Continuar a Mercado Pago</a>}
+      {order.checkout_url && <a className="ap-button ap-button-primary" href={order.checkout_url} referrerPolicy="no-referrer"><CreditCard aria-hidden="true" size={16} /> Continuar a Mercado Pago</a>}
       {order.return_state === 'open' && <p>Solicitud de devolución recibida.</p>}
       {order.return_state === 'closed' && <p>Solicitud de devolución cerrada.</p>}
       {['paid', 'canceled'].includes(order.payment_state) && readAttempt()?.tracking_token === code &&
@@ -183,7 +184,7 @@ export default function OrderTracking() {
           }
         }}>Volver a comprar</button>}
       {order.payment_state === 'paid' && order.return_state === 'none' &&
-        <button className="ap-button" type="button" onClick={() => { if (window.confirm('¿Querés solicitar la devolución de este pedido?')) void lookup(code, 'POST') }}>Solicitar devolución</button>}
+        <button className="ap-button" type="button" onClick={() => { if (window.confirm('¿Querés solicitar la devolución de este pedido?')) void lookup(code, 'POST') }}><Undo2 aria-hidden="true" size={16} /> Solicitar devolución</button>}
     </section>}
   </main>
 }
