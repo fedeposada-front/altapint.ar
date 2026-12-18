@@ -71,7 +71,7 @@ function App() {
     <a className="ap-skip" href="#catalogo">Saltar al catálogo</a>
     <header className="ap-header">
       <div className="ap-shell ap-header-inner">
-        <a className="ap-brand" href="#inicio" aria-label="altapint.ar — inicio">altapint.ar</a>
+        <a className="ap-brand" href="#inicio" aria-label="altapint.ar — inicio"><img src="/logo.png" alt="altapint.ar" width="900" height="172" /></a>
         <nav aria-label="Navegación principal" className="ap-nav">
           <a href="#catalogo">Colección</a><a href="#marca" className="ap-nav-story">Identidad</a>
           {commercialEnabled && <button className="ap-text-link" type="button" aria-expanded={cartOpen} onClick={toggleCart}>Carrito ({cart.count})</button>}
@@ -116,7 +116,7 @@ function App() {
       <section className="ap-story ap-contact"><div className="ap-shell ap-section-top"><div><p className="ap-eyebrow">Hablemos</p><h2 className="ap-display">Encontrá tu marco.</h2></div><a className="ap-button ap-button-inverse" href={contact} target="_blank" rel="noreferrer">Consultar por WhatsApp <ArrowUpRight aria-hidden="true" size={14} className="inline-block" /></a></div></section>
       <Legal />
     </main>
-    <footer className="ap-shell ap-footer"><a className="ap-brand" href="#inicio">altapint.ar</a><span>Marcos distintos. · Buenos Aires, Argentina.</span><a className="ap-text-link" href="#legal">Información legal</a><a className="ap-text-link" href="#inicio">Volver arriba <ArrowUp aria-hidden="true" size={14} /></a></footer>
+    <footer className="ap-shell ap-footer"><a className="ap-brand" href="#inicio" aria-label="altapint.ar — volver arriba"><img src="/logo.png" alt="altapint.ar" width="900" height="172" /></a><span>Marcos distintos. · Buenos Aires, Argentina.</span><a className="ap-text-link" href="#legal">Información legal</a><a className="ap-text-link" href="#inicio">Volver arriba <ArrowUp aria-hidden="true" size={14} /></a></footer>
   </div>
 }
 export default App
