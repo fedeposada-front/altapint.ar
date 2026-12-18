@@ -7,7 +7,9 @@ export async function schemaStatus(db) {
   try {
     const result = await db.prepare("SELECT name FROM pragma_table_info('commerce_orders')").all()
     const columns = new Set(result.results.map(row => row.name))
-    return { checkout_0005: columns.has('checkout_started_at'), confirmation_email_0006: columns.has('confirmation_email_at') }
+    const found = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'catalog_content'").all()
+    const tables = new Set(found.results.map(row => row.name))
+    return { checkout_0005: columns.has('checkout_started_at'), confirmation_email_0006: columns.has('confirmation_email_at'), catalog_content_0007: tables.has('catalog_content') }
   } catch { return null }
 }
 export const validOrderId = id => typeof id === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)

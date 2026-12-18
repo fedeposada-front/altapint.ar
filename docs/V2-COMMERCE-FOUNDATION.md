@@ -152,6 +152,8 @@ Relevamiento de `server/`, `functions/`, `migrations/`, CI, scripts y producció
 - `PUT /api/admin/catalog/content` con `{ sku, revision, name, variant, category, description, specs, sort_order, visible }` (todos obligatorios, sin campos extra) → `{ product: { sku, revision, content } }` con la revisión nueva. `revision` es la que devolvió el GET (0 crea la fila). Errores: 400 `invalid_request`, 404 `unknown_sku`, 409 `content_conflict` (alguien editó antes: recargar), 403 `forbidden`, 503 `catalog_unavailable`.
 - `GET /api/catalog` (público): cada producto suma `content`: `null` (sin fila: usar `products.js`), `{ visible: false }` (ocultar), o `{ visible: true, name, variant, category, description, specs, sort_order }`. El título que muestra la tienda es `name — variant` (o `name` si no hay variante).
 
+**Estado de la etapa 1 (2026-12-18):** implementada en PR (migración `0007_catalog_content.sql` con los 11 productos actuales cargados, `server/commerce/content.js`, `functions/api/admin/catalog/content.js`, `/api/catalog` y `quoteCart` leen la tabla). **Producción necesita aplicar `0007` ANTES de fusionar el PR** (aditiva; con bookmark de Time Travel previo); sin la tabla, la cotización del carrito fallaría. Pendiente de Federico: ese OK. UX/UI integra la pantalla del panel y la lectura de la tienda con el contrato de arriba.
+
 **Limpieza de `nebula-rubi`:** el modelo ya no existe; en producción la fila de `catalog_skus` tiene stock sin definir, venta apagada y **0 pedidos asociados** (consulta de solo lectura). Se puede borrar con un `DELETE` único; es un cambio en producción y espera el OK de Federico.
 
 ### Etapa 2 (fotos en Cloudflare R2): evaluación, sin provisionar nada

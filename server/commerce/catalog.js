@@ -1,6 +1,7 @@
 // The D1 catalog is the sole authority for prices and inventory after cutover.
 const columns = 'sku, currency, price_minor, stock_on_hand, stock_reserved, sales_enabled, revision, updated_at'
 const select = 'SELECT ' + columns + ' FROM catalog_skus ORDER BY sku'
+const publicSelect = 'SELECT s.sku, s.currency, s.price_minor, s.stock_on_hand, s.stock_reserved, c.name, c.variant, c.category, c.description, c.specs, c.sort_order, c.visible, c.revision AS content_revision FROM catalog_skus s LEFT JOIN catalog_content c ON c.sku = s.sku ORDER BY s.sku'
 
 export function validateCatalogEdit(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
@@ -14,14 +15,16 @@ export function validateCatalogEdit(value) {
     && Number.isSafeInteger(value.revision) && value.revision >= 0 && value.revision < 9007199254740990
 }
 
+import { publicContent } from './content.js'
+
 export function publicSku(row) {
   const stockStatus = row.stock_on_hand === null ? 'unknown'
     : row.stock_on_hand - row.stock_reserved > 0 ? 'available' : row.stock_reserved > 0 ? 'reserved' : 'out_of_stock'
-  return { sku: row.sku, currency: row.currency, price_minor: row.price_minor, stock_status: stockStatus }
+  return { sku: row.sku, currency: row.currency, price_minor: row.price_minor, stock_status: stockStatus, content: publicContent(row) }
 }
 
 export async function listCatalog(db, admin = false) {
-  const result = await db.prepare(select).all()
+  const result = await db.prepare(admin ? select : publicSelect).all()
   if (!result.success || !Array.isArray(result.results)) throw new Error('Catalog query failed')
   return admin ? result.results : result.results.map(publicSku)
 }

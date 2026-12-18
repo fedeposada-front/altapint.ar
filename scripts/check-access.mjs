@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { onRequest as adminOrders } from '../functions/api/admin/orders.js'
+import { onRequest as adminContent } from '../functions/api/admin/catalog/content.js'
 import { sandboxOrigin } from '../server/commerce/mercadopago.js'
 import { hash } from '../server/commerce/orders.js'
 import { adminIdentity } from '../server/commerce/access.js'
@@ -96,4 +97,12 @@ assert.deepEqual(await (await diagnostic(signed, {
   reconcile_enabled: false, schema: null, credentials_verified: true
 })
 assert.equal(identityCalls, 1)
+// Content endpoint: same gate as the catalog panel (identity, origin for writes, strict body).
+const contentCall = (method, token, headers = {}, body) => adminContent({ env: { ...diagnosticsEnv, COMMERCE_DB: {} }, request: new Request(sandboxOrigin + '/api/admin/catalog/content', {
+  method, headers: { ...(token ? { 'cf-access-jwt-assertion': token } : {}), 'content-type': 'application/json', ...headers }, body: body ? JSON.stringify(body) : undefined }) })
+assert.equal((await contentCall('GET')).status, 403)
+assert.equal((await contentCall('PUT', signed, { origin: sandboxOrigin }, {})).status, 400)
+assert.equal((await contentCall('PUT', signed, { origin: 'https://other.invalid' }, {})).status, 403)
+assert.equal((await contentCall('PUT', undefined, { origin: sandboxOrigin }, {})).status, 403)
+assert.equal((await contentCall('POST', signed)).status, 405)
 console.log('Access local: JWT válido aceptado, token ausente, firma alterada y claims ajenos rechazados.')

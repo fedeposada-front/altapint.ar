@@ -10,10 +10,11 @@ const { onRequest: quote } = await load('functions/api/cart/quote.js')
 const { onRequest: webhook } = await load('functions/api/payments/webhook.js')
 const { signedOrderId } = await load('server/commerce/webhook.js')
 const { sandboxOrigin, liveOrigin, hasProviderCredentials } = await load('server/commerce/mercadopago.js')
-const { hash } = await load('server/commerce/orders.js')
+const { hash, quoteCart } = await load('server/commerce/orders.js')
 const { onRequest: adminOrders } = await load('functions/api/admin/orders.js')
 const { recoverCheckout, reconcileOrder, schemaStatus } = await load('server/commerce/operations.js')
-const { validateCatalogEdit, editCatalog } = await load('server/commerce/catalog.js')
+const { validateCatalogEdit, editCatalog, listCatalog } = await load('server/commerce/catalog.js')
+const { validateContentEdit, saveContent, listContent } = await load('server/commerce/content.js')
 const sql = new DatabaseSync(':memory:')
 for (const migration of (await readdir('migrations')).sort()) sql.exec(await readFile('migrations/' + migration,'utf8'))
 const db = {
@@ -39,7 +40,7 @@ const db = {
     }
   }
 }
-assert.deepEqual(await schemaStatus(db), { checkout_0005: true, confirmation_email_0006: true })
+assert.deepEqual(await schemaStatus(db), { checkout_0005: true, confirmation_email_0006: true, catalog_content_0007: true })
 assert.equal(await schemaStatus({}), null)
 const origin = sandboxOrigin
 const testToken = 'APP_USR-fixture'
@@ -333,6 +334,31 @@ assert.equal(await editCatalog(db,{ sku:other, price_minor:3779000, stock_on_han
 const disabled = await editCatalog(db,{ sku:other, price_minor:3779000, stock_on_hand:null, sales_enabled:0, revision:enabled.revision },'fixture-admin')
 assert.equal(disabled.stock_on_hand,null)
 assert.equal(disabled.sales_enabled,0)
+// Editable content: strict validation, own revision, hidden products reveal nothing and cannot be bought.
+const content = { sku:other, revision:1, name:'Bulevar', variant:'Lima', category:'armazones', description:'Texto\n\nMás', specs:['Uno'], sort_order:20, visible:true }
+assert.equal(validateContentEdit(content),true)
+for (const bad of [{ ...content, name:'<b>x</b>' }, { ...content, name:'' }, { ...content, category:'otra' }, { ...content, extra:1 },
+  { ...content, specs:Array(31).fill('x') }, { ...content, specs:['con\ttab'] }, { ...content, description:'a\rb' }, { ...content, visible:1 },
+  { ...content, sort_order:10000 }, { ...content, revision:-1 }, { ...content, variant:'x'.repeat(61) }]) assert.equal(validateContentEdit(bad),false)
+const seeded = (await listContent(db)).find(row => row.sku === other)
+assert.equal(seeded.revision,1)
+assert.equal(seeded.content.name,'Bulevar')
+assert.equal((await listContent(db)).find(row => row.sku === 'nebula-rubi').content,null)
+assert.equal((await quoteCart(db,[{ sku:other, quantity:1 }])).lines[0].title,'Bulevar — Lima')
+const renamed = await saveContent(db,{ ...content, name:'Bulevar Uno' },'fixture-admin')
+assert.equal(renamed.revision,2)
+assert.equal((await quoteCart(db,[{ sku:other, quantity:1 }])).lines[0].title,'Bulevar Uno — Lima')
+await assert.rejects(saveContent(db,{ ...content, name:'Otro' },'fixture-admin'),{ message:'content_conflict' })
+await assert.rejects(saveContent(db,{ ...content, sku:'no-existe' },'fixture-admin'),{ message:'unknown_sku' })
+assert.equal((await saveContent(db,{ ...content, sku:'nebula-rubi', revision:0, name:'Nebula' },'fixture-admin')).revision,1)
+await assert.rejects(saveContent(db,{ ...content, sku:'nebula-rubi', revision:0, name:'Nebula' },'fixture-admin'),{ message:'content_conflict' })
+const visibleOne = (await listCatalog(db)).find(row => row.sku === other)
+assert.equal(visibleOne.content.name,'Bulevar Uno')
+assert.deepEqual(visibleOne.content.specs,['Uno'])
+await saveContent(db,{ ...content, revision:renamed.revision, visible:false },'fixture-admin')
+assert.deepEqual((await listCatalog(db)).find(row => row.sku === other).content,{ visible:false })
+assert.equal((await quoteCart(db,[{ sku:other, quantity:1 }])).lines[0].status,'unavailable')
+assert.equal((await quoteCart(db,[{ sku:other, quantity:1 }])).reservable,false)
 // Mode isolation: test only on the Preview alias, live only on altapint.ar with its own fingerprint.
 const liveEnv = { ...env, COMMERCE_MODE:'live', COMMERCE_ORIGIN:liveOrigin, MP_TEST_ACCESS_TOKEN_SHA256:undefined, MP_ACCESS_TOKEN_SHA256: await hash(testToken) }
 const options = (current, at) => checkout({ request:new Request(at + '/api/checkout'), env:current })
