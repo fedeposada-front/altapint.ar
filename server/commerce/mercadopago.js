@@ -18,6 +18,9 @@ const providerId = /^ORD[A-Z0-9]{5,80}$/i
 // (Rapipago/Pago Fácil) get 3 days, the minimum Mercado Pago recommends. The stock hold ends
 // only when the provider's GET confirms the order is expired or canceled.
 const offlinePaymentDue = 'P3D'
+// Backstop: an order still unpaid after the offline due date (3 days) plus a day is abandoned.
+// A payment arriving later is refunded by Mercado Pago, and a late approval is flagged for review.
+const abandonedAfterMs = 4 * 24 * 60 * 60 * 1000
 
 export function decimalAmount(minor) {
   if (!Number.isSafeInteger(minor) || minor < 0) throw new Error('invalid_amount')
@@ -130,6 +133,9 @@ export function verifiedTransition(remote, local, sellerId) {
     return local.inventory_state === 'held' ? ['canceled','released']
       : local.inventory_state === 'released' ? ['canceled','released'] : ['review','consumed']
   }
+  const startedAt = Date.parse(String(local.checkout_started_at).replace(' ', 'T') + 'Z')
+  if (['created', 'action_required'].includes(remote.status) && amountMinor(remote.total_paid_amount) === 0 &&
+      local.inventory_state === 'held' && startedAt < Date.now() - abandonedAfterMs) return ['canceled','released']
   if (['refunded','processed','failed','charged_back','chargeback'].includes(remote.status)) return ['review',local.inventory_state]
   return null
 }
