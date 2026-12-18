@@ -144,3 +144,9 @@ button:disabled { cursor: not-allowed; }
 .ap-legal { padding-block: 4rem; max-width: 46rem; }
 .ap-legal h3 { margin-top: 2rem; font-weight: 600; }
 .ap-legal p { margin-top: .5rem; line-height: 1.6; }
+
+.ap-status { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem; border: 1px solid var(--ap-line); border-radius: var(--ap-radius); }
+.ap-status > svg { flex-shrink: 0; }
+.ap-status-title { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+.ap-status-paid { background: var(--ap-ink); color: var(--ap-paper); border-color: var(--ap-ink); }
+.ap-code { display: grid; gap: .35rem; padding: 1rem; background: var(--ap-paper); border: 1px solid var(--ap-line); border-radius: var(--ap-radius); }

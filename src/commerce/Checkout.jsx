@@ -1,5 +1,7 @@
-import { CreditCard, Lock, Search, Undo2 } from 'lucide-react'
+import { CheckCircle2, Check, Clock, Copy, CreditCard, Lock, MessageCircle, Package, Search, Truck, Undo2, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { contactEmail } from '../Legal.jsx'
+import { whatsapp } from '../storefront/Product.jsx'
 import { editorialPreview } from './useCommercialCatalog.js'
 
 const attemptKey = 'altapint-checkout-attempt'
@@ -126,6 +128,17 @@ const payment = {
   pending: 'Pago pendiente.', paid: 'Pago confirmado.',
   canceled: 'Pago cancelado o vencido.', review: 'El pago requiere revisión.'
 }
+const statusTitle = {
+  reserved: 'Estamos verificando tu pago', pending: 'Esperando tu pago', paid: '¡Gracias! Tu pago está confirmado.',
+  canceled: 'El pago no se completó', review: 'Estamos revisando tu pago'
+}
+const statusText = {
+  reserved: 'Esta pantalla se actualiza sola. No hace falta que hagas nada.',
+  pending: 'Si pagás en efectivo (Rapipago o Pago Fácil), tenés 3 días con el código de pago. Esta pantalla se actualiza sola cuando lo recibimos.',
+  paid: 'Ya reservamos tu pedido y lo estamos preparando. Te escribimos con las novedades del envío.',
+  canceled: 'No se hizo ningún cobro. Podés volver a la tienda e intentar de nuevo.',
+  review: 'Mercado Pago está validando el pago. Te escribimos apenas tengamos novedades.'
+}
 const fulfillment = { unfulfilled: 'Sin preparar', processing: 'En preparación', fulfilled: 'Entregado o despachado', canceled: 'Cancelado' }
 
 export default function OrderTracking() {
@@ -133,36 +146,54 @@ export default function OrderTracking() {
   const [order, setOrder] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  async function lookup(token, method = 'GET') {
-    setBusy(true)
-    setOrder(null)
-    setError('')
+  const [copied, setCopied] = useState(false)
+  async function lookup(token, method = 'GET', silent = false) {
+    if (!silent) { setBusy(true); setOrder(null); setError('') }
     try {
       const result = await checkoutRequest({ method, token })
       setOrder(result)
     } catch (failure) {
-      setError(failure.message === 'not_found' ? 'No encontramos un pedido para ese código.' : 'El seguimiento no está disponible por el momento.')
-    } finally { setBusy(false) }
+      if (!silent) setError(failure.message === 'not_found' ? 'No encontramos un pedido para ese código.' : 'El seguimiento no está disponible por el momento.')
+    } finally { if (!silent) setBusy(false) }
   }
   useEffect(() => {
     const token = readAttempt()?.tracking_token
     if (token) void lookup(token)
   }, [])
+  const waiting = ['reserved', 'pending'].includes(order?.payment_state)
+  useEffect(() => {
+    if (!waiting || !validCode(code)) return
+    const timer = setInterval(() => void lookup(code, 'GET', true), 5000)
+    return () => clearInterval(timer)
+  }, [waiting, code])
+  const copyCode = () => navigator.clipboard?.writeText(code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })
   return <main className="ap-shell max-w-xl space-y-5 py-10">
-    <a href="/" className="ap-text-link">Volver a la tienda</a>
-    <h1 className="text-2xl">Seguí tu pedido</h1>
-    <form className="space-y-3" onSubmit={event => { event.preventDefault(); void lookup(code.trim()) }}>
+    <a href="/" className="ap-brand" aria-label="altapint.ar — volver a la tienda"><img src="/logo.png" alt="altapint.ar" width="900" height="172" /></a>
+    <h1 className="text-2xl">{order?.payment_state === 'paid' ? 'Tu pedido' : 'Seguí tu pedido'}</h1>
+    {!order && <form className="space-y-3" onSubmit={event => { event.preventDefault(); void lookup(code.trim()) }}>
       <label className="block">Código privado de seguimiento<input className="ap-field" autoComplete="off" spellCheck={false} value={code} onChange={event => { setOrder(null); setCode(event.target.value) }} maxLength={64} disabled={busy} required /></label>
       <button className="ap-button" disabled={busy || !validCode(code)}><Search aria-hidden="true" size={16} /> Consultar estado</button>
-    </form>
+    </form>}
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Consultando pedido…</p>}
     {order && <section className="space-y-3" aria-label="Estado del pedido" aria-live="polite">
-      <p>Guardá el código privado para consultar el pedido desde otro dispositivo.</p>
-      <p>{payment[order.payment_state]}</p>
-      <p>Entrega: {fulfillment[order.fulfillment_state]}</p>
+      <div className={'ap-status ap-status-' + order.payment_state}>
+        {order.payment_state === 'paid' ? <CheckCircle2 aria-hidden="true" size={32} /> : ['canceled', 'review'].includes(order.payment_state) ? <XCircle aria-hidden="true" size={32} /> : <Clock aria-hidden="true" size={32} />}
+        <div>
+          <p className="ap-status-title">{statusTitle[order.payment_state]}</p>
+          <p>{statusText[order.payment_state]}</p>
+        </div>
+      </div>
+      {order.payment_state === 'paid' && <p className="flex items-center gap-2">{order.fulfillment_state === 'fulfilled' ? <Truck aria-hidden="true" size={18} /> : <Package aria-hidden="true" size={18} />}{fulfillment[order.fulfillment_state]}</p>}
+      <div className="ap-code">
+        <p className="ap-eyebrow">Tu código de seguimiento</p>
+        <p className="break-all text-sm">{code}</p>
+        <button type="button" className="ap-text-link" onClick={copyCode}>{copied ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />} {copied ? 'Copiado' : 'Copiar código'}</button>
+        <p className="ap-muted text-sm">Guardalo para ver tu pedido desde otro dispositivo.</p>
+      </div>
       {order.tracking_code && <p className="break-words">{order.carrier}: {order.tracking_code}</p>}
       <p>Total: {money(order.total_minor)}</p>
+      <p className="flex flex-wrap items-center gap-4"><a className="ap-text-link" href={whatsapp('Hola, consulto por mi pedido. Código: ' + code.slice(0, 8))} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true" size={16} /> WhatsApp</a><a className="ap-text-link" href={'mailto:' + contactEmail}>{contactEmail}</a></p>
       {!!order.events?.length && <details>
         <summary>Actualizaciones del pedido</summary>
         <ul className="mt-2 space-y-1">
