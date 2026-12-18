@@ -18,7 +18,7 @@
   --ap-duration: 220ms;
   --ap-ease: cubic-bezier(.2,.65,.3,1);
 }
-html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+html { scrollbar-gutter: stable; scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
 body { margin: 0; background: var(--ap-paper); color: var(--ap-ink); font-family: var(--ap-font); }
 button:not(:disabled), summary { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
@@ -94,7 +94,9 @@ button:disabled { cursor: not-allowed; }
 .ap-price { white-space: nowrap; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .ap-product-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
 .ap-notice { margin-block: 1rem; border-left: 2px solid var(--ap-ink); padding: .75rem; background: var(--ap-media); }
-.ap-detail { padding-block: clamp(2rem,5vw,5rem); border-block: 1px solid var(--ap-line); margin-block: 1.25rem 2.5rem; scroll-margin-top: 1rem; }
+.ap-sheet-wrap { position: fixed; inset: 0; z-index: 30; display: flex; justify-content: center; align-items: flex-end; padding-top: 2rem; background: rgb(10 10 10 / .45); }
+.ap-detail { width: min(100%, var(--ap-max)); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-block: 0 clamp(2rem,5vw,4rem); background: var(--ap-paper); border-radius: var(--ap-radius) var(--ap-radius) 0 0; outline: none; }
+.ap-detail > .ap-section-top { position: sticky; top: 0; z-index: 2; padding-block: 1rem; background: var(--ap-paper); }
 .ap-detail-grid { margin-top: 1.5rem; display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); align-items: start; gap: clamp(1.5rem,4vw,4rem); }
 .ap-gallery { display: grid; gap: .75rem; }
 .ap-gallery-main img { aspect-ratio: 4 / 5; height: auto; object-position: center 35%; }
@@ -117,7 +119,7 @@ button:disabled { cursor: not-allowed; }
 .ap-legal-link { font-size: .75rem; min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: .25em; }
 .ap-footer .ap-text-link { min-width: 44px; justify-content: center; }
 .ap-footer { padding-block: 2rem; color: var(--ap-muted); font-size: .85rem; }
-.ap-cart-wrap { position: fixed; inset: 0; z-index: 30; display: flex; justify-content: flex-end; background: rgb(10 10 10 / .45); }
+.ap-cart-wrap { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: flex-end; background: rgb(10 10 10 / .45); }
 .ap-cart-panel { width: min(100%, 30rem); height: 100%; overflow-y: auto; background: var(--ap-paper); outline: none; }
 .ap-cart { padding-block: 1.5rem 2.5rem; }
 .ap-cart .ap-display { font-size: clamp(2rem, 4vw, 2.75rem); }
@@ -128,7 +130,7 @@ button:disabled { cursor: not-allowed; }
 .ap-checkout .ap-field { background: var(--ap-paper); margin-top: .3rem; }
 .ap-skip { position: absolute; z-index: 20; left: 1rem; top: 1rem; padding: .75rem; background: var(--ap-paper); transform: translateY(-200%); }
 .ap-skip:focus { transform: none; }
-@media (min-width: 900px) { .ap-detail-copy { position: sticky; top: 6rem; } }
+@media (min-width: 900px) { .ap-detail-copy { position: sticky; top: 5rem; } }
 @media (max-width: 1023px) { .ap-products { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 700px) {
   .ap-header-inner { gap: .35rem; min-height: 4rem; }
@@ -159,7 +161,13 @@ button:disabled { cursor: not-allowed; }
   .ap-cart-wrap.is-closing { animation: ap-fade-out .2s ease forwards; }
   .ap-cart-wrap.is-closing .ap-cart-panel { animation: ap-slide-out .2s ease-in forwards; }
   .ap-count { display: inline-block; animation: ap-bump .4s var(--ap-ease); }
-  .ap-detail, .ap-products { animation: ap-rise .45s var(--ap-ease) both; }
+  .ap-products { animation: ap-rise .45s var(--ap-ease) both; }
+  .ap-sheet-wrap { animation: ap-fade-in .22s ease both; }
+  .ap-detail { animation: ap-sheet-in .38s var(--ap-ease) both; }
+  .ap-sheet-wrap.is-closing { animation: ap-fade-out .2s ease forwards; }
+  .ap-sheet-wrap.is-closing .ap-detail { animation: ap-sheet-out .2s ease-in forwards; }
+  @keyframes ap-sheet-in { from { transform: translateY(2rem); opacity: .4; } to { transform: none; opacity: 1; } }
+  @keyframes ap-sheet-out { to { transform: translateY(2rem); opacity: 0; } }
   @keyframes ap-fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes ap-fade-out { to { opacity: 0; } }
   @keyframes ap-slide-in { from { transform: translateX(2.5rem); opacity: .4; } to { transform: none; opacity: 1; } }

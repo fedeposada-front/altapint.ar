@@ -36,7 +36,7 @@ export function ProductDetail({ product, onClose, onAdd, commercialEnabled, deta
     [product.assets.detailGrid, 'Detalles del armazón'],
     ...product.assets.lifestyle.map((url, index) => [url, 'Imagen editorial ' + (index + 1)])
   ].filter(([url]) => Boolean(url))
-  return <section ref={detailRef} tabIndex={-1} className="ap-detail ap-shell" aria-labelledby="product-detail-heading">
+  return <section ref={detailRef} tabIndex={-1} role="dialog" aria-modal="true" className="ap-detail ap-shell" aria-labelledby="product-detail-heading">
     <div className="ap-section-top"><p className="ap-eyebrow">Ficha de producto</p><button className="ap-button" type="button" onClick={onClose} aria-label="Cerrar detalle"><X aria-hidden="true" size={16} /></button></div>
     <div className="ap-detail-grid">
       <div className="ap-gallery">

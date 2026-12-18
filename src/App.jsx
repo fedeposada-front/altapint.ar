@@ -1,5 +1,5 @@
 import { ArrowDownRight, ArrowUp, ArrowUpRight, Gem, Grid2x2, MessageCircle, ShoppingBag } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { commercialEnabled, editorialPreview, useCommercialCatalog } from './commerce/useCommercialCatalog.js'
 import Cart, { useCart } from './commerce/Cart.jsx'
 import Legal from './Legal.jsx'
@@ -10,8 +10,6 @@ const TABS = [
   { label: 'Anteojos de sol', category: 'anteojos-de-sol' },
   { label: 'Armazones', category: 'armazones' },
 ]
-// Layout position, unaffected by entrance animations (transforms).
-const pageTop = element => { let top = 0; for (let e = element; e; e = e.offsetParent) top += e.offsetTop; return top }
 const behavior = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 const contact = whatsapp('Hola, quiero consultar por el catálogo de altapint.ar.')
 
@@ -20,13 +18,12 @@ function App() {
   const cart = useCart()
   const [cartOpen,setCartOpen] = useState(false)
   const [cartClosing,setCartClosing] = useState(false)
+  const [detailClosing,setDetailClosing] = useState(false)
   const [activeTab,setActiveTab] = useState('Todos')
   const [selectedSku,setSelectedSku] = useState(null)
   const [legalOpen,setLegalOpen] = useState(window.location.hash === '#legal')
   const detailRef = useRef(null)
   const detailTrigger = useRef(null)
-  const detailAnchor = useRef(0)
-  const restoreScroll = useRef(false)
   const cartRef = useRef(null)
   const cartTrigger = useRef(null)
   const selectedProduct = products.find(product => product.id === selectedSku) || null
@@ -36,24 +33,20 @@ function App() {
 
   function viewDetail(product, event) {
     detailTrigger.current = event?.currentTarget || document.activeElement
-    detailAnchor.current = pageTop(detailTrigger.current) - window.scrollY
-    if (selectedSku === product.id) {
-      detailRef.current?.focus({preventScroll:true})
-      detailRef.current?.scrollIntoView({behavior:behavior(),block:'start'})
-    } else setSelectedSku(product.id)
+    setSelectedSku(product.id)
   }
+  // The product sheet and the cart are layers over the page: the page behind never scrolls or moves.
   useEffect(() => {
-    if (selectedSku && detailRef.current) {
-      detailRef.current.focus({preventScroll:true})
-      detailRef.current.scrollIntoView({behavior:behavior(),block:'start'})
-    }
+    if (selectedSku) detailRef.current?.focus({preventScroll:true})
   },[selectedSku])
   useEffect(() => {
-    if (!cartOpen) return
-    cartRef.current?.focus({preventScroll:true})
+    if (cartOpen) cartRef.current?.focus({preventScroll:true})
+  },[cartOpen])
+  useEffect(() => {
+    if (!cartOpen && !selectedSku) return
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
-  },[cartOpen])
+  },[cartOpen,selectedSku])
   useEffect(() => {
     const sync = () => {
       const legal = window.location.hash === '#legal'
@@ -64,19 +57,13 @@ function App() {
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   },[])
-  // Closing removes the panel, so the grid shifts. Put the card the person pressed back where it was on screen.
   function closeDetail() {
-    restoreScroll.current = true
-    setSelectedSku(null)
+    if (detailClosing) return
+    const finish = () => { setSelectedSku(null); setDetailClosing(false); detailTrigger.current?.focus({preventScroll:true}) }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish()
+    setDetailClosing(true)
+    setTimeout(finish, 200)
   }
-  useLayoutEffect(() => {
-    if (selectedSku || !restoreScroll.current) return
-    restoreScroll.current = false
-    const trigger = detailTrigger.current
-    if (!trigger?.isConnected) return
-    window.scrollBy({ top: pageTop(trigger) - window.scrollY - detailAnchor.current, behavior: 'instant' })
-    trigger.focus({ preventScroll: true })
-  },[selectedSku])
   function showCart(event) {
     cartTrigger.current = event?.currentTarget || document.activeElement
     if (cartOpen) cartRef.current?.focus({preventScroll:true})
@@ -95,13 +82,13 @@ function App() {
       closeCart()
     } else showCart(event)
   }
-  function drawerKeys(event) {
-    if (event.key === 'Escape') { closeCart(); return }
+  function trapKeys(event, ref, close) {
+    if (event.key === 'Escape') { close(); return }
     if (event.key !== 'Tab') return
-    const items = [...cartRef.current.querySelectorAll('a[href],button:not(:disabled),input,select,summary,[tabindex="0"]')].filter(e => e.offsetParent)
+    const items = [...ref.current.querySelectorAll('a[href],button:not(:disabled),input,select,summary,[tabindex="0"]')].filter(e => e.offsetParent)
     if (!items.length) return
     const first = items[0], last = items[items.length - 1]
-    if (event.shiftKey && (document.activeElement === first || document.activeElement === cartRef.current)) { event.preventDefault(); last.focus() }
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { event.preventDefault(); last.focus() }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
   }
   function addProduct(product,event) { cart.add(product.id); showCart(event) }
@@ -118,7 +105,10 @@ function App() {
         </nav>
       </div>
     </header>
-    {commercialEnabled && cartOpen && <div className={'ap-cart-wrap' + (cartClosing ? ' is-closing' : '')} onClick={e => { if (e.target === e.currentTarget) closeCart() }}><div ref={cartRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Carrito" className="ap-cart-panel" onKeyDown={drawerKeys}><Cart cart={cart} products={products} onClose={closeCart} /></div></div>}
+    {selectedProduct && <div className={'ap-sheet-wrap' + (detailClosing ? ' is-closing' : '')} onClick={e => { if (e.target === e.currentTarget) closeDetail() }} onKeyDown={e => trapKeys(e, detailRef, closeDetail)}>
+      <ProductDetail key={selectedProduct.id} product={selectedProduct} detailRef={detailRef} commercialEnabled={commercialEnabled} onClose={closeDetail} onAdd={e=>addProduct(selectedProduct,e)} />
+    </div>}
+    {commercialEnabled && cartOpen && <div className={'ap-cart-wrap' + (cartClosing ? ' is-closing' : '')} onClick={e => { if (e.target === e.currentTarget) closeCart() }}><div ref={cartRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Carrito" className="ap-cart-panel" onKeyDown={e => trapKeys(e, cartRef, closeCart)}><Cart cart={cart} products={products} onClose={closeCart} /></div></div>}
     <main>
       {legalOpen ? <Legal /> : <>
       {editorialPreview && <p className="ap-preview-banner">Preview privada · Compras y pagos desactivados</p>}
@@ -143,7 +133,6 @@ function App() {
         {loading && <p role="status" className="ap-notice">Actualizando precios y disponibilidad…</p>}
         {unavailable && <p role="status" className="ap-notice">Algunos precios o datos no están disponibles. Consultanos por WhatsApp.</p>}
         <p className="ap-eyebrow ap-result-count" aria-live="polite">{filteredProducts.length} modelos</p>
-        {selectedProduct && <ProductDetail key={selectedProduct.id} product={selectedProduct} detailRef={detailRef} commercialEnabled={commercialEnabled} onClose={closeDetail} onAdd={e=>addProduct(selectedProduct,e)} />}
         <div className="ap-products" key={activeTab}>{filteredProducts.map(product => <ProductCard key={product.id} product={product} commercialEnabled={commercialEnabled} onDetail={e=>viewDetail(product,e)} onAdd={e=>addProduct(product,e)} />)}</div>
       </section>
 

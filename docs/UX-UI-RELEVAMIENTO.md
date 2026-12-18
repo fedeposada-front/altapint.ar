@@ -80,7 +80,9 @@ Cada lote: PR chico, CI verde, verificado en navegador a 1440/390. No se mezclan
 
 | **E. Fluidez y microinteracciones** (hecho, PR de lote E) | Cajón con entrada y salida, imágenes con fundido al cargar, aparición de la ficha y de la grilla al filtrar, tarjetas que aparecen al desplazarse (solo navegadores con línea de tiempo por scroll), contador del carrito que reacciona, botones con respuesta al presionar. Solo `opacity` y `transform`; todo se apaga con «reducir movimiento». | — | Bajo |
 
-Orden: A, B, C, D, E. Después de cada lote se actualiza esta tabla (marcar hecho) y se informa con HECHO / VERIFICADO / PENDIENTE.
+| **F. Ficha como capa** (hecho, PR de lote F) | La ficha se abre sobre la página (como el carrito) en vez de insertarse arriba de la grilla: la página de atrás no se mueve, no hay desplazamiento al abrir ni al cerrar, aunque el catálogo sea larguísimo. Reemplaza la restauración de posición del PR #27. | Observación de Federico | Bajo |
+
+Orden: A, B, C, D, E, F. Después de cada lote se actualiza esta tabla (marcar hecho) y se informa con HECHO / VERIFICADO / PENDIENTE.
 
 ## Coordinación con el carril de Code
 
