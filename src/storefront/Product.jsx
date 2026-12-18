@@ -1,6 +1,6 @@
 import { Eye, MessageCircle, ShoppingBag, X } from 'lucide-react'
 
-const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' })
+const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 2, minimumFractionDigits: 0 })
 export const formatPrice = price => price === null ? 'Precio a consultar' : currency.format(price)
 export const categoryLabel = category => category === 'anteojos-de-sol' ? 'Anteojos de sol' : 'Armazones'
 const whatsappNumber = '5491124562515'
