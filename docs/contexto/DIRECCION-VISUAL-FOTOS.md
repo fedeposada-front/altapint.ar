@@ -9,7 +9,7 @@ Etiquetas: **[Documentado]** está escrito en un documento de marca. **[Observad
 Orden de lectura para la herramienta:
 1. Este archivo completo.
 2. La referencia visual indicada en cada sección (rutas exactas dentro de `public/catalog/`). **Las referencias no son inspiración libre: se replican composición, escala, luz y márgenes, y solo cambia el armazón nuevo** (`creativo-variante-3.txt`).
-3. El brief del modelo (sección 8) y su `product.md`.
+3. El brief del modelo y los prompts de la sección 8.
 
 Reglas de trabajo [Documentado en `creativo-variante-3.txt` y `05_quality_control_system`]:
 - Una imagen por vez, una sola persona por foto, sin collages ni mosaicos. Esperar aprobación antes de la siguiente.
@@ -17,7 +17,7 @@ Reglas de trabajo [Documentado en `creativo-variante-3.txt` y `05_quality_contro
 - Nunca inventar materiales, medidas, UV ni especificaciones: si faltan, se piden.
 - Todas las imágenes salen sin texto superpuesto, sin logos, sin números y sin etiquetas.
 
-Entradas obligatorias que **no están en este documento y la herramienta nunca debe inventar**: fotos reales del armazón físico que se va a vender (lente incluido) y su ficha técnica. Cada modelo nuevo se arranca con el brief de la sección 8. Primero se decide si es **anteojo de sol** (lente con tono) o **armazón** (lente transparente), porque cambia las fotos de producto y las lifestyle (secciones 3.1 y 5.7).
+**Flujo base para un modelo nuevo: una sola foto de referencia del proveedor + su descripción pegada. Todo lo demás lo genera la herramienta, una vista por vez** (sección 8.3). No hace falta fotografiar el armazón. La referencia define forma, color, brillo, grosor y lente; la herramienta deduce las vistas que la foto no muestra y cada una se controla contra esa referencia (sección 7). Primero se decide si es **anteojo de sol** (lente con tono) o **armazón** (lente transparente), porque cambia las fotos de producto y las lifestyle (secciones 3.1 y 5.7). Lo que no se puede inventar son los **datos técnicos**: solo se publica lo que dice la descripción del proveedor y aplica al producto (sección 8.2).
 
 ## 1. Esencia de la marca (qué tiene que sentirse)
 
@@ -139,34 +139,32 @@ Lifestyle: ¿es la misma persona que en las referencias?, ¿mira fuera de cuadro
 Preguntas finales [Documentado]: ¿se siente argentino, humano y editorial?, ¿parece una marca real?, ¿parece IA genérica?
 Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del panel).
 
-## 8. Brief de un modelo nuevo (plantilla) y caso Nébula — Rubí
+## 8. Brief de un modelo nuevo (plantilla), caso Nébula — Rubí y prompts
 
 ### 8.1 Plantilla: qué hay que tener antes de generar
-1. **Tipo**: anteojo de sol (lente con tono) o armazón (lente transparente). Es lo primero y define la categoría en el panel (`anteojos-de-sol` o `armazones`).
-2. **Fotos reales del armazón físico**, de frente, perfil y tres cuartos, con el lente real puesto. La herramienta copia forma, color, brillo, grosor y lente; no los inventa.
-3. **Ficha técnica verificada** con el producto físico: material, lente, protección, medidas, peso, bisagra. No publicar datos sin verificar (`04-catalogo/CATALOGO-RECUPERADO-DESDE-GITHUB.md`).
-4. **Nombre y variante** (naming editorial: la variante describe sensación, no color literal) y la descripción emocional.
-5. **Shot list lifestyle**: cuatro fotos (Hombre 01, Mujer 01, Hombre 02, Mujer 02), cada una con locación, ropa, prop y gesto distintos (sección 5.6), aprobada antes de generar.
-6. **Salida**: 5 imágenes de producto y detalle, 4 lifestyle y, si se hacen, 2 videos, con los nombres de la sección 9.
+1. **Tipo**: anteojo de sol o armazón. Define la categoría en el panel (`anteojos-de-sol` o `armazones`).
+2. **Una foto de referencia** del proveedor, la más clara disponible (idealmente tres cuartos sobre fondo liso). No se sube al repo porque el repo es público: se guarda en el Drive de Federico y se carga directo en la herramienta.
+3. **Descripción del proveedor pegada tal cual**. Se separa qué datos se publican y cuáles no (8.2).
+4. **Nombre y variante** (la variante describe sensación, no color literal) y descripción emocional.
+5. **Shot list lifestyle** de cuatro fotos, cada una con locación, ropa, prop y gesto distintos (sección 5.6), aprobada antes de generar.
+6. **Salida**: 5 imágenes de producto y detalle y 4 lifestyle, con los nombres de la sección 9. Los videos son aparte.
 
 ### 8.2 Nébula — Rubí (`nebula-rubi`)
-**Qué pasó** [dicho por Federico, 2026-12-20]: las fotos publicadas eran de una versión de **anteojo de sol** (lente con tono). El producto que Federico tiene en stock es un **armazón con lente sin tono**. Por eso las nueve imágenes actuales (cinco de producto y cuatro lifestyle) no sirven y hay que generarlas de nuevo. Sus dos videos también.
+**Qué pasó** [dicho por Federico, 2026-12-20]: las fotos publicadas eran de una versión de **anteojo de sol**. El producto en stock es un **armazón con lente sin tono**. Hay que generar de nuevo las nueve imágenes (cinco de producto y cuatro lifestyle) y sus dos videos.
 
-**Armazón real** [Observado en la foto del proveedor, solo vista en tres cuartos; Federico la pasó el 2026-12-20]: rojo cereza translúcido y brillante, con **motas finas de brillantina apenas visibles** (no el brillo denso de las fotos publicadas), silueta ojo de gato oversize con las puntas superiores externas altas y afiladas, **aros grandes y profundos** (el lente inferior muy redondeado y alto), puente bajo y suave, patillas planas y anchas junto al frente que se afinan hacia la punta, con un pequeño bloque en la unión. **Lente transparente, sin tono.** Es la referencia de forma, color y lente.
+**Referencia** [Observado en la foto del proveedor, tres cuartos; Federico la pasó el 2026-12-20]: armazón ojo de gato oversize, rojo cereza translúcido y brillante, con **motas finas de brillantina apenas visibles**, puntas superiores externas altas y afiladas, **aros grandes y profundos** (el inferior muy redondeado y alto), puente bajo y suave, patillas planas y anchas junto al frente que se afinan hacia la punta, con un pequeño bloque en la unión. **Lente transparente, sin tono.**
 
-**Las fotos publicadas no son este armazón con otro lente**: comparadas lado a lado, el modelo publicado tiene lentes más chicos, brillantina densa y un rojo más oscuro. Se descartan también como referencia de forma. La referencia es la foto real del armazón en stock; no se publica en el repo (el repo es público y la imagen es del proveedor), se carga directo en la herramienta.
+**Las fotos publicadas no sirven como referencia de forma**: comparadas con el armazón real, tienen lentes más chicos, brillantina densa y un rojo más oscuro. Sí sirven como referencia de composición, luz y escala (secciones 3 a 5).
 
-**Entrada que falta**: con una sola vista no alcanza para generar frente, perfil y vista trasera sin que el armazón se deforme. Hacen falta fotos propias del armazón físico: frente, perfil, tres cuartos, vista trasera y un primer plano de la brillantina, sobre fondo claro y luz suave, con el lente transparente puesto.
+**Datos del proveedor.** El listado cubre el modelo del proveedor en varias combinaciones de color y lente (menciona «rojo-gris» y «gris-transparente», entre otras) y trae datos que valen para todo el modelo y otros que son solo de la versión de sol:
+- **Se pueden publicar** (dato del proveedor, sin verificar con el producto físico; conviene decir «medidas de referencia»): material del marco policarbonato; ancho frontal 148 mm; lente 71 × 59 mm; puente 16 mm; patilla 150 mm; peso 35 g.
+- **No se publican para este armazón**: «lentes HD», categoría de filtro 2, polarización, UV400 y «bloquea el 100 % de UVA y UVB», «fotocromático» y «antirreflejo» (son de las versiones de sol y nada dice que un lente transparente los tenga), y los adjetivos de marketing («lujo», «estrella»).
+- **El listado se contradice**: forma «square» y también ojo de gato; género «mujeres» y también «moderado (unisex)». Se usa ojo de gato y se deja el género sin afirmar.
+- El nombre de marca y el número de modelo del proveedor no se publican.
 
-**Datos del proveedor: qué se puede usar y qué no.** El listado que pasó Federico describe el **anteojo de sol** del mismo proveedor (negro, lente gris degradé), no este armazón. Usar solo como pista y verificar midiendo el producto físico:
-- Pista de medidas: ancho frontal 148 mm, lente 71 × 59 mm, puente 16 mm, patilla 150 mm, 35 g. El propio listado dice que se midieron a mano y son de referencia.
-- No aplica a un armazón sin tono: «lentes HD», categoría de filtro 2, polarización, protección UV400 y «bloquea el 100 % de UVA y UVB» (afirmación del proveedor sin verificar), «fotocromático» y los adjetivos de marketing («lujo», «estrella»).
-- Se contradice dentro del listado: forma «square» y «ojo de gato», género «mujeres» y «moderado (unisex)».
-- El nombre de marca y el modelo del proveedor no se publican.
+**Carácter** [`product.md`]: «profundo, como resina líquida con partículas suspendidas»; «nocturno, de vidriera prendida después de las siete, de galería en Palermo»; presencia, no delicadeza; funciona con básicos (denim negro, cuero usado, algodón crudo, remera blanca, maquillaje mínimo). La brillantina se enciende con luz lateral de tarde.
 
-**Carácter** [`product.md`]: «profundo, como resina líquida con partículas suspendidas»; «nocturno, de vidriera prendida después de las siete, de galería en Palermo»; presencia, no delicadeza; funciona con básicos (denim negro, cuero usado, algodón crudo, remera blanca, maquillaje mínimo). La brillantina se enciende con el sol o con luz lateral de tarde.
-
-**Alerta sobre los textos de `product.md`**: se escribieron para la versión de sol (y hablan de «microbrillantina encapsulada» y «luz que le pega al lente»; el armazón real tiene brillantina muy fina). «Lentes HD de policarbonato» y «protección solar UV400» **no deben publicarse** para un armazón sin tono salvo que la ficha del proveedor o el producto físico lo confirmen. La descripción emocional menciona el sol y el lente; revisarla. Al cargar Nébula en el panel: categoría **Armazones**, y texto y especificaciones verificados.
+**Alerta sobre los textos de `product.md`**: se escribieron para la versión de sol (hablan de «microbrillantina encapsulada», «lentes HD», «UV400» y luz sobre el lente). Hay que reescribirlos para el armazón (8.2, datos) antes de cargarlos. Al cargar Nébula en el panel: categoría **Armazones**.
 
 **Shot list lifestyle** [Propuesta, aprobar antes de generar]. Armazón con lente transparente: ojos visibles, mirada fuera de cuadro, luz lateral de tarde que enciende la brillantina, armazón completo y nítido.
 1. **Hombre 01**: esquina de San Telmo o Palermo con vidriera encendida al fondo, campera de cuero usado y remera blanca, ajustándose el armazón con un dedo.
@@ -174,15 +172,35 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 3. **Hombre 02**: pared de hormigón con grafiti en Chacarita, remera negra lisa, mirando por encima del armazón.
 4. **Mujer 02**: puerta antigua de hierro y vidrio con reflejo de la calle, campera de cuero cerrada y remera blanca, libro o cuaderno en la mano.
 
+### 8.3 Cómo generar desde una sola foto (una vista por vez)
+**Cadena de anclas.** La foto del proveedor es la imagen A. La primera imagen generada y aprobada pasa a ser la ancla de producto (imagen P). Cada vista siguiente se genera con A + P como referencia de producto, más una foto publicada como referencia de composición (imagen C). No se generan varias vistas juntas.
+
+**Bloque de producto** (se pega al principio de todos los prompts de Nébula):
+> Armazón óptico ojo de gato oversize, idéntico al de la imagen A: acetato rojo cereza translúcido y brillante con motas muy finas de brillantina apenas visibles, puntas superiores externas altas y afiladas, aros grandes y profundos, puente bajo, patillas planas y anchas junto al frente que se afinan hacia la punta, con un pequeño bloque en la unión. **Lentes completamente transparentes, sin tono, sin degradé y sin reflejos de color: se ve el fondo a través.** No es un anteojo de sol. No cambiar forma, proporciones, color ni cantidad de brillantina.
+
+**Bloque de estilo producto** (se pega después del bloque de producto, para las cinco imágenes de producto y detalle): fondo blanco cálido liso (≈#FAF6F3), una sola sombra de contacto suave (22 a 28 %), producto centrado, sin props, sin texto, sin logos, formato vertical 9:16 (941×1672), cámara 85 mm f/8, luz suave de estudio. Ocupación del producto por vista: sección 3.
+
+Prompts por vista (completar cada uno con los dos bloques anteriores):
+1. **Hero front** (C = `public/catalog/acuario-cian-lima/hero-front.webp`): «Vista frontal exacta, simétrica, patillas ocultas detrás del frente. Composición, escala y márgenes de la imagen C; cambia solo el armazón.»
+2. **Side left** (C = `acuario-cian-lima/side-left.webp`; refs A + P): «Perfil izquierdo puro, a 90°. Mostrar la patilla plana y ancha de punta a punta y la silueta de las puntas altas de perfil.»
+3. **Three quarter** (C = `acuario-cian-lima/three-quarter.webp`; refs A + P): «Tres cuartos como la imagen A, pero con la composición y el encuadre de la imagen C.»
+4. **Rear three quarter** (C = `acuario-cian-lima/rear-three-quarter.webp`; refs A + P): «Tres cuartos desde atrás: se ve el interior del frente y de las patillas, con la misma translucidez y brillantina.»
+5. **Detail grid** (C = `acuario-cian-lima/detail-grid.webp`; refs A + P): «Cuatro recortes circulares 2×2 con borde difuso y luz desde arriba a la izquierda: puente (arriba izquierda), bisagra (arriba derecha), punta de patilla (abajo izquierda), borde del frente (abajo derecha). Mostrar la translucidez del acetato y la brillantina fina.»
+
+**Lifestyle** (refs: P + casting de la sección 5.4: hombre = `bulevar-lima/lifestyle-01.webp` y `lifestyle-03.webp`, mujer = `bulevar-lima/lifestyle-02.webp` y `lifestyle-04.webp`): «Foto vertical 9:16, plano medio corto, la persona de las referencias de casting, mirada fuera de cuadro, el armazón de la imagen P puesto, con los ojos visibles a través del lente transparente y a 25 a 35 % de altura del cuadro. Sol bajo y duro desde un costado (17:00 a 18:30), luces cálidas, negros densos, grano leve, realismo documental, sin sonrisa publicitaria, sin texto ni carteles legibles. [Escena de la fila correspondiente del shot list.]»
+
+**Fallas típicas de la herramienta con este armazón** (rechazar y regenerar): lente con tono o reflejo oscuro (se vuelve «anteojo de sol»), brillantina densa como en las fotos viejas, rojo demasiado oscuro, aros más chicos, puntas menos altas, patillas finas o asimétricas, bisagras de más.
+
+**Qué inventa la herramienta, y se acepta:** vistas que la foto no muestra (perfil, trasera, interior de las patillas). Para limitar el riesgo de que lo recibido difiera de lo publicado, cuando llegue el primer armazón físico se lo compara una vez con la imagen P y con el lateral; si algo difiere, se regenera esa vista. Esto no bloquea la publicación.
+
 ## 9. Publicación
 - **Por el repo**: reemplazar los archivos con los mismos nombres dentro de `public/catalog/nebula-rubi/` (`hero-front.webp`, `three-quarter.webp`, `side-left.webp`, `rear-three-quarter.webp`, `detail-grid.webp`, `lifestyle-01.webp` a `lifestyle-04.webp`, `product-video.mp4`, `lifestyle-video.mp4`), por pull request. El generador `npm run generate:products` lee esos nombres.
 - **Por el panel `/admin`** (cuando esté conectado el almacenamiento): subir cada foto en el orden de la ficha. Al subir una foto, la tienda usa solo las del panel para ese modelo.
 - Nébula sigue oculta hasta que Federico apruebe las fotos nuevas.
 
 ## 10. Decisiones pendientes de Federico
-1. Fotos propias del armazón de Nébula en stock (lista en la sección 8.2) y su medida real con regla.
-2. Aprobar el shot list de Nébula o corregirlo.
-3. Pasar la ficha técnica verificada de Nébula (material, lente, medidas, protección) y revisar su descripción.
-4. Qué herramienta de imágenes se usa y si acepta varias referencias (producto más casting).
-5. Qué otros modelos en stock se van a generar: para cada uno, el tipo (sol o armazón) y las fotos reales (sección 8.1).
-6. Si los videos se rehacen y si el cierre con logo y «marcos distintos» sigue vigente.
+1. Aprobar el shot list de Nébula o corregirlo.
+2. Confirmar qué datos del proveedor se publican (8.2) y revisar la descripción emocional reescrita para el armazón.
+3. Qué herramienta de imágenes se usa y si acepta varias referencias a la vez (A, P y C). Si no acepta varias, el flujo se hace con la imagen P más el bloque de producto.
+4. Para cada otro modelo en stock: tipo (sol o armazón), una foto del proveedor y su descripción (sección 8.1).
+5. Si los videos se rehacen y si el cierre con logo y «marcos distintos» sigue vigente.
