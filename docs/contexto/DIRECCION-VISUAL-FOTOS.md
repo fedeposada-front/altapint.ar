@@ -17,7 +17,7 @@ Reglas de trabajo [Documentado en `creativo-variante-3.txt` y `05_quality_contro
 - Nunca inventar materiales, medidas, UV ni especificaciones: si faltan, se piden.
 - Todas las imágenes salen sin texto superpuesto, sin logos, sin números y sin etiquetas.
 
-Entradas obligatorias que **no están en este documento**: fotos reales del armazón (si el modelo es nuevo) y su ficha técnica. Para un modelo ya existente, como Nébula, el armazón se toma de `public/catalog/nebula-rubi/hero-front.webp`, `three-quarter.webp`, `side-left.webp` y `rear-three-quarter.webp`.
+Entradas obligatorias que **no están en este documento y la herramienta nunca debe inventar**: fotos reales del armazón físico que se va a vender (lente incluido) y su ficha técnica. Cada modelo nuevo se arranca con el brief de la sección 8. Primero se decide si es **anteojo de sol** (lente con tono) o **armazón** (lente transparente), porque cambia las fotos de producto y las lifestyle (secciones 3.1 y 5.7).
 
 ## 1. Esencia de la marca (qué tiene que sentirse)
 
@@ -65,6 +65,11 @@ Entradas obligatorias que **no están en este documento**: fotos reales del arma
 Cámara [Documentado]: 85 mm, f/8, 1,4 m, altura de ojos del producto, misma distancia en las cuatro vistas, sin zoom ni rotación del horizonte.
 
 Sin props, superficies, decoración ni color extra: **solo el producto aporta color**. Render hiperrealista, material legible (translúcidos, brillantina, acetato), reflejos reales y sin exagerar.
+
+### 3.1 Armazones con lente transparente [Observado en Malba y Bulevar]
+- Las mismas cuatro vistas, mismo fondo, escala y sombra. Referencias: `public/catalog/malba-rosa-mosaico/` (armazón rosa, lente transparente) y `public/catalog/bulevar-lima/`.
+- El lente se ve **realmente transparente**: sin tono, sin degradé ni gris, con el fondo cálido y las patillas visibles a través. Solo un reflejo leve y real en el borde. Nunca lente oscuro en un armazón.
+- En el detail grid, el cuarto recorte (borde del marco y lente) muestra el lente claro.
 
 ## 4. Detail grid
 
@@ -115,6 +120,12 @@ En los 12 modelos se repiten **las mismas dos personas**. El orden es Hombre 01,
 ### 5.6 No repetir dentro de un mismo modelo
 Cada una de las cuatro fotos cambia de fondo, ropa, prop, energía y plano. Entre modelos sí se repite el casting.
 
+### 5.7 Lifestyle de armazones (lente transparente) [Observado en Malba y Bulevar]
+- **Los ojos se ven** a través del lente: la mirada es parte de la foto (sigue siendo fuera de cuadro, nunca a cámara). Controlar el reflejo para que no tape los ojos.
+- Gestos propios del armazón [Documentado en LS-01]: mirar por encima del armazón, ajustárselo con un dedo, bajar la mirada a un libro, un cuaderno o la taza.
+- Referencias: `public/catalog/malba-rosa-mosaico/lifestyle-01.webp` a `04` y `public/catalog/bulevar-lima/lifestyle-01.webp` a `04`.
+- El resto (casting, luz, locaciones, vestuario) no cambia.
+
 ## 6. Video (si se hacen con la misma herramienta)
 - Formato publicado [Observado]: 470×784 px, 5 s, 30 fps (151 cuadros), MP4.
 - **Producto**: giro de 360° tipo stop motion físico, mismo fondo, escala y luz que las fotos, sin texto. El documento pide cuadros cada 15° y cierre con logo y «marcos distintos»; en los cuadros revisados no se vio el cierre con logo, decisión pendiente.
@@ -128,28 +139,32 @@ Lifestyle: ¿es la misma persona que en las referencias?, ¿mira fuera de cuadro
 Preguntas finales [Documentado]: ¿se siente argentino, humano y editorial?, ¿parece una marca real?, ¿parece IA genérica?
 Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del panel).
 
-## 8. Brief del modelo: Nébula — Rubí (`nebula-rubi`)
+## 8. Brief de un modelo nuevo (plantilla) y caso Nébula — Rubí
 
-**Producto** [`public/catalog/nebula-rubi/product.md`; verificar contra el producto físico antes de publicar]: marco de policarbonato translúcido rojo, lentes HD de policarbonato, protección UV400, forma ojo de gato oversize, ancho frontal 148 mm, altura de lente 59 mm, patilla 150 mm, peso aproximado 35 g. Los precios y el estado de esa ficha son históricos; manda la base.
+### 8.1 Plantilla: qué hay que tener antes de generar
+1. **Tipo**: anteojo de sol (lente con tono) o armazón (lente transparente). Es lo primero y define la categoría en el panel (`anteojos-de-sol` o `armazones`).
+2. **Fotos reales del armazón físico**, de frente, perfil y tres cuartos, con el lente real puesto. La herramienta copia forma, color, brillo, grosor y lente; no los inventa.
+3. **Ficha técnica verificada** con el producto físico: material, lente, protección, medidas, peso, bisagra. No publicar datos sin verificar (`04-catalogo/CATALOGO-RECUPERADO-DESDE-GITHUB.md`).
+4. **Nombre y variante** (naming editorial: la variante describe sensación, no color literal) y la descripción emocional.
+5. **Shot list lifestyle**: cuatro fotos (Hombre 01, Mujer 01, Hombre 02, Mujer 02), cada una con locación, ropa, prop y gesto distintos (sección 5.6), aprobada antes de generar.
+6. **Salida**: 5 imágenes de producto y detalle, 4 lifestyle y, si se hacen, 2 videos, con los nombres de la sección 9.
 
-**Aspecto real** [Observado en sus fotos de producto]: rojo rubí translúcido con **microbrillantina encapsulada** visible de cerca, ojo de gato oversize de puntas altas y afiladas, patillas rectas del mismo rojo translúcido, lentes gris humo en degradé, bisagra metálica plateada. Es el único modelo con brillantina y con esa silueta; es lo primero que hay que respetar.
+### 8.2 Nébula — Rubí (`nebula-rubi`)
+**Qué pasó** [dicho por Federico, 2026-12-20]: las fotos publicadas eran de una versión de **anteojo de sol** (lente con tono). El producto que Federico tiene en stock es un **armazón con lente sin tono**. Por eso las nueve imágenes actuales (cinco de producto y cuatro lifestyle) no sirven y hay que generarlas de nuevo. Sus dos videos también.
+
+**Armazón** [Observado en las fotos actuales; confirmar con Federico que la forma y el color son los del producto en stock]: rojo rubí translúcido con microbrillantina encapsulada, silueta ojo de gato oversize de puntas altas y afiladas, patillas rectas del mismo rojo, bisagra metálica plateada. **Lente transparente, sin tono.** Los archivos actuales sirven como referencia de forma, color y brillantina, nunca del lente: el lente gris humo de esas fotos es justamente lo incorrecto.
+
+**Entrada que falta**: fotos reales del armazón físico con su lente transparente. Sin eso, la herramienta tiene que partir de la forma de las fotos actuales y Federico tiene que aprobar la fidelidad.
 
 **Carácter** [`product.md`]: «profundo, como resina líquida con partículas suspendidas»; «nocturno, de vidriera prendida después de las siete, de galería en Palermo»; presencia, no delicadeza; funciona con básicos (denim negro, cuero usado, algodón crudo, remera blanca, maquillaje mínimo). La brillantina se enciende con el sol o con luz lateral de tarde.
 
-**Qué falla en el set actual** [Observado, mi lectura; confirmar con Federico]:
-1. Las cinco fotos de producto están alineadas con el resto del catálogo (mismos ángulos, fondo y composición).
-2. En las cuatro lifestyle **el armazón no es el del producto**: aparece más oscuro (bordó), más chico y casi sin brillantina, con las puntas menos altas.
-3. **El casting no es el del catálogo**: las dos personas son otras (la mujer sin flequillo, el hombre con otra cara).
-4. El styling de las dos lifestyle de mujer es más escotado y con el hombro descubierto que el resto del catálogo, que es sobrio.
-5. El video lifestyle termina con la mujer mirando a cámara.
+**Alerta sobre los textos de `product.md`**: se escribieron para la versión de sol. «Lentes HD de policarbonato» y «protección solar UV400» **no deben publicarse** para un armazón sin tono salvo que la ficha del proveedor o el producto físico lo confirmen. La descripción emocional menciona el sol y el lente; revisarla. Al cargar Nébula en el panel: categoría **Armazones**, y texto y especificaciones verificados.
 
-**Qué producir.** [Propuesta] Reutilizar las cinco imágenes de producto de Nébula, que son correctas, y regenerar las cuatro lifestyle (y sus dos videos si se quiere la serie completa) con la fidelidad de producto y el casting de las secciones 5.4 y 7.
-
-**Shot list lifestyle** [Propuesta, aprobar antes de generar]. Cada una con luz de tarde lateral que prenda la brillantina, mirada fuera de cuadro, armazón completo y nítido:
-1. **Hombre 01**: esquina de San Telmo o Palermo con vidriera encendida al fondo, campera de cuero usado y remera blanca, sin prop.
+**Shot list lifestyle** [Propuesta, aprobar antes de generar]. Armazón con lente transparente: ojos visibles, mirada fuera de cuadro, luz lateral de tarde que enciende la brillantina, armazón completo y nítido.
+1. **Hombre 01**: esquina de San Telmo o Palermo con vidriera encendida al fondo, campera de cuero usado y remera blanca, ajustándose el armazón con un dedo.
 2. **Mujer 01**: mesa de vereda de café con pizarra, tank negro y blazer crudo, taza con las dos manos.
-3. **Hombre 02**: pared de hormigón con grafiti en Chacarita, remera negra lisa, vaso descartable en la mano.
-4. **Mujer 02**: puerta antigua de hierro y vidrio con reflejo de la calle, campera de cuero cerrada y remera blanca. Si la herramienta lo logra con fidelidad, un reflejo apenas legible de un taxi en el lente (idea del texto del producto), sin forzarlo.
+3. **Hombre 02**: pared de hormigón con grafiti en Chacarita, remera negra lisa, mirando por encima del armazón.
+4. **Mujer 02**: puerta antigua de hierro y vidrio con reflejo de la calle, campera de cuero cerrada y remera blanca, libro o cuaderno en la mano.
 
 ## 9. Publicación
 - **Por el repo**: reemplazar los archivos con los mismos nombres dentro de `public/catalog/nebula-rubi/` (`hero-front.webp`, `three-quarter.webp`, `side-left.webp`, `rear-three-quarter.webp`, `detail-grid.webp`, `lifestyle-01.webp` a `lifestyle-04.webp`, `product-video.mp4`, `lifestyle-video.mp4`), por pull request. El generador `npm run generate:products` lee esos nombres.
@@ -157,8 +172,9 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 - Nébula sigue oculta hasta que Federico apruebe las fotos nuevas.
 
 ## 10. Decisiones pendientes de Federico
-1. Confirmar la lectura de la sección 8 (qué se regenera y qué se conserva).
+1. Confirmar que la forma y el color del armazón de Nébula en stock son los de las fotos actuales, y pasar fotos reales del armazón con su lente.
 2. Aprobar el shot list de Nébula o corregirlo.
-3. Qué herramienta de imágenes se va a usar y si acepta referencias múltiples (producto más casting).
-4. Si los videos de Nébula se rehacen.
-5. Si el cierre con logo y «marcos distintos» en los videos sigue vigente.
+3. Pasar la ficha técnica verificada de Nébula (material, lente, medidas, protección) y revisar su descripción.
+4. Qué herramienta de imágenes se usa y si acepta varias referencias (producto más casting).
+5. Qué otros modelos en stock se van a generar: para cada uno, el tipo (sol o armazón) y las fotos reales (sección 8.1).
+6. Si los videos se rehacen y si el cierre con logo y «marcos distintos» sigue vigente.
