@@ -45,6 +45,24 @@ Reglas de trabajo [Documentado en `creativo-variante-3.txt` y `05_quality_contro
 | Logo | `docs/contexto/01-identidad-y-marca/logos/` |
 | Reel de producto (referencia secundaria, fondo gris claro, no es brandbook) | `docs/contexto/05-referencias-visuales/` |
 
+### 2.1 Referencias visuales para ver y su descripción escrita
+Hojas de contacto en JPG (más fáciles de abrir que los WebP originales), generadas desde `public/catalog/`. Los originales siguen siendo la fuente: `public/catalog/<carpeta>/<archivo>.webp`. **Si la herramienta no puede ver imágenes, estas descripciones y las secciones 3 a 5 alcanzan para trabajar: no hay que pedirle nada a Federico.**
+
+| Hoja (JPG) | Qué muestra |
+|---|---|
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/producto-acuario-cian-lima-sol.jpg` | Las 5 imágenes de producto de un **anteojo de sol** (redondo azul cobalto, lente verde oscuro): hero-front, side-left, three-quarter, rear-three-quarter, detail-grid. Referencia de composición, escala, fondo y sombra. |
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/producto-malba-rosa-mosaico-armazon.jpg` | Las mismas 5 imágenes de un **armazón** (rosa con patillas de motivo mosaico, lente transparente). Referencia para armazones. |
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-bulevar-lima-armazon.jpg` | 4 lifestyle de armazón (cuadrado amarillo, lente transparente). |
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-malba-rosa-mosaico-armazon.jpg` | 4 lifestyle de armazón (rosa). |
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-acuario-cian-lima-sol.jpg` | 4 lifestyle de anteojo de sol. |
+
+**Qué muestra cada lifestyle** [Observado]. En las ocho primeras el armazón es la única nota de color; todo lo demás es negro, crudo, blanco o denim. Siempre mirada hacia un costado, fuera de cuadro, luz lateral cálida y baja.
+- **Bulevar 01** hombre: campera negra suelta sobre remera oscura, taza de café en mesa de vereda, vidriera y pizarra de café de especialidad detrás. **02** mujer: campera negra gastada, cadenas plateadas, tatuajes en el antebrazo, pantalón crudo, vereda con cartel «Libros café vinilos» y puerta negra con dibujos de tiza. **03** hombre: buzo negro de punto, cuaderno negro en las manos, pared de hormigón con placa y persiana metálica. **04** mujer: musculosa negra, pantalón crudo, vaso de café helado con pajita, sentada frente a una puerta negra con grafiti.
+- **Malba 01** hombre: campera negra, jean, cámara analógica en las manos con la correa al hombro, cartel negro de galería. **02** hombre, plano más cerrado: campera negra, cadena fina, taza y cuaderno con birome sobre la mesa. **03** mujer: tejido negro, mano en el mentón, revista abierta con dibujos y café, pared descascarada. **04** mujer: musculosa negra, pantalón crudo, sentada en un escalón con los brazos sobre la rodilla, cartel de librería.
+- **Acuario 01** hombre: camisa azul oscura sobre remera blanca, persiana con grafiti. **02** mujer: musculosa negra, brazo tatuado, pantalón crudo, pizarra de café y libros. **03** hombre: buzo negro, cámara colgada al cuello, mesa de café al fondo. **04** mujer: campera cruda sobre remera negra, puerta antigua negra con grafiti.
+
+Los carteles que aparecen en esas escenas (cafés, galerías, librerías de Buenos Aires) son parte del decorado; en fotos nuevas conviene que los textos sean breves y verosímiles o evitarlos (sección 5.5).
+
 ## 3. Foto de producto (4 vistas)
 
 **Formato** [Observado]: vertical 9:16. Archivo final **941×1672 px, WebP**. Se genera en 1080×1920 [Documentado, variante 3] y se reduce al publicar.
@@ -176,10 +194,9 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 **Entradas.** La herramienta lee el repo público por su cuenta (este documento y las fotos de `public/catalog/`). Federico solo pega el prompt de arranque; después la herramienta le pide una foto del producto y la descripción técnica del proveedor, y recién ahí empieza a generar.
 
 **Prompt de arranque** (se pega una sola vez, en un chat nuevo):
-> Sos el generador de fotos de ALTAPINT.AR. Leé el repo público https://github.com/fedeposada-front/altapint.ar en este orden: 1) `docs/contexto/README.md`; 2) `docs/contexto/DIRECCION-VISUAL-FOTOS.md`, que manda sobre cualquier criterio propio; 3) `docs/contexto/CONTRADICCIONES-Y-PRECEDENCIA.md`; 4) las fotos de `public/catalog/` que cite el documento como referencia (mirá las imágenes, no solo los textos).
-> Cuando termines, decime en cinco líneas qué entendiste y pedime tres cosas: una foto del producto, la descripción técnica del proveedor y si es anteojo de sol o armazón con lente transparente.
-> Con eso, respondé primero con el bloque de producto (descripción precisa del producto de la foto, que va a ser su definición fija) y qué vistas vas a tener que deducir. Esperá mi OK. Después generá una imagen por vez, en el orden del documento, usando sus medidas y referencias visuales, y esperá mi aprobación antes de la siguiente. El producto de todas las imágenes es exactamente el de mi foto. Sin texto, logos ni números dentro de la imagen. No inventes datos técnicos.
-> Si no podés abrir el repo o las imágenes, decímelo antes de empezar.
+> Sos el generador de fotos de ALTAPINT.AR. Leé el repo público https://github.com/fedeposada-front/altapint.ar en este orden: 1) `docs/contexto/README.md`; 2) `docs/contexto/DIRECCION-VISUAL-FOTOS.md`, que manda sobre cualquier criterio propio; 3) `docs/contexto/CONTRADICCIONES-Y-PRECEDENCIA.md`. Las referencias visuales son las hojas JPG de la sección 2.1 del documento (abrilas por su URL). Si no podés ver imágenes, trabajá con las descripciones escritas y las medidas de las secciones 2.1 a 5: son suficientes, y no me pidas que te adjunte nada.
+> Cuando termines, decime en cinco líneas qué entendiste y pedime solo tres cosas: la foto del producto, la descripción técnica del proveedor y si es anteojo de sol o armazón con lente transparente.
+> Con eso, respondé primero con el bloque de producto (descripción precisa del producto de la foto, que va a ser su definición fija) y qué vistas vas a tener que deducir. Esperá mi OK. Después generá una imagen por vez, en el orden del documento, y esperá mi aprobación antes de la siguiente. El producto de todas las imágenes es exactamente el de mi foto. Sin texto, logos ni números dentro de la imagen. No inventes datos técnicos.
 
 **Si la herramienta pide una orden por vista**, estas son las instrucciones cortas (misma conversación):
 1. «Generá **Hero front** según la sección 3.» 2. «Generá **Side left** según la sección 3.» 3. «**Three quarter**…» 4. «**Rear three quarter**…» 5. «Generá **Detail grid** según la sección 4.»
