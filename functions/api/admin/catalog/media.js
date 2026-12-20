@@ -2,7 +2,7 @@ import { catalogGate, json, logError, readSmallJson } from '../../../../server/c
 import { adminIdentity } from '../../../../server/commerce/access.js'
 import { listMedia, moveMedia, removeMedia, uploadMedia, validMediaId, validMediaMove, validMediaQuery } from '../../../../server/commerce/media.js'
 
-const maxBody = 26 * 1024 * 1024
+const maxBody = 9 * 1024 * 1024
 
 export async function onRequest(context) {
   const blocked = catalogGate(context)
@@ -34,7 +34,7 @@ export async function onRequest(context) {
     const body = new Uint8Array(await request.arrayBuffer())
     return json({ media: await uploadMedia(env.COMMERCE_DB, env.MEDIA, { ...query, body }, admin.subject) }, 201)
   } catch (error) {
-    const known = { invalid_request: 400, invalid_file: 415, file_too_large: 413, unknown_sku: 404, media_full: 409 }
+    const known = { invalid_request: 400, invalid_file: 415, file_too_large: 413, unknown_sku: 404, media_full: 409, storage_full: 409 }
     if (known[error.message]) return json({ error: error.message }, known[error.message])
     logError('admin.media', error)
     return json({ error: 'media_unavailable' }, 503)
