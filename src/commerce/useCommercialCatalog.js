@@ -38,7 +38,16 @@ export function useCommercialCatalog() {
     const valid = row.currency === 'ARS' && Number.isSafeInteger(row.price_minor) && row.price_minor > 0
     // Never fall back to old static price/stock when commercial mode is active.
     const { price, status, ...rest } = base || {}
-    return [{ assets: { lifestyle: [] }, ...rest, id: row.sku, slug: row.sku, name, variant, title,
+    // Files uploaded from the panel replace the repository photos/videos of that model.
+    const files = content?.media ?? []
+    const images = files.filter(file => file.kind === 'image').map(file => file.url)
+    const videos = files.filter(file => file.kind === 'video').map(file => file.url)
+    const stock = base?.assets ?? {}
+    const assets = {
+      ...(images.length ? { heroFront: images[0], lifestyle: images.slice(1) } : { ...stock, lifestyle: stock.lifestyle ?? [] }),
+      videos: videos.length ? videos : [stock.productVideo, stock.lifestyleVideo].filter(Boolean)
+    }
+    return [{ ...rest, assets, id: row.sku, slug: row.sku, name, variant, title,
       category: content?.category ?? base.category,
       emotionalDescription: content?.description ?? base.emotionalDescription,
       technicalDescription: content?.specs ?? base.technicalDescription,

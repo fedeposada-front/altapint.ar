@@ -82,6 +82,7 @@ Cada lote: PR chico, CI verde, verificado en navegador a 1440/390. No se mezclan
 
 | **F. Ficha como capa** (hecho, PR de lote F) | La ficha se abre sobre la página (como el carrito) en vez de insertarse arriba de la grilla: la página de atrás no se mueve, no hay desplazamiento al abrir ni al cerrar, aunque el catálogo sea larguísimo. Reemplaza la restauración de posición del PR #27. | Observación de Federico | Bajo |
 | **G. Catálogo administrable desde /admin** (hecho, PR de lote G; las fotos y videos esperan la etapa 2 de Code) | Pantalla de edición de nombre, variante, categoría, descripción, especificaciones, orden y visibilidad; alta de modelos nuevos (nacen ocultos y sin venta); la tienda lee los modelos y textos de /api/catalog y usa products.js solo para fotos y respaldo; las fichas toleran modelos sin fotos | Pedido de Federico | Bajo: solo src/. Crear un modelo real en producción queda para su primera carga |
+| **H. Fotos y videos desde /admin** (hecho en código, PR de lote H; se activa cuando exista el bucket R2) | Subir fotos (recorte 9:16 y WebP en el navegador) y videos MP4, reordenar y borrar por modelo; la tienda usa los archivos subidos y, si no hay, las fotos del repositorio; sin almacenamiento el panel avisa y sigue funcionando | Pedido de Federico | Bajo: solo src/. Hasta conectar R2 no cambia nada visible |
 
 Orden: A, B, C, D, E, F. Después de cada lote se actualiza esta tabla (marcar hecho) y se informa con HECHO / VERIFICADO / PENDIENTE.
 

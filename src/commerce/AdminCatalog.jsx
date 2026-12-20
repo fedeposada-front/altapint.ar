@@ -4,6 +4,7 @@ import { PRODUCTS } from '../data/products.js'
 const editorial = new Map(PRODUCTS.map(p => [p.id,p]))
 const endpoint = '/api/admin/catalog'
 const contentEndpoint = endpoint + '/content'
+const mediaEndpoint = endpoint + '/media'
 const control = 'ap-field'
 const button = 'ap-button'
 
@@ -12,13 +13,17 @@ const messages = {
   forbidden: 'Acceso no autorizado. Volvé a ingresar por /admin.',
   sku_exists: 'Ya hay un modelo con ese nombre y variante.',
   catalog_full: 'El catálogo llegó al tope de 100 modelos.',
-  invalid_request: 'Revisá los campos: respetá los largos y no uses los símbolos < >.'
+  invalid_request: 'Revisá los campos: respetá los largos y no uses los símbolos < >.',
+  media_unavailable: 'Las fotos y los videos todavía no están disponibles.',
+  file_too_large: 'El archivo pesa demasiado: fotos hasta 2 MB y videos hasta 25 MB.',
+  invalid_file: 'El archivo no es válido: las fotos se convierten a WebP y los videos tienen que ser MP4.',
+  media_full: 'Cada modelo admite hasta 30 archivos.'
 }
 async function request(method = 'GET', value, signal, path = endpoint) {
   const response = await fetch(path, {
     method, signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store',
-    headers: { Accept: 'application/json', ...(value ? { 'Content-Type': 'application/json' } : {}) },
-    ...(value ? { body: JSON.stringify(value) } : {})
+    headers: { Accept: 'application/json', ...(value && !(value instanceof Blob) ? { 'Content-Type': 'application/json' } : {}) },
+    ...(value ? { body: value instanceof Blob ? value : JSON.stringify(value) } : {})
   })
   if (!response.ok) {
     const { error } = await response.json().catch(() => ({}))
@@ -89,6 +94,95 @@ function ContentEditor({ sku, entry, onSave }) {
       {!content && <p className="text-sm text-red-700">Revisá los campos: el nombre es obligatorio, el orden es un número y no se permiten los símbolos &lt; &gt;.</p>}
       {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
     </form>
+  </details>
+}
+
+// Photos are cropped to the brand's 9:16 and saved as WebP in the browser, so the server only stores them.
+async function toWebp(file) {
+  const bitmap = await createImageBitmap(file).catch(() => { throw new Error('No se pudo leer la foto. Usá JPG, PNG o WebP.') })
+  const ratio = 9 / 16
+  let sx = 0, sy = 0, sw = bitmap.width, sh = bitmap.height
+  if (Math.abs(sw / sh - ratio) / ratio > 0.03) {
+    if (sw / sh > ratio) { const w = Math.round(sh * ratio); sx = Math.round((sw - w) / 2); sw = w }
+    else { const h = Math.round(sw / ratio); sy = Math.round((sh - h) / 2); sh = h }
+  }
+  const scale = Math.min(1, 941 / sw)
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale)
+  canvas.getContext('2d').drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
+  for (const quality of [0.86, 0.75, 0.6, 0.45]) {
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality))
+    if (!blob || blob.type !== 'image/webp') throw new Error('Este navegador no puede convertir fotos a WebP. Usá Chrome.')
+    if (blob.size <= 2 * 1024 * 1024) return blob
+  }
+  throw new Error('La foto sigue pesando más de 2 MB después de achicarla.')
+}
+
+function MediaEditor({ sku, items, setMedia }) {
+  const [busy, setBusy] = useState('')
+  const [message, setMessage] = useState('')
+  const [confirming, setConfirming] = useState('')
+  async function add(event, kind) {
+    const files = [...event.target.files]
+    event.target.value = ''
+    setMessage('')
+    for (const [index, file] of files.entries()) {
+      setBusy((kind === 'image' ? 'Subiendo foto ' : 'Subiendo video ') + (index + 1) + ' de ' + files.length + '…')
+      try {
+        if (kind === 'video' && (file.type !== 'video/mp4' || file.size > 25 * 1024 * 1024)) throw new Error('El video tiene que ser MP4 y pesar hasta 25 MB.')
+        const body = kind === 'image' ? await toWebp(file) : file
+        const data = await request('POST', body, undefined, mediaEndpoint + '?sku=' + encodeURIComponent(sku) + '&kind=' + kind)
+        if (!data.media?.id) throw new Error('Respuesta inválida.')
+        setMedia(list => [...list, data.media])
+      } catch (error) { setMessage(file.name + ': ' + (error.message || 'No se pudo subir.')); break }
+    }
+    setBusy('')
+  }
+  async function move(index, step) {
+    const a = items[index], b = items[index + step]
+    if (!b || busy) return
+    setBusy('Guardando orden…'); setMessage('')
+    try {
+      const first = await request('PATCH', { id: a.id, sort_order: b.sort_order }, undefined, mediaEndpoint)
+      const second = await request('PATCH', { id: b.id, sort_order: a.sort_order }, undefined, mediaEndpoint)
+      setMedia(list => list.map(item => item.id === a.id ? first.media : item.id === b.id ? second.media : item))
+    } catch (error) { setMessage(error.message || 'No se pudo reordenar.') }
+    setBusy('')
+  }
+  async function remove(id) {
+    setBusy('Borrando…'); setMessage(''); setConfirming('')
+    try {
+      await request('DELETE', undefined, undefined, mediaEndpoint + '?id=' + encodeURIComponent(id))
+      setMedia(list => list.filter(item => item.id !== id))
+    } catch (error) { setMessage(error.message || 'No se pudo borrar.') }
+    setBusy('')
+  }
+  return <details className="pb-5">
+    <summary className="text-sm underline">Fotos y videos ({items.length})</summary>
+    <div className="mt-4 grid gap-4">
+      <p className="text-sm text-neutral-600">La primera foto es la de la tarjeta de la tienda. Las fotos se recortan al centro en formato vertical 9:16 y se convierten solas. Si el modelo no tiene archivos cargados acá, la tienda usa las fotos del repositorio; apenas subas una foto, usa solo las de acá.</p>
+      {items.length > 0 && <ul className="flex flex-wrap gap-4">
+        {items.map((item, index) => <li key={item.id} className="w-28">
+          <div className="ap-media" style={{ aspectRatio: '9 / 16' }}>
+            {item.kind === 'image' ? <img src={item.url} alt={'Foto ' + (index + 1)} /> : <video src={item.url} muted playsInline preload="metadata" aria-label={'Video ' + (index + 1)} />}
+          </div>
+          <p className="mt-1 text-xs text-neutral-600">{index + 1} · {item.kind === 'image' ? 'Foto' : 'Video'}</p>
+          {confirming === item.id
+            ? <div className="mt-1 flex items-center gap-2 text-xs">¿Borrar?<button type="button" className="underline" onClick={() => remove(item.id)}>Sí</button><button type="button" className="underline" onClick={() => setConfirming('')}>No</button></div>
+            : <div className="mt-1 flex gap-1">
+              <button type="button" className={button} onClick={() => move(index, -1)} disabled={index === 0 || !!busy} aria-label={'Mover ' + (index + 1) + ' antes'}>‹</button>
+              <button type="button" className={button} onClick={() => move(index, 1)} disabled={index === items.length - 1 || !!busy} aria-label={'Mover ' + (index + 1) + ' después'}>›</button>
+              <button type="button" className={button} onClick={() => setConfirming(item.id)} disabled={!!busy} aria-label={'Borrar ' + (index + 1)}>×</button>
+            </div>}
+        </li>)}
+      </ul>}
+      <div className="flex flex-wrap gap-4 text-sm">
+        <label>Agregar fotos<input className="mt-1 block" type="file" accept="image/*" multiple onChange={e => add(e, 'image')} disabled={!!busy} /></label>
+        <label>Agregar video (MP4, hasta 25 MB)<input className="mt-1 block" type="file" accept="video/mp4" onChange={e => add(e, 'video')} disabled={!!busy} /></label>
+      </div>
+      {busy && <p role="status" className="text-sm">{busy}</p>}
+      {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
+    </div>
   </details>
 }
 
@@ -163,16 +257,20 @@ function ProductRow({ row, entry, onSave }) {
 export default function AdminCatalog() {
   const [rows, setRows] = useState(null)
   const [contents, setContents] = useState({})
+  const [media, setMedia] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [reload, setReload] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
     setRows(null); setError('')
-    Promise.all([request('GET', undefined, controller.signal), request('GET', undefined, controller.signal, contentEndpoint)]).then(([catalog, content]) => {
+    // Photos and videos are optional: without storage the rest of the panel keeps working.
+    Promise.all([request('GET', undefined, controller.signal), request('GET', undefined, controller.signal, contentEndpoint),
+      request('GET', undefined, controller.signal, mediaEndpoint).then(data => Array.isArray(data.media) ? data.media : null, () => null)]).then(([catalog, content, files]) => {
       if (!Array.isArray(catalog.products) || !Array.isArray(content.products)) throw new Error('Respuesta inválida.')
       if (controller.signal.aborted) return
       setContents(Object.fromEntries(content.products.map(entry => [entry.sku, entry])))
+      setMedia(files)
       setRows(catalog.products)
     }).catch(e => { if (!controller.signal.aborted) setError(e.message || 'No se pudo cargar.') })
     return () => controller.abort()
@@ -206,6 +304,8 @@ export default function AdminCatalog() {
       return <div key={row.sku} className="border-b border-neutral-200">
         <ProductRow key={row.revision} row={row} entry={entry} onSave={saved} />
         <ContentEditor sku={row.sku} entry={entry} onSave={contentSaved} />
+        {media ? <MediaEditor sku={row.sku} items={media.filter(item => item.sku === row.sku)} setMedia={setMedia} />
+          : <p className="pb-5 text-sm text-neutral-600">Fotos y videos: se habilitan cuando termine la configuración del almacenamiento.</p>}
       </div>
     })}
   </main>
