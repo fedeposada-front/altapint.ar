@@ -173,15 +173,15 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 4. **Mujer 02**: puerta antigua de hierro y vidrio con reflejo de la calle, campera de cuero cerrada y remera blanca, libro o cuaderno en la mano.
 
 ### 8.3 Cómo generar desde una sola foto (una vista por vez)
-**Entradas, siempre las mismas tres**: (1) este documento, adjunto como archivo (`https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/DIRECCION-VISUAL-FOTOS.md`); (2) la foto del proveedor, imagen A; (3) la descripción técnica del proveedor, pegada. No hace falta ninguna otra imagen: las medidas, el fondo, la luz, el encuadre y el casting están escritos en las secciones 3 a 5. Las fotos del repo son una ayuda opcional para quien pueda cargarlas.
+**Entradas.** La herramienta lee el repo público por su cuenta (este documento y las fotos de `public/catalog/`). Federico solo pega el prompt de arranque; después la herramienta le pide una foto del producto y la descripción técnica del proveedor, y recién ahí empieza a generar.
 
-**Prompt maestro** (se pega una sola vez, al abrir el chat, con las tres entradas):
-> Sos el generador de fotos de ALTAPINT.AR. Adjunto: (1) `DIRECCION-VISUAL-FOTOS.md`, la dirección visual, que manda sobre cualquier criterio propio; (2) la imagen A, foto de referencia del producto; (3) abajo, la descripción técnica del proveedor. El tipo de producto es **[anteojo de sol / armazón con lente transparente]**.
-> Reglas: una imagen por vez y esperar mi aprobación antes de la siguiente; en todas las imágenes el producto es exactamente el de la imagen A, sin cambiar forma, proporciones, color, acabado, brillantina ni lente; sin texto, logos ni números dentro de la imagen; no inventes datos técnicos.
-> Por ahora no generes ninguna imagen. Respondé solo con: (a) el **bloque de producto**, una descripción precisa del producto de la imagen A (forma, acabado, color, partículas, aros, puente, patillas, lente) para usarla como definición fija; (b) qué vistas de la sección 3 no se ven en la imagen A y vas a tener que deducir. Esperá mi OK.
-> Descripción técnica: [pegar]
+**Prompt de arranque** (se pega una sola vez, en un chat nuevo):
+> Sos el generador de fotos de ALTAPINT.AR. Leé el repo público https://github.com/fedeposada-front/altapint.ar en este orden: 1) `docs/contexto/README.md`; 2) `docs/contexto/DIRECCION-VISUAL-FOTOS.md`, que manda sobre cualquier criterio propio; 3) `docs/contexto/CONTRADICCIONES-Y-PRECEDENCIA.md`; 4) las fotos de `public/catalog/` que cite el documento como referencia (mirá las imágenes, no solo los textos).
+> Cuando termines, decime en cinco líneas qué entendiste y pedime tres cosas: una foto del producto, la descripción técnica del proveedor y si es anteojo de sol o armazón con lente transparente.
+> Con eso, respondé primero con el bloque de producto (descripción precisa del producto de la foto, que va a ser su definición fija) y qué vistas vas a tener que deducir. Esperá mi OK. Después generá una imagen por vez, en el orden del documento, usando sus medidas y referencias visuales, y esperá mi aprobación antes de la siguiente. El producto de todas las imágenes es exactamente el de mi foto. Sin texto, logos ni números dentro de la imagen. No inventes datos técnicos.
+> Si no podés abrir el repo o las imágenes, decímelo antes de empezar.
 
-**Después, una instrucción corta por vista** (con la misma conversación abierta):
+**Si la herramienta pide una orden por vista**, estas son las instrucciones cortas (misma conversación):
 1. «Generá **Hero front** según la sección 3.» 2. «Generá **Side left** según la sección 3.» 3. «**Three quarter**…» 4. «**Rear three quarter**…» 5. «Generá **Detail grid** según la sección 4.»
 6. a 9. «Generá **Lifestyle 01** (y luego 02, 03, 04) según las secciones 5 y 5.7 [si es armazón], con esta escena: [fila del shot list]. Casting según 5.4.»
 
@@ -202,6 +202,6 @@ Cada vez que una vista se aprueba, pasa a ser el ancla de producto para las sigu
 ## 10. Decisiones pendientes de Federico
 1. Aprobar el shot list de Nébula o corregirlo.
 2. Confirmar qué datos del proveedor se publican (8.2) y revisar la descripción emocional reescrita para el armazón.
-3. Qué herramienta de imágenes se usa (hoy, ChatGPT con el documento adjunto y la imagen A).
+3. Qué herramienta de imágenes se usa (hoy, ChatGPT con el prompt de arranque de la sección 8.3).
 4. Para cada otro modelo en stock: tipo (sol o armazón), una foto del proveedor y su descripción (sección 8.1).
 5. Si los videos se rehacen y si el cierre con logo y «marcos distintos» sigue vigente.
