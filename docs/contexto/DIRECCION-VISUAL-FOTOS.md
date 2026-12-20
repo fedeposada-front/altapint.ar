@@ -173,25 +173,26 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 4. **Mujer 02**: puerta antigua de hierro y vidrio con reflejo de la calle, campera de cuero cerrada y remera blanca, libro o cuaderno en la mano.
 
 ### 8.3 Cómo generar desde una sola foto (una vista por vez)
-**Cadena de anclas.** La foto del proveedor es la imagen A. La primera imagen generada y aprobada pasa a ser la ancla de producto (imagen P). Cada vista siguiente se genera con A + P como referencia de producto, más una foto publicada como referencia de composición (imagen C). No se generan varias vistas juntas.
+**Entradas, siempre las mismas tres**: (1) este documento, adjunto como archivo (`https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/DIRECCION-VISUAL-FOTOS.md`); (2) la foto del proveedor, imagen A; (3) la descripción técnica del proveedor, pegada. No hace falta ninguna otra imagen: las medidas, el fondo, la luz, el encuadre y el casting están escritos en las secciones 3 a 5. Las fotos del repo son una ayuda opcional para quien pueda cargarlas.
 
-**Bloque de producto** (se pega al principio de todos los prompts de Nébula):
-> Armazón óptico ojo de gato oversize, idéntico al de la imagen A: acetato rojo cereza translúcido y brillante con motas muy finas de brillantina apenas visibles, puntas superiores externas altas y afiladas, aros grandes y profundos, puente bajo, patillas planas y anchas junto al frente que se afinan hacia la punta, con un pequeño bloque en la unión. **Lentes completamente transparentes, sin tono, sin degradé y sin reflejos de color: se ve el fondo a través.** No es un anteojo de sol. No cambiar forma, proporciones, color ni cantidad de brillantina.
+**Prompt maestro** (se pega una sola vez, al abrir el chat, con las tres entradas):
+> Sos el generador de fotos de ALTAPINT.AR. Adjunto: (1) `DIRECCION-VISUAL-FOTOS.md`, la dirección visual, que manda sobre cualquier criterio propio; (2) la imagen A, foto de referencia del producto; (3) abajo, la descripción técnica del proveedor. El tipo de producto es **[anteojo de sol / armazón con lente transparente]**.
+> Reglas: una imagen por vez y esperar mi aprobación antes de la siguiente; en todas las imágenes el producto es exactamente el de la imagen A, sin cambiar forma, proporciones, color, acabado, brillantina ni lente; sin texto, logos ni números dentro de la imagen; no inventes datos técnicos.
+> Por ahora no generes ninguna imagen. Respondé solo con: (a) el **bloque de producto**, una descripción precisa del producto de la imagen A (forma, acabado, color, partículas, aros, puente, patillas, lente) para usarla como definición fija; (b) qué vistas de la sección 3 no se ven en la imagen A y vas a tener que deducir. Esperá mi OK.
+> Descripción técnica: [pegar]
 
-**Bloque de estilo producto** (se pega después del bloque de producto, para las cinco imágenes de producto y detalle): fondo blanco cálido liso (≈#FAF6F3), una sola sombra de contacto suave (22 a 28 %), producto centrado, sin props, sin texto, sin logos, formato vertical 9:16 (941×1672), cámara 85 mm f/8, luz suave de estudio. Ocupación del producto por vista: sección 3.
+**Después, una instrucción corta por vista** (con la misma conversación abierta):
+1. «Generá **Hero front** según la sección 3.» 2. «Generá **Side left** según la sección 3.» 3. «**Three quarter**…» 4. «**Rear three quarter**…» 5. «Generá **Detail grid** según la sección 4.»
+6. a 9. «Generá **Lifestyle 01** (y luego 02, 03, 04) según las secciones 5 y 5.7 [si es armazón], con esta escena: [fila del shot list]. Casting según 5.4.»
 
-Prompts por vista (completar cada uno con los dos bloques anteriores):
-1. **Hero front** (C = `public/catalog/acuario-cian-lima/hero-front.webp`): «Vista frontal exacta, simétrica, patillas ocultas detrás del frente. Composición, escala y márgenes de la imagen C; cambia solo el armazón.»
-2. **Side left** (C = `acuario-cian-lima/side-left.webp`; refs A + P): «Perfil izquierdo puro, a 90°. Mostrar la patilla plana y ancha de punta a punta y la silueta de las puntas altas de perfil.»
-3. **Three quarter** (C = `acuario-cian-lima/three-quarter.webp`; refs A + P): «Tres cuartos como la imagen A, pero con la composición y el encuadre de la imagen C.»
-4. **Rear three quarter** (C = `acuario-cian-lima/rear-three-quarter.webp`; refs A + P): «Tres cuartos desde atrás: se ve el interior del frente y de las patillas, con la misma translucidez y brillantina.»
-5. **Detail grid** (C = `acuario-cian-lima/detail-grid.webp`; refs A + P): «Cuatro recortes circulares 2×2 con borde difuso y luz desde arriba a la izquierda: puente (arriba izquierda), bisagra (arriba derecha), punta de patilla (abajo izquierda), borde del frente (abajo derecha). Mostrar la translucidez del acetato y la brillantina fina.»
+Cada vez que una vista se aprueba, pasa a ser el ancla de producto para las siguientes. Si una sale mal, se corrige con una frase en el mismo chat («el lente salió con tono, tiene que ser transparente como en la imagen A»).
 
-**Lifestyle** (refs: P + casting de la sección 5.4: hombre = `bulevar-lima/lifestyle-01.webp` y `lifestyle-03.webp`, mujer = `bulevar-lima/lifestyle-02.webp` y `lifestyle-04.webp`): «Foto vertical 9:16, plano medio corto, la persona de las referencias de casting, mirada fuera de cuadro, el armazón de la imagen P puesto, con los ojos visibles a través del lente transparente y a 25 a 35 % de altura del cuadro. Sol bajo y duro desde un costado (17:00 a 18:30), luces cálidas, negros densos, grano leve, realismo documental, sin sonrisa publicitaria, sin texto ni carteles legibles. [Escena de la fila correspondiente del shot list.]»
+**Bloque de producto validado de Nébula** (para comparar con el que escriba la herramienta, o pegarlo directo si no lo hace bien):
+> Armazón óptico ojo de gato oversize, idéntico al de la imagen A: acetato rojo cereza translúcido y brillante con motas muy finas de brillantina apenas visibles, puntas superiores externas altas y afiladas, aros grandes y profundos, puente bajo, patillas planas y anchas junto al frente que se afinan hacia la punta, con un pequeño bloque en la unión. **Lentes completamente transparentes, sin tono, sin degradé y sin reflejos de color: se ve el fondo a través.** No es un anteojo de sol.
 
-**Fallas típicas de la herramienta con este armazón** (rechazar y regenerar): lente con tono o reflejo oscuro (se vuelve «anteojo de sol»), brillantina densa como en las fotos viejas, rojo demasiado oscuro, aros más chicos, puntas menos altas, patillas finas o asimétricas, bisagras de más.
+**Fallas típicas con este armazón** (rechazar y regenerar): lente con tono o reflejo oscuro, brillantina densa como en las fotos viejas, rojo demasiado oscuro, aros más chicos, puntas menos altas, patillas finas o asimétricas, bisagras de más.
 
-**Qué inventa la herramienta, y se acepta:** vistas que la foto no muestra (perfil, trasera, interior de las patillas). Para limitar el riesgo de que lo recibido difiera de lo publicado, cuando llegue el primer armazón físico se lo compara una vez con la imagen P y con el lateral; si algo difiere, se regenera esa vista. Esto no bloquea la publicación.
+**Qué inventa la herramienta, y se acepta:** las vistas que la foto no muestra (perfil, trasera, interior de las patillas) y la cara y el cuerpo de las personas de las lifestyle, que se describen por rasgos en 5.4 (sin fotos de casting, el parecido entre modelos es aproximado). Cuando llegue el primer armazón físico se lo compara una vez con la imagen aprobada y con el perfil; si algo difiere, se regenera esa vista. No bloquea la publicación.
 
 ## 9. Publicación
 - **Por el repo**: reemplazar los archivos con los mismos nombres dentro de `public/catalog/nebula-rubi/` (`hero-front.webp`, `three-quarter.webp`, `side-left.webp`, `rear-three-quarter.webp`, `detail-grid.webp`, `lifestyle-01.webp` a `lifestyle-04.webp`, `product-video.mp4`, `lifestyle-video.mp4`), por pull request. El generador `npm run generate:products` lee esos nombres.
@@ -201,6 +202,6 @@ Prompts por vista (completar cada uno con los dos bloques anteriores):
 ## 10. Decisiones pendientes de Federico
 1. Aprobar el shot list de Nébula o corregirlo.
 2. Confirmar qué datos del proveedor se publican (8.2) y revisar la descripción emocional reescrita para el armazón.
-3. Qué herramienta de imágenes se usa y si acepta varias referencias a la vez (A, P y C). Si no acepta varias, el flujo se hace con la imagen P más el bloque de producto.
+3. Qué herramienta de imágenes se usa (hoy, ChatGPT con el documento adjunto y la imagen A).
 4. Para cada otro modelo en stock: tipo (sol o armazón), una foto del proveedor y su descripción (sección 8.1).
 5. Si los videos se rehacen y si el cierre con logo y «marcos distintos» sigue vigente.
