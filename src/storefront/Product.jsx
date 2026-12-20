@@ -48,7 +48,7 @@ export function ProductDetail({ product, onClose, onAdd, commercialEnabled, deta
             <img src={url} alt="" loading="lazy" decoding="async" {...fade} />
           </button>)}
         </div>
-        {[product.assets.productVideo, product.assets.lifestyleVideo].filter(Boolean).map((url,index) => <div className="ap-video" key={url}>
+        {(product.assets.videos || [product.assets.productVideo, product.assets.lifestyleVideo].filter(Boolean)).map((url,index) => <div className="ap-video" key={url}>
           <video src={url} controls playsInline muted preload="none" aria-label={product.title + ' — video ' + (index + 1)} />
         </div>)}
       </div>
