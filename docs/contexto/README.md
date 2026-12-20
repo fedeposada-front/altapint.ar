@@ -20,6 +20,7 @@ Base de conocimiento para entender el proyecto completo antes de decidir diseño
 | Voz, tono, cliente ideal, qué no es la marca | `01-identidad-y-marca/01_BRAND_CORE_TRANSCRIPTION_12_PAGES.txt` (y PDF) |
 | Fotografía, sombras, composición | `01-identidad-y-marca/02_ALTAPINTAR_VISUAL_SYSTEM.pdf`, `06_..._detail_grid_system.pdf` |
 | Naming, SEO, textos de producto | `01-identidad-y-marca/03_ALTAPINTAR_PRODUCT_OUTPUT_SYSTEM.pdf` |
+| **Generar fotos nuevas** (producto, detail grid, lifestyle; brief de Nébula) | `DIRECCION-VISUAL-FOTOS.md` |
 | Fotos lifestyle | `01-identidad-y-marca/04_ALTAPINTAR_LIFESTYLE_SYSTEM.pdf` |
 | Control de calidad de piezas | `01-identidad-y-marca/05_..._quality_control_system.pdf` |
 | Tarjeta impresa (“entrá distinto”) | `01-identidad-y-marca/altapintar_tarjeta_A6_v2.pdf` |
