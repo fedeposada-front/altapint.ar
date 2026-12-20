@@ -54,6 +54,8 @@ Hojas de contacto en JPG (más fáciles de abrir que los WebP originales), gener
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/producto-malba-rosa-mosaico-armazon.jpg` | Las mismas 5 imágenes de un **armazón** (rosa con patillas de motivo mosaico, lente transparente). Referencia para armazones. |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-bulevar-lima-armazon.jpg` | 4 lifestyle de armazón (cuadrado amarillo, lente transparente). |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-malba-rosa-mosaico-armazon.jpg` | 4 lifestyle de armazón (rosa). |
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/detail-grids-los-12-modelos.jpg` | Los 12 detail grids publicados juntos. Es la referencia obligatoria del detail grid (sección 4). |
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/detail-grid-plano.jpg` | Plano esquemático con la posición y el tamaño de las 4 viñetas sobre el lienzo 9:16. |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-acuario-cian-lima-sol.jpg` | 4 lifestyle de anteojo de sol. |
 
 **Qué muestra cada lifestyle** [Observado]. En las ocho primeras el armazón es la única nota de color; todo lo demás es negro, crudo, blanco o denim. Siempre mirada hacia un costado, fuera de cuadro, luz lateral cálida y baja.
@@ -91,15 +93,40 @@ Sin props, superficies, decoración ni color extra: **solo el producto aporta co
 
 ## 4. Detail grid
 
-**Estructura** [Documentado en `06_detail_grid_system` y Observado]: cuatro recortes circulares grandes en 2×2, con borde invisible (feather muy suave) y mucho aire entre sí. Sin líneas divisorias, cajas, títulos ni números. Nunca debe parecer una interfaz.
+Esta sección es **obligatoria y literal**. Se midió sobre los 12 detail grids publicados (`public/catalog/*/detail-grid.webp`); todos siguen el mismo patrón. Ver los 12 juntos: `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/detail-grids-los-12-modelos.jpg`, y el plano de medidas: `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/detail-grid-plano.jpg`.
 
-**Contenido** [Documentado]: arriba a la izquierda, puente y montante nasal; arriba a la derecha, bisagra y unión patilla-marco; abajo a la izquierda, terminal de la patilla; abajo a la derecha, borde del marco y relación lente-material.
+### 4.1 Qué es
+**Una sola imagen vertical 9:16 con exactamente CUATRO viñetas circulares, en una grilla de 2 columnas × 2 filas, sobre el mismo fondo cálido de las fotos de producto.** Cada viñeta es un macro de una parte distinta del mismo armazón. No es una grilla de fotos rectangulares, no son seis recuadros, no hay bordes duros ni líneas divisorias.
 
-**Luz** [Documentado]: viene de la esquina superior izquierda y la sombra cae suave hacia la inferior derecha.
+### 4.2 Geometría [Observado, medido en los 12 modelos]
+- **Lienzo:** 941×1672 px (9:16), fondo liso cálido ≈`#FAF6F3` (en los modelos publicados entre `#FAF6F1` y `#FFFBF7`). Es el mismo fondo y la misma luz que el hero front.
+- **Viñetas:** cuatro, casi circulares (apenas más altas que anchas, ≈ +4 %). Diámetro aproximado **430 a 460 px de ancho (46 a 49 % del ancho del lienzo)** y 450 a 500 px de alto.
+- **Posición de los centros:** ≈ (25 % del ancho, 34 % del alto), (75 %, 34 %), (25 %, 66 %), (75 %, 66 %).
+- **Separación:** las viñetas casi se tocan: 0 a 3 % del ancho entre columnas y 1 a 8 % del alto entre filas. El bloque completo queda **centrado, entre ≈2 % y ≈98 % del ancho y entre ≈20 % y ≈80 % del alto**. Arriba y abajo queda fondo vacío (≈20 % del alto en cada extremo). No hay títulos, números, etiquetas ni marcos.
+- **Borde de cada viñeta:** feather muy suave, sin contorno. El fondo dentro de la viñeta es casi idéntico al del lienzo (apenas 1 a 4 % más gris hacia el borde, como un viñeteado de estudio), así que el círculo se insinúa pero no se ve como un recuadro. El producto puede salirse del círculo: el armazón se corta suavemente contra el borde de la viñeta.
 
-**Formato** [Observado]: lienzo 9:16 (941×1672), con el grid centrado ocupando aproximadamente del 20 al 78 % de la altura, sobre el mismo fondo cálido. El documento escrito pide lienzo cuadrado 1:1; vale lo publicado.
+### 4.3 Qué muestra cada viñeta [Documentado en `06_detail_grid_system` y Observado]
+Todas son **macros del mismo armazón**, con su propia sombra de contacto suave en el piso de la viñeta, en foco nítido en la zona principal.
+1. **Arriba a la izquierda: el puente y el montante nasal, de frente**, con la cámara apenas baja. Se ven los bordes internos de los dos aros; los lentes quedan cortados por el borde del círculo.
+2. **Arriba a la derecha: la bisagra y la unión patilla-marco**, vista de tres cuartos desde afuera, con la patilla abierta hacia la derecha. El herraje metálico (o su bloque transparente) es el punto de foco.
+3. **Abajo a la izquierda: la punta de la patilla (terminal)**, aislada en diagonal, con su sombra en el piso. Se ve el espesor y el remate redondeado.
+4. **Abajo a la derecha: la esquina o el borde del frente y la relación lente-material**, de tres cuartos, mostrando el volumen del frente, el espesor del acetato y el lente.
 
-**Objetivo** [Documentado]: generar deseo táctil. Priorizar materialidad, transparencia, espesor y reflejos reales. Si parece un ecommerce técnico, se rehace.
+Un armazón con lente transparente (Malba, Bulevar) se ve en la viñeta 4 con el aro vacío: el fondo se ve a través del lente y no hay tono, reflejo oscuro ni degradé.
+
+### 4.4 Luz y materia [Documentado y Observado]
+Luz suave de estudio que viene de la **esquina superior izquierda**; sombra de contacto corta y difusa hacia abajo y a la derecha. Reflejos reales en el acetato, transparencia y espesor visibles, textura de las partículas o de la brillantina a escala macro. Sin props, sin manos, sin texto, sin logos. Objetivo [Documentado]: deseo táctil; si parece una ficha técnica de ecommerce, se rehace.
+
+### 4.5 Errores que se rechazan (ya ocurrieron)
+- Grilla de **recuadros rectangulares** de borde a borde, con bordes duros o líneas blancas entre ellos.
+- **Seis** o más imágenes en lugar de cuatro; grilla de 2×3.
+- Macros que ocupan todo el lienzo sin aire arriba y abajo, o que no tienen fondo cálido visible entre las viñetas.
+- Viñetas con contorno dibujado, sombra tipo tarjeta o fondo blanco puro que las delata como cajas.
+- Una viñeta con una vista que no corresponde al orden de 4.3, o dos viñetas de la misma parte.
+- Un armazón distinto del aprobado (forma, color, brillantina, lente).
+
+### 4.6 Forma de pedirlo
+Un solo pedido: «Generá el **detail grid** siguiendo literalmente la sección 4: un lienzo 9:16 con cuatro viñetas circulares en 2×2 con feather, de las cuatro partes de 4.3, sobre fondo cálido #FAF6F3, bloque centrado entre el 20 y el 80 % del alto. Usá el armazón aprobado.» Si la herramienta no hace círculos con feather limpios, se pueden generar los cuatro macros por separado en cuadrado y componer la grilla después.
 
 ## 5. Lifestyle (4 fotos por modelo)
 
@@ -151,7 +178,7 @@ Cada una de las cuatro fotos cambia de fondo, ropa, prop, energía y plano. Entr
 
 ## 7. QA antes de entregar (si un punto falla, se rehace)
 Producto: fondo cálido liso, una sola sombra difusa, armazón centrado y apoyado, sin props, solo el producto aporta color, hiperrealista, mismos ángulo, escala y luz que la referencia.
-Detail grid: 4 círculos 2×2, feather invisible, luz arriba a la izquierda, sin líneas, números ni texto.
+Detail grid (sección 4, punto por punto): exactamente 4 viñetas circulares 2×2 de ≈46 a 49 % del ancho, casi tangentes, bloque centrado entre el 20 y el 80 % del alto, feather invisible, fondo cálido entre ellas, partes en el orden de 4.3, luz arriba a la izquierda, sin recuadros, líneas, números ni texto.
 Lifestyle: ¿es la misma persona que en las referencias?, ¿mira fuera de cuadro?, ¿luz natural lateral dura?, ¿plano medio corto 9:16?, ¿gesto y no pose?, ¿styling sobrio?, ¿cartelería sin errores?
 **Fidelidad del producto (obligatoria)**: el armazón de cada foto tiene que ser el mismo objeto que en `hero-front.webp`: forma, color, brillo o brillantina, grosor, escala y tamaño de las puntas. Se comparan lado a lado.
 Preguntas finales [Documentado]: ¿se siente argentino, humano y editorial?, ¿parece una marca real?, ¿parece IA genérica?
@@ -199,7 +226,7 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 > Con eso, respondé primero con el bloque de producto (descripción precisa del producto de la foto, que va a ser su definición fija) y qué vistas vas a tener que deducir. Esperá mi OK. Después generá una imagen por vez, en el orden del documento, y esperá mi aprobación antes de la siguiente. El producto de todas las imágenes es exactamente el de mi foto. Sin texto, logos ni números dentro de la imagen. No inventes datos técnicos.
 
 **Si la herramienta pide una orden por vista**, estas son las instrucciones cortas (misma conversación):
-1. «Generá **Hero front** según la sección 3.» 2. «Generá **Side left** según la sección 3.» 3. «**Three quarter**…» 4. «**Rear three quarter**…» 5. «Generá **Detail grid** según la sección 4.»
+1. «Generá **Hero front** según la sección 3.» 2. «Generá **Side left** según la sección 3.» 3. «**Three quarter**…» 4. «**Rear three quarter**…» 5. «Generá el **detail grid** siguiendo literalmente la sección 4 (cuatro viñetas circulares 2×2).»
 6. a 9. «Generá **Lifestyle 01** (y luego 02, 03, 04) según las secciones 5 y 5.7 [si es armazón], con esta escena: [fila del shot list]. Casting según 5.4.»
 
 Cada vez que una vista se aprueba, pasa a ser el ancla de producto para las siguientes. Si una sale mal, se corrige con una frase en el mismo chat («el lente salió con tono, tiene que ser transparente como en la imagen A»).
