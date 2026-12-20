@@ -152,13 +152,21 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 ### 8.2 Nébula — Rubí (`nebula-rubi`)
 **Qué pasó** [dicho por Federico, 2026-12-20]: las fotos publicadas eran de una versión de **anteojo de sol** (lente con tono). El producto que Federico tiene en stock es un **armazón con lente sin tono**. Por eso las nueve imágenes actuales (cinco de producto y cuatro lifestyle) no sirven y hay que generarlas de nuevo. Sus dos videos también.
 
-**Armazón** [Observado en las fotos actuales; confirmar con Federico que la forma y el color son los del producto en stock]: rojo rubí translúcido con microbrillantina encapsulada, silueta ojo de gato oversize de puntas altas y afiladas, patillas rectas del mismo rojo, bisagra metálica plateada. **Lente transparente, sin tono.** Los archivos actuales sirven como referencia de forma, color y brillantina, nunca del lente: el lente gris humo de esas fotos es justamente lo incorrecto.
+**Armazón real** [Observado en la foto del proveedor, solo vista en tres cuartos; Federico la pasó el 2026-12-20]: rojo cereza translúcido y brillante, con **motas finas de brillantina apenas visibles** (no el brillo denso de las fotos publicadas), silueta ojo de gato oversize con las puntas superiores externas altas y afiladas, **aros grandes y profundos** (el lente inferior muy redondeado y alto), puente bajo y suave, patillas planas y anchas junto al frente que se afinan hacia la punta, con un pequeño bloque en la unión. **Lente transparente, sin tono.** Es la referencia de forma, color y lente.
 
-**Entrada que falta**: fotos reales del armazón físico con su lente transparente. Sin eso, la herramienta tiene que partir de la forma de las fotos actuales y Federico tiene que aprobar la fidelidad.
+**Las fotos publicadas no son este armazón con otro lente**: comparadas lado a lado, el modelo publicado tiene lentes más chicos, brillantina densa y un rojo más oscuro. Se descartan también como referencia de forma. La referencia es la foto real del armazón en stock; no se publica en el repo (el repo es público y la imagen es del proveedor), se carga directo en la herramienta.
+
+**Entrada que falta**: con una sola vista no alcanza para generar frente, perfil y vista trasera sin que el armazón se deforme. Hacen falta fotos propias del armazón físico: frente, perfil, tres cuartos, vista trasera y un primer plano de la brillantina, sobre fondo claro y luz suave, con el lente transparente puesto.
+
+**Datos del proveedor: qué se puede usar y qué no.** El listado que pasó Federico describe el **anteojo de sol** del mismo proveedor (negro, lente gris degradé), no este armazón. Usar solo como pista y verificar midiendo el producto físico:
+- Pista de medidas: ancho frontal 148 mm, lente 71 × 59 mm, puente 16 mm, patilla 150 mm, 35 g. El propio listado dice que se midieron a mano y son de referencia.
+- No aplica a un armazón sin tono: «lentes HD», categoría de filtro 2, polarización, protección UV400 y «bloquea el 100 % de UVA y UVB» (afirmación del proveedor sin verificar), «fotocromático» y los adjetivos de marketing («lujo», «estrella»).
+- Se contradice dentro del listado: forma «square» y «ojo de gato», género «mujeres» y «moderado (unisex)».
+- El nombre de marca y el modelo del proveedor no se publican.
 
 **Carácter** [`product.md`]: «profundo, como resina líquida con partículas suspendidas»; «nocturno, de vidriera prendida después de las siete, de galería en Palermo»; presencia, no delicadeza; funciona con básicos (denim negro, cuero usado, algodón crudo, remera blanca, maquillaje mínimo). La brillantina se enciende con el sol o con luz lateral de tarde.
 
-**Alerta sobre los textos de `product.md`**: se escribieron para la versión de sol. «Lentes HD de policarbonato» y «protección solar UV400» **no deben publicarse** para un armazón sin tono salvo que la ficha del proveedor o el producto físico lo confirmen. La descripción emocional menciona el sol y el lente; revisarla. Al cargar Nébula en el panel: categoría **Armazones**, y texto y especificaciones verificados.
+**Alerta sobre los textos de `product.md`**: se escribieron para la versión de sol (y hablan de «microbrillantina encapsulada» y «luz que le pega al lente»; el armazón real tiene brillantina muy fina). «Lentes HD de policarbonato» y «protección solar UV400» **no deben publicarse** para un armazón sin tono salvo que la ficha del proveedor o el producto físico lo confirmen. La descripción emocional menciona el sol y el lente; revisarla. Al cargar Nébula en el panel: categoría **Armazones**, y texto y especificaciones verificados.
 
 **Shot list lifestyle** [Propuesta, aprobar antes de generar]. Armazón con lente transparente: ojos visibles, mirada fuera de cuadro, luz lateral de tarde que enciende la brillantina, armazón completo y nítido.
 1. **Hombre 01**: esquina de San Telmo o Palermo con vidriera encendida al fondo, campera de cuero usado y remera blanca, ajustándose el armazón con un dedo.
@@ -172,7 +180,7 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 - Nébula sigue oculta hasta que Federico apruebe las fotos nuevas.
 
 ## 10. Decisiones pendientes de Federico
-1. Confirmar que la forma y el color del armazón de Nébula en stock son los de las fotos actuales, y pasar fotos reales del armazón con su lente.
+1. Fotos propias del armazón de Nébula en stock (lista en la sección 8.2) y su medida real con regla.
 2. Aprobar el shot list de Nébula o corregirlo.
 3. Pasar la ficha técnica verificada de Nébula (material, lente, medidas, protección) y revisar su descripción.
 4. Qué herramienta de imágenes se usa y si acepta varias referencias (producto más casting).
