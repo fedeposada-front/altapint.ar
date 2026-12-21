@@ -202,10 +202,32 @@ El primer lifestyle de Nébula generado fue rechazado: hombre con campera de cue
 - **Señales de vida real**: cables, caños de gas, stickers y pegatinas, un cartel de alquiler, una bicicleta, un sifón de soda, mate y termo.
 - **Se evitan**: estética de Nueva York, París o Milán, carteles en inglés, neones, azoteas, bares de hotel, cartelería con texto inventado (ver 5.5).
 
-## 6. Video (si se hacen con la misma herramienta)
-- Formato publicado [Observado]: 470×784 px, 5 s, 30 fps (151 cuadros), MP4.
-- **Producto**: giro de 360° tipo stop motion físico, mismo fondo, escala y luz que las fotos, sin texto. El documento pide cuadros cada 15° y cierre con logo y «marcos distintos»; en los cuadros revisados no se vio el cierre con logo, decisión pendiente.
-- **Lifestyle**: animación leve de la foto (giro de cabeza, micro movimiento). Que no termine con sonrisa mirando a cámara.
+## 6. Video (2 por modelo)
+Se generan **a partir de las fotos ya aprobadas** (imagen a video), nunca desde cero, para que el armazón sea el mismo. Herramienta: cualquiera que haga imagen a video (Sora, Veo, Kling, Runway u otra); el documento no depende de una en particular. Se hace una vez aprobadas las cinco fotos de producto y las cuatro lifestyle.
+
+### 6.1 Formato final [Observado en los 24 videos publicados]
+MP4 H.264, sin audio, **470×784 px (9:16)**, **30 fps, 151 cuadros (5,03 s)**, yuv420p, con `faststart`. Peso publicado: producto 150 a 190 KB, lifestyle 280 a 800 KB. Tope del panel: **8 MB**. Sin texto, logos ni números dentro del video. Las herramientas suelen entregar otro formato: se conforma después (6.4).
+
+### 6.2 Video de producto (`product-video.mp4`)
+- **Qué es** [Observado]: el armazón gira 360° sobre su eje vertical, centrado, sobre el mismo fondo cálido, con la misma escala y luz que el hero front y una sombra de contacto suave que lo acompaña. Cámara fija, sin zoom ni cortes.
+- **Dos estilos publicados**: 8 de 12 modelos tienen **giro continuo** (cada cuadro cambia) y 4 (Acuario, Bulevar, Liniers, Riada) tienen **stop motion**: 8 poses sostenidas unos 17 cuadros (≈0,55 s) con salto instantáneo entre pose y pose. **Para Nébula se usa giro continuo**, el estilo mayoritario y el que más herramientas hacen bien.
+- **Cuadro inicial**: la vista tres cuartos aprobada (`three-quarter`). Cuadros finales: el giro completa la vuelta.
+- **Prompt** (adjuntando la foto tres cuartos aprobada como primer cuadro): «Video de 5 segundos, cámara fija. El armazón de la imagen gira solo 360° sobre su eje vertical a velocidad constante, centrado sobre fondo cálido liso #FAF6F3, con una única sombra de contacto suave que gira con él. Luz de estudio fija. El armazón no cambia de forma, color, brillantina ni lente en ningún cuadro: lente completamente transparente. Sin zoom, sin cortes, sin texto, sin logos, sin partículas ni efectos.»
+- **Se rechaza si**: el armazón se deforma o cambia de color en algún punto del giro, el lente se tiñe, aparece un segundo armazón, la sombra salta, el fondo cambia de tono o la cámara se mueve.
+
+### 6.3 Video lifestyle (`lifestyle-video.mp4`)
+- **Qué es** [Observado]: la foto lifestyle 01 (Hombre 01) en movimiento leve durante 5 s: cámara fija, la persona respira, parpadea, gira apenas la cabeza o mueve una mano, y el entorno se mueve apenas (sombras de hojas, gente al fondo, vapor). En los publicados la persona mira fuera de cuadro casi todo el video y al final gira un poco la cabeza hacia cámara con gesto serio.
+- **Cuadro inicial**: la lifestyle 01 aprobada.
+- **Prompt** (adjuntando esa foto como primer cuadro): «Video de 5 segundos de esta foto, cámara fija y sin zoom. Movimiento mínimo y natural: respira, parpadea una vez, mueve apenas la cabeza y las manos; se mueven levemente las sombras y la gente del fondo. La persona sigue mirando hacia afuera de cuadro y, al final, gira un poco la cabeza hacia la cámara con gesto serio. No sonríe, no hace gestos de publicidad, no se toca el armazón. El rostro, el armazón y la ropa no cambian de forma ni de color. Luz y grano de documental, sin efectos, sin texto.»
+- **Se rechaza si**: la cara cambia o se deforma, sonríe a cámara, el armazón cambia o se tiñe el lente, el movimiento es exagerado o parece animación, o aparece texto.
+
+### 6.4 Conformar al formato publicado
+Se hace después de generar, con `ffmpeg` (sirve para cualquier video de cualquier herramienta): recorta a 9:16, escala a 470×784, fija 30 fps y 151 cuadros, quita el audio y comprime:
+`ffmpeg -i entrada.mp4 -vf "scale=470:784:force_original_aspect_ratio=increase,crop=470:784,fps=30" -frames:v 151 -an -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -movflags +faststart product-video.mp4`
+Si el video original dura menos de 5 s se estira o se repite el último cuadro; si dura más, se recorta lo que sobra. Revisar el peso (tope 8 MB) y mirarlo completo antes de publicar. Se publica por el repo (`public/catalog/<slug>/product-video.mp4` y `lifestyle-video.mp4`) o por el panel (subir MP4).
+
+### 6.5 Decisión pendiente
+El documento original pide cierre con logo y «marcos distintos» al final del video. No se vio en los cuadros publicados que se revisaron: no se agrega salvo que Federico lo pida.
 
 ## 7. QA antes de entregar (si un punto falla, se rehace)
 Producto: fondo cálido liso, una sola sombra difusa, armazón centrado y apoyado, sin props, solo el producto aporta color, hiperrealista, mismos ángulo, escala y luz que la referencia.
