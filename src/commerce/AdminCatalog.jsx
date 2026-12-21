@@ -15,9 +15,10 @@ const messages = {
   catalog_full: 'El catálogo llegó al tope de 100 modelos.',
   invalid_request: 'Revisá los campos: respetá los largos y no uses los símbolos < >.',
   media_unavailable: 'Las fotos y los videos todavía no están disponibles.',
-  file_too_large: 'El archivo pesa demasiado: fotos hasta 2 MB y videos hasta 25 MB.',
+  file_too_large: 'El archivo pesa demasiado: fotos hasta 2 MB y videos hasta 8 MB.',
   invalid_file: 'El archivo no es válido: las fotos se convierten a WebP y los videos tienen que ser MP4.',
-  media_full: 'Cada modelo admite hasta 30 archivos.'
+  media_full: 'Cada modelo admite hasta 30 archivos.',
+  storage_full: 'El almacenamiento de fotos y videos está lleno. Borrá archivos que no uses.'
 }
 async function request(method = 'GET', value, signal, path = endpoint) {
   const response = await fetch(path, {
@@ -129,7 +130,7 @@ function MediaEditor({ sku, items, setMedia }) {
     for (const [index, file] of files.entries()) {
       setBusy((kind === 'image' ? 'Subiendo foto ' : 'Subiendo video ') + (index + 1) + ' de ' + files.length + '…')
       try {
-        if (kind === 'video' && (file.type !== 'video/mp4' || file.size > 25 * 1024 * 1024)) throw new Error('El video tiene que ser MP4 y pesar hasta 25 MB.')
+        if (kind === 'video' && (file.type !== 'video/mp4' || file.size > 8 * 1024 * 1024)) throw new Error('El video tiene que ser MP4 y pesar hasta 8 MB.')
         const body = kind === 'image' ? await toWebp(file) : file
         const data = await request('POST', body, undefined, mediaEndpoint + '?sku=' + encodeURIComponent(sku) + '&kind=' + kind)
         if (!data.media?.id) throw new Error('Respuesta inválida.')
@@ -178,7 +179,7 @@ function MediaEditor({ sku, items, setMedia }) {
       </ul>}
       <div className="flex flex-wrap gap-4 text-sm">
         <label>Agregar fotos<input className="mt-1 block" type="file" accept="image/*" multiple onChange={e => add(e, 'image')} disabled={!!busy} /></label>
-        <label>Agregar video (MP4, hasta 25 MB)<input className="mt-1 block" type="file" accept="video/mp4" onChange={e => add(e, 'video')} disabled={!!busy} /></label>
+        <label>Agregar video (MP4, hasta 8 MB)<input className="mt-1 block" type="file" accept="video/mp4" onChange={e => add(e, 'video')} disabled={!!busy} /></label>
       </div>
       {busy && <p role="status" className="text-sm">{busy}</p>}
       {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
