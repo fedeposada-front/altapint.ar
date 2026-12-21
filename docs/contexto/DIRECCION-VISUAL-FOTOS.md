@@ -56,6 +56,7 @@ Hojas de contacto en JPG (más fáciles de abrir que los WebP originales), gener
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-malba-rosa-mosaico-armazon.jpg` | 4 lifestyle de armazón (rosa). |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/detail-grids-los-12-modelos.jpg` | Los 12 detail grids publicados juntos. Es la referencia obligatoria del detail grid (sección 4). |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/detail-grid-plano.jpg` | Plano esquemático con la posición y el tamaño de las 4 viñetas sobre el lienzo 9:16. |
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-casting-12-modelos.jpg` | **Hoja principal de lifestyle**: las fotos 01 (hombre) y 02 (mujer) de los 12 modelos publicados, juntas. Muestra el casting, el encuadre, la luz, la ropa gastada, los props y los lugares que se repiten en todo el catálogo. |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-acuario-cian-lima-sol.jpg` | 4 lifestyle de anteojo de sol. |
 
 **Qué muestra cada lifestyle** [Observado]. En las ocho primeras el armazón es la única nota de color; todo lo demás es negro, crudo, blanco o denim. Siempre mirada hacia un costado, fuera de cuadro, luz lateral cálida y baja.
@@ -167,9 +168,39 @@ Cada una de las cuatro fotos cambia de fondo, ropa, prop, energía y plano. Entr
 
 ### 5.7 Lifestyle de armazones (lente transparente) [Observado en Malba y Bulevar]
 - **Los ojos se ven** a través del lente: la mirada es parte de la foto (sigue siendo fuera de cuadro, nunca a cámara). Controlar el reflejo para que no tape los ojos.
-- Gestos propios del armazón [Documentado en LS-01]: mirar por encima del armazón, ajustárselo con un dedo, bajar la mirada a un libro, un cuaderno o la taza.
+- Gestos [Observado]: bajar la mirada a un libro, un cuaderno o la taza, o mirar hacia afuera de cuadro con las manos ocupadas. **En las 24 fotos de la hoja `lifestyle-casting-12-modelos.jpg` nadie se toca el armazón.** Tocarse o ajustarse el armazón queda en LS-01 como idea, pero produce una pose de campaña y se descarta.
 - Referencias: `public/catalog/malba-rosa-mosaico/lifestyle-01.webp` a `04` y `public/catalog/bulevar-lima/lifestyle-01.webp` a `04`.
 - El resto (casting, luz, locaciones, vestuario) no cambia.
+
+### 5.8 Realismo documental: cómo evitar el aspecto de IA [Observado + rechazo del 2026-12-20]
+El primer lifestyle de Nébula generado fue rechazado: hombre con campera de cuero nueva tocándose el armazón, cara llenando el cuadro, luz dorada a contraluz con halo, piel y cuero con brillo plástico, fondo de vidriera con bokeh perfecto y ninguna señal de barrio. Se leía como modelo internacional de campaña y no como un vecino de San Telmo. Referencia de lo correcto: `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-casting-12-modelos.jpg`.
+
+| | **Rechazar** (aspecto IA / campaña) | **Correcto** (lo publicado) |
+|---|---|---|
+| Encuadre | Cara enorme, retrato tipo beauty: la cabeza ocupa ≈ 42 % del alto | La cabeza ocupa ≈ 28 a 34 % del alto; se ven hombros, torso, manos y el prop sobre la mesa; el sujeto no es simétrico ni está centrado |
+| Luz | Contraluz dorado con halo, borde de luz en el pelo, destellos y luces de vidriera desenfocadas | Sol bajo y lateral, duro, con sombras de bordes definidos (ventana, persiana, hojas) sobre piel y pared; sin halos; negros densos; relleno mínimo |
+| Piel | Pareja, pulida o cerosa, poros hipernítidos y brillo aceitoso | Tono desparejo, brillo leve solo en frente y nariz, ojeras, arrugas de expresión, vello, lunares, barba despareja; sin retoque |
+| Pelo | Rulos perfectos de peluquería | Frizz, mechones sueltos, aplastado de un lado |
+| Ropa | Cuero nuevo y brillante, remera impecable | Ropa usada y lavada, opaca, con arrugas, pelusa y puños gastados; el cuero, solo gastado y mate |
+| Fondo | Vidriera genérica con bokeh cálido | Revoque descascarado, hormigón manchado, persiana de chapa, puerta vieja de madera o hierro, baldosas de vereda rotas, cables, plátanos; el fondo se lee, no se derrite |
+| Pose | Mano tocando el armazón, gesto de campaña | Manos ocupadas en algo cotidiano (taza, cuaderno, mate, cámara, vaso); la persona no sabe que la miran |
+| Textura | Limpia y nítida al extremo, tipo HDR | Grano leve de película, algo de desenfoque en los bordes, micro-movimiento; sin nitidez exagerada |
+| Producto | Reflejos especulares exagerados, veteado o tinte que no tiene | Idéntico al armazón aprobado; reflejos naturales de luz de tarde |
+
+**Test final**: se mira la foto chica, como en la grilla de la tienda. Si parece campaña, retrato de estudio o «modelo», se rehace.
+
+**Bloque de realismo** (se agrega a todos los pedidos lifestyle):
+> Foto documental de calle, no retrato de campaña. Cámara 35 mm, f/4, grano leve de película 400 ISO. Sol bajo y lateral de tarde, duro, con sombras definidas; sin contraluz dorado ni halo. Piel real y despareja, con poros, ojeras, vello y barba irregular, sin retoque ni brillo plástico. Pelo con frizz y mechones sueltos. Ropa usada, lavada y opaca, con arrugas. La persona está ocupada en algo cotidiano con las manos, mira hacia afuera de cuadro y no toca el armazón. La cabeza ocupa un tercio del alto del cuadro, se ven los hombros, las manos y el prop. Fondo real y legible, de barrio antiguo de Buenos Aires. Sin bokeh exagerado, sin HDR, sin look de modelo ni de publicidad.
+
+### 5.9 Argentinidad: personas y lugares [Observado + dirección de Federico, 2026-12-20]
+**Personas.** Vecinos de barrio porteño, no modelos internacionales. Rasgos de mezcla rioplatense (ítalo-española y criolla): tez trigueña u oliva, cejas marcadas, nariz con carácter, rasgos algo asimétricos, pelo oscuro, entre 30 y 38 años, físico cotidiano (ni gimnasio ni atlético). Expresión neutra o pensativa. Se evitan la mandíbula esculpida, la sonrisa blanqueada, el bronceado de playa y la simetría perfecta. Las dos personas son las del casting de 5.4 y de la hoja de casting.
+
+**Lugares.** La foto tiene que leerse como barrio con historia, antiguo pero vivido y ya actualizado: San Telmo y Palermo Viejo, también Chacarita y Almagro.
+- **San Telmo**: veredas angostas de baldosa vieja y adoquines, casas coloniales e italianizantes de dos plantas con balcones de hierro, puertas altas de madera con herrajes, revoque descascarado ocre o gris, persianas de chapa, faroles, bares notables con mesas de mármol o madera, carteles de comercio de barrio pintados a mano.
+- **Palermo Viejo**: casas bajas con enredadera, fachadas restauradas con carpintería negra, bares y galerías con mesas en la vereda, murales, plátanos.
+- **Mezcla de lo antiguo con lo nuevo**: un local moderno detrás de una fachada vieja, una galería en una casa chorizo, un café de especialidad en un zaguán.
+- **Señales de vida real**: cables, caños de gas, stickers y pegatinas, un cartel de alquiler, una bicicleta, un sifón de soda, mate y termo.
+- **Se evitan**: estética de Nueva York, París o Milán, carteles en inglés, neones, azoteas, bares de hotel, cartelería con texto inventado (ver 5.5).
 
 ## 6. Video (si se hacen con la misma herramienta)
 - Formato publicado [Observado]: 470×784 px, 5 s, 30 fps (151 cuadros), MP4.
@@ -179,7 +210,7 @@ Cada una de las cuatro fotos cambia de fondo, ropa, prop, energía y plano. Entr
 ## 7. QA antes de entregar (si un punto falla, se rehace)
 Producto: fondo cálido liso, una sola sombra difusa, armazón centrado y apoyado, sin props, solo el producto aporta color, hiperrealista, mismos ángulo, escala y luz que la referencia.
 Detail grid (sección 4, punto por punto): exactamente 4 viñetas circulares 2×2 de ≈46 a 49 % del ancho, casi tangentes, bloque centrado entre el 20 y el 80 % del alto, feather invisible, fondo cálido entre ellas, partes en el orden de 4.3, luz arriba a la izquierda, sin recuadros, líneas, números ni texto.
-Lifestyle: ¿es la misma persona que en las referencias?, ¿mira fuera de cuadro?, ¿luz natural lateral dura?, ¿plano medio corto 9:16?, ¿gesto y no pose?, ¿styling sobrio?, ¿cartelería sin errores?
+Lifestyle: ¿es la misma persona que en las referencias?, ¿mira fuera de cuadro?, ¿luz natural lateral dura?, ¿plano medio corto 9:16?, ¿gesto y no pose?, ¿styling sobrio?, ¿cartelería sin errores?, ¿pasa el test de realismo de 5.8 y la argentinidad de 5.9?, ¿nadie se toca el armazón?
 **Fidelidad del producto (obligatoria)**: el armazón de cada foto tiene que ser el mismo objeto que en `hero-front.webp`: forma, color, brillo o brillantina, grosor, escala y tamaño de las puntas. Se comparan lado a lado.
 Preguntas finales [Documentado]: ¿se siente argentino, humano y editorial?, ¿parece una marca real?, ¿parece IA genérica?
 Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del panel).
@@ -211,11 +242,11 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 
 **Alerta sobre los textos de `product.md`**: se escribieron para la versión de sol (hablan de «microbrillantina encapsulada», «lentes HD», «UV400» y luz sobre el lente). Hay que reescribirlos para el armazón (8.2, datos) antes de cargarlos. Al cargar Nébula en el panel: categoría **Armazones**.
 
-**Shot list lifestyle** [Propuesta, aprobar antes de generar]. Armazón con lente transparente: ojos visibles, mirada fuera de cuadro, luz lateral de tarde que enciende la brillantina, armazón completo y nítido.
-1. **Hombre 01**: esquina de San Telmo o Palermo con vidriera encendida al fondo, campera de cuero usado y remera blanca, ajustándose el armazón con un dedo.
-2. **Mujer 01**: mesa de vereda de café con pizarra, tank negro y blazer crudo, taza con las dos manos.
-3. **Hombre 02**: pared de hormigón con grafiti en Chacarita, remera negra lisa, mirando por encima del armazón.
-4. **Mujer 02**: puerta antigua de hierro y vidrio con reflejo de la calle, campera de cuero cerrada y remera blanca, libro o cuaderno en la mano.
+**Shot list lifestyle** [Propuesta, corregida el 2026-12-20 tras el primer intento rechazado; aprobar antes de generar]. Armazón con lente transparente: ojos visibles, mirada fuera de cuadro, luz lateral de tarde que enciende la brillantina, armazón completo y nítido, nadie se toca el armazón. Siempre con el bloque de realismo de 5.8 y los lugares de 5.9.
+1. **Hombre 01**: mesa de vereda de un bar de San Telmo con pizarra de café, campera de trabajo negra lavada sobre remera oscura, espresso con vaso de agua, hombros hacia la izquierda.
+2. **Mujer 01**: esquina de Palermo Viejo con fachada de revoque y carpintería negra, tank negro y blazer crudo gastado, taza con las dos manos, mirada hacia afuera de cuadro.
+3. **Hombre 02**: pared de hormigón con grafiti en Chacarita o persiana de chapa, buzo negro de punto, cuaderno negro en las manos, mirando hacia un costado.
+4. **Mujer 02**: puerta antigua de hierro o madera de San Telmo, musculosa negra y pantalón crudo, sentada en el escalón con un vaso de café helado.
 
 ### 8.3 Cómo generar desde una sola foto (una vista por vez)
 **Entradas.** La herramienta lee el repo público por su cuenta (este documento y las fotos de `public/catalog/`). Federico solo pega el prompt de arranque; después la herramienta le pide una foto del producto y la descripción técnica del proveedor, y recién ahí empieza a generar.
@@ -227,7 +258,7 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 
 **Si la herramienta pide una orden por vista**, estas son las instrucciones cortas (misma conversación):
 1. «Generá **Hero front** según la sección 3.» 2. «Generá **Side left** según la sección 3.» 3. «**Three quarter**…» 4. «**Rear three quarter**…» 5. «Generá el **detail grid** siguiendo literalmente la sección 4 (cuatro viñetas circulares 2×2).»
-6. a 9. «Generá **Lifestyle 01** (y luego 02, 03, 04) según las secciones 5 y 5.7 [si es armazón], con esta escena: [fila del shot list]. Casting según 5.4.»
+6. a 9. «Generá **Lifestyle 01** (y luego 02, 03, 04) siguiendo literalmente las secciones 5, 5.7 [si es armazón], 5.8 (con su bloque de realismo) y 5.9, con esta escena: [fila del shot list]. Casting según 5.4. Mirá la hoja `lifestyle-casting-12-modelos.jpg`.»
 
 Cada vez que una vista se aprueba, pasa a ser el ancla de producto para las siguientes. Si una sale mal, se corrige con una frase en el mismo chat («el lente salió con tono, tiene que ser transparente como en la imagen A»).
 
