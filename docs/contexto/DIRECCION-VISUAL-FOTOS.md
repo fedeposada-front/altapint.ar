@@ -57,6 +57,7 @@ Hojas de contacto en JPG (más fáciles de abrir que los WebP originales), gener
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/detail-grids-los-12-modelos.jpg` | Los 12 detail grids publicados juntos. Es la referencia obligatoria del detail grid (sección 4). |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/detail-grid-plano.jpg` | Plano esquemático con la posición y el tamaño de las 4 viñetas sobre el lienzo 9:16. |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-casting-12-modelos.jpg` | **Hoja principal de lifestyle**: las fotos 01 (hombre) y 02 (mujer) de los 12 modelos publicados, juntas. Muestra el casting, el encuadre, la luz, la ropa gastada, los props y los lugares que se repiten en todo el catálogo. |
+| `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-entornos-03-04-12-modelos.jpg` | Las fotos 03 y 04 de los 12 modelos publicados. Con la hoja de casting completan las 48 lifestyle y muestran los entornos que ya existen (5.10). |
 | `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-acuario-cian-lima-sol.jpg` | 4 lifestyle de anteojo de sol. |
 
 **Qué muestra cada lifestyle** [Observado]. En las ocho primeras el armazón es la única nota de color; todo lo demás es negro, crudo, blanco o denim. Siempre mirada hacia un costado, fuera de cuadro, luz lateral cálida y baja.
@@ -151,20 +152,31 @@ Un solo pedido: «Generá el **detail grid** siguiendo literalmente la sección 
 - Altas luces cálidas, negros densos, grano leve de película 400 ISO empujada. Sin HDR ni claridad exagerada.
 - Paleta del entorno apagada y baja en saturación: negros, grafitos, crudo, blanco, hormigón, revoque desgastado, madera oscura. La paleta de LS-01 (`#F5F1E8` a `#0D0D0D`) es solo para dirección de foto y vestuario.
 
-### 5.4 Casting recurrente [Observado]
-En los 12 modelos se repiten **las mismas dos personas**. El orden es Hombre 01, Mujer 01, Hombre 02, Mujer 02 (a simple vista, el segundo hombre y la segunda mujer son la misma cara con otra ropa y otro lugar). La herramienta debe tomar la identidad de las referencias de la sección 2 y no inventar personas nuevas.
-- **Hombre**: treintañero, pelo castaño oscuro rizado u ondulado, bigote y barba corta, aro chico en una oreja, a veces tatuajes en el antebrazo.
-- **Mujer**: treintañera, pelo oscuro recogido en rodete con flequillo recto, aros de aro, tatuajes en brazos y manos en varias fotos, cejas marcadas.
-- Nunca cuerpos hipermodelizados, piel retocada, peinados de set.
+### 5.4 Casting: cuatro personas distintas, sin género [Decisión de Federico, 2026-12-20; reemplaza lo observado]
+**Lo observado** en los 12 modelos publicados es que se repiten las mismas dos personas (un hombre y una mujer, siempre iguales). Para todo set nuevo **ya no se hace así**: dentro de cada modelo aparecen **cuatro personas diferentes, dos hombres y dos mujeres**, y no se repiten de un modelo a otro. Dos hombres con la misma cara y la misma barba, o dos mujeres iguales con otra ropa, se rechazan: parecen gemelos.
+
+**Por qué: la marca es sin género.** El mensaje es «a todos les queda bien»: el mismo armazón sobre un hombre de un estilo, otro hombre de otro estilo, una mujer de un estilo y otra mujer de otro. Cada persona tiene su propio estilo, edad y forma de cara. No hay fotos «de hombre» ni «de mujer»; el armazón nunca se presenta como masculino o femenino.
+
+**Perfiles de casting** (rasgos para dar a la herramienta; no se copian caras de otras fotos):
+- **Hombre A** (barrial, relajado): 30 a 38 años, pelo castaño oscuro ondulado, bigote y barba corta despareja, aro chico. Remera lisa y campera de trabajo lavada.
+- **Hombre B** (más prolijo, otro tipo de cara): 42 a 52 años, pelo corto con canas en las sienes, afeitado o con barba de tres días, más delgado, cara angulosa. Camisa arremangada o suéter fino.
+- **Mujer A** (barrial, canchera): 27 a 35 años, pelo oscuro en rodete con flequillo recto, tatuajes en brazos, aros de aro. Musculosa, pantalón de lino crudo, campera de cuero gastada.
+- **Mujer B** (sobria, otro tipo de cara): 40 a 50 años, pelo largo castaño ondulado o corto canoso, sin tatuajes, cara más redonda o más marcada. Blazer, camisa o tejido liso.
+
+**Reglas comunes**
+- Rasgos de vecino de barrio porteño (5.9), no de modelo: asimetrías, edades reales, cuerpos cotidianos, ni hipermodelizados ni de gimnasio.
+- **Sin vello facial en las mujeres**: la piel despareja, con poros, pecas y arrugas de expresión, pero sin sombreado oscuro en mentón, mandíbula ni labio superior (en el primer intento de Nébula salió como barba recién afeitada y se rechazó).
+- Los tatuajes se reparten: una persona, dos como mucho. No los cuatro.
+- Se cuida que el armazón se vea sobre caras distintas (más angulosa, más redonda, más ancha) y que el mismo armazón le quede bien a cada una.
 
 ### 5.5 Vestuario, props y locaciones
 - **Vestuario** [Observado]: negro, grafito, crudo, blanco, denim y cuero usado: overshirt o campera negra, remera blanca o negra lisa, tank negro, pantalón de lino crudo, blazer crudo, campera de cuero gastada. Joyería de plata fina o aros chicos. Styling sobrio: la ropa no distrae del armazón.
 - **Props** [Observado]: espresso con vaso de agua, café helado con sorbete, cámara 35 mm (Leica), cuaderno, mate con termo de acero, diario, vaso descartable, libros. Uno por foto, siempre a mano de la persona.
 - **Locaciones** [Observado y Documentado en LS-01]: mesa de vereda de café con pizarra, puerta antigua de hierro o madera, pared de hormigón o revoque con grafiti, persiana de chapa, escalón de vereda, galería de arte con columna, librería de usados. Radio de 4 km: Palermo, San Telmo, Chacarita, Villa Crespo, Recoleta.
-- **Cartelería**: los modelos de imagen suelen escribir mal. Usar carteles sin texto legible o con los textos ya publicados («Café de especialidad», «Libros Café Vinilos», «Tostadores de Buenos Aires», «Librería de usados»). No inventar direcciones ni marcas reales.
+- **Cartelería** [dirección de Federico, 2026-12-20: «que no se lea todo perfecto»]: los modelos de imagen escriben mal y un cartel completo y nítido delata la IA. Los carteles se ven **cortados por el encuadre, fuera de foco, de costado, gastados, tapados por algo o con una o dos palabras legibles como mucho**. Nunca un menú ni una pizarra entera en foco. Preferir fachadas sin cartel, persianas, afiches pegados y rotos, grafiti. No inventar direcciones ni marcas reales.
 
 ### 5.6 No repetir dentro de un mismo modelo
-Cada una de las cuatro fotos cambia de fondo, ropa, prop, energía y plano. Entre modelos sí se repite el casting.
+Cada una de las cuatro fotos cambia de **persona**, fondo, ropa, prop, energía y plano (5.4 y 5.10). Tampoco se repite el casting de un modelo a otro.
 
 ### 5.7 Lifestyle de armazones (lente transparente) [Observado en Malba y Bulevar]
 - **Los ojos se ven** a través del lente: la mirada es parte de la foto (sigue siendo fuera de cuadro, nunca a cámara). Controlar el reflejo para que no tape los ojos.
@@ -187,6 +199,15 @@ El primer lifestyle de Nébula generado fue rechazado: hombre con campera de cue
 | Textura | Limpia y nítida al extremo, tipo HDR | Grano leve de película, algo de desenfoque en los bordes, micro-movimiento; sin nitidez exagerada |
 | Producto | Reflejos especulares exagerados, veteado o tinte que no tiene | Idéntico al armazón aprobado; reflejos naturales de luz de tarde |
 
+**Imperfección controlada** [dirección de Federico, 2026-12-20: «más roto, más imperfecto, más espontáneo, más casual»]. La marca es editorial, pero tiene que sentirse cercana: «este armazón te va a quedar tan bien como en tu día a día». La foto se ve como un momento de la vida de un argentino común, no como una producción. Se busca:
+- Encuadre algo descentrado o apenas torcido, con un hombro, una mano o el borde de una mesa cortados por el cuadro.
+- Algo en primer plano que estorba un poco (el hombro de un pasante, una rama, el borde de un cartel, una bolsa).
+- Fondo con desorden real: gente de paso, bicicleta, auto estacionado, ropa tendida, cables, tachos, cajones.
+- Foco no perfecto, exposición no perfecta: una zona quemada por el sol, otra en sombra cerrada.
+- La persona a mitad de un gesto o de una acción (cruzar, esperar, buscar algo en el bolso, acomodar la bolsa), con una expresión que no está lista para la cámara.
+- Ropa de todos los días, no «producida»: arrugas, un botón mal abrochado, una manga arremangada despareja.
+- Nunca un cartel o pizarra entera y legible en foco (5.5), ni una escena donde todo esté ordenado y a juego.
+
 **Test final**: se mira la foto chica, como en la grilla de la tienda. Si parece campaña, retrato de estudio o «modelo», se rehace.
 
 **Bloque de realismo** (se agrega a todos los pedidos lifestyle):
@@ -201,6 +222,25 @@ El primer lifestyle de Nébula generado fue rechazado: hombre con campera de cue
 - **Mezcla de lo antiguo con lo nuevo**: un local moderno detrás de una fachada vieja, una galería en una casa chorizo, un café de especialidad en un zaguán.
 - **Señales de vida real**: cables, caños de gas, stickers y pegatinas, un cartel de alquiler, una bicicleta, un sifón de soda, mate y termo.
 - **Se evitan**: estética de Nueva York, París o Milán, carteles en inglés, neones, azoteas, bares de hotel, cartelería con texto inventado (ver 5.5).
+
+### 5.10 Variedad de entornos y situaciones [Observado + dirección de Federico, 2026-12-20]
+Referencias: `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-casting-12-modelos.jpg` (fotos 01 y 02) y `https://raw.githubusercontent.com/fedeposada-front/altapint.ar/main/docs/contexto/referencias-visuales/lifestyle-entornos-03-04-12-modelos.jpg` (03 y 04): las 48 lifestyle publicadas.
+
+**Lo que ya existe en las publicadas** [Observado]: mesa de vereda de café (lo más repetido); persona sentada en el escalón o en el cordón de una puerta; apoyada de pie contra una pared de revoque con grafiti o carteles pegados; esquina con carteles de calle (Defensa); galería de arte por dentro, de pie con una cámara; zaguán o puerta de madera de un café; frente de librería o disquería de usados; calle de adoquines. **Casi todo es exterior y en San Telmo, Chacarita o Palermo, y casi todo es café, escalón o pared.** El catálogo repite el mismo tipo de escena. Para los sets nuevos se amplía.
+
+**Regla por set de cuatro fotos**
+- Cuatro entornos distintos, nunca dos fotos en el mismo tipo de lugar.
+- **Como máximo un café**; las otras tres son otro lugar.
+- Al menos **una interior** y al menos **una de pie o en movimiento**.
+- Mezclar posturas: una sentada, una de pie, una caminando o cruzando, una apoyada.
+- Variar la distancia a cámara dentro del plano medio corto (5.2) y la altura de la cámara; no cuatro retratos iguales.
+
+**Catálogo de situaciones cotidianas** [las marcadas con * son propuesta nueva, el resto es observado]
+- Exterior, de pie: esquina esperando para cruzar la calle*; en la parada del colectivo*; apoyado en una persiana de chapa o una pared de revoque; en la puerta de un kiosco*; frente a la vidriera de un local de usados.
+- Exterior, sentado: escalón de una puerta antigua; banco de plaza de barrio con mate*; cordón de la vereda; mesa de vereda de un bar de barrio.
+- Exterior, en movimiento: caminando por la vereda con una bolsa de la verdulería o del pan*; cruzando una calle empedrada*; en bicicleta apoyado en la vereda*.
+- Interior: librería de usados o disquería, mirando los estantes*; almacén o verdulería de barrio*; galería de arte; bar de barrio con barra y mesas de madera; zaguán o pasillo de casa chorizo*; feria o mercado de San Telmo*.
+- Siempre con un elemento de vida real en el cuadro (cables, afiches rotos, un auto estacionado, gente de paso). Se evitan los lugares de postal y los decorados.
 
 ## 6. Video (2 por modelo)
 Se generan **a partir de las fotos ya aprobadas** (imagen a video), nunca desde cero, para que el armazón sea el mismo. Herramienta: cualquiera que haga imagen a video (Sora, Veo, Kling, Runway u otra); el documento no depende de una en particular. Se hace una vez aprobadas las cinco fotos de producto y las cuatro lifestyle.
@@ -232,7 +272,7 @@ El documento original pide cierre con logo y «marcos distintos» al final del v
 ## 7. QA antes de entregar (si un punto falla, se rehace)
 Producto: fondo cálido liso, una sola sombra difusa, armazón centrado y apoyado, sin props, solo el producto aporta color, hiperrealista, mismos ángulo, escala y luz que la referencia.
 Detail grid (sección 4, punto por punto): exactamente 4 viñetas circulares 2×2 de ≈46 a 49 % del ancho, casi tangentes, bloque centrado entre el 20 y el 80 % del alto, feather invisible, fondo cálido entre ellas, partes en el orden de 4.3, luz arriba a la izquierda, sin recuadros, líneas, números ni texto.
-Lifestyle: ¿es la misma persona que en las referencias?, ¿mira fuera de cuadro?, ¿luz natural lateral dura?, ¿plano medio corto 9:16?, ¿gesto y no pose?, ¿styling sobrio?, ¿cartelería sin errores?, ¿pasa el test de realismo de 5.8 y la argentinidad de 5.9?, ¿nadie se toca el armazón?
+Lifestyle: ¿las cuatro personas son distintas entre sí y con estilos distintos (5.4)?, ¿cuatro entornos distintos y al menos uno interior y uno de pie (5.10)?, ¿mira fuera de cuadro?, ¿luz natural lateral dura?, ¿plano medio corto 9:16?, ¿gesto y no pose?, ¿styling sobrio?, ¿cartelería sin errores?, ¿pasa el test de realismo de 5.8 y la argentinidad de 5.9?, ¿nadie se toca el armazón?
 **Fidelidad del producto (obligatoria)**: el armazón de cada foto tiene que ser el mismo objeto que en `hero-front.webp`: forma, color, brillo o brillantina, grosor, escala y tamaño de las puntas. Se comparan lado a lado.
 Preguntas finales [Documentado]: ¿se siente argentino, humano y editorial?, ¿parece una marca real?, ¿parece IA genérica?
 Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del panel).
@@ -264,11 +304,11 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 
 **Alerta sobre los textos de `product.md`**: se escribieron para la versión de sol (hablan de «microbrillantina encapsulada», «lentes HD», «UV400» y luz sobre el lente). Hay que reescribirlos para el armazón (8.2, datos) antes de cargarlos. Al cargar Nébula en el panel: categoría **Armazones**.
 
-**Shot list lifestyle** [Propuesta, corregida el 2026-12-20 tras el primer intento rechazado; aprobar antes de generar]. Armazón con lente transparente: ojos visibles, mirada fuera de cuadro, luz lateral de tarde que enciende la brillantina, armazón completo y nítido, nadie se toca el armazón. Siempre con el bloque de realismo de 5.8 y los lugares de 5.9.
-1. **Hombre 01**: mesa de vereda de un bar de San Telmo con pizarra de café, campera de trabajo negra lavada sobre remera oscura, espresso con vaso de agua, hombros hacia la izquierda.
-2. **Mujer 01**: esquina de Palermo Viejo con fachada de revoque y carpintería negra, tank negro y blazer crudo gastado, taza con las dos manos, mirada hacia afuera de cuadro.
-3. **Hombre 02**: pared de hormigón con grafiti en Chacarita o persiana de chapa, buzo negro de punto, cuaderno negro en las manos, mirando hacia un costado.
-4. **Mujer 02**: puerta antigua de hierro o madera de San Telmo, musculosa negra y pantalón crudo, sentada en el escalón con un vaso de café helado.
+**Shot list lifestyle** [Propuesta v3, 2026-12-20: cuatro personas distintas (5.4), cuatro entornos distintos (5.10), imperfección controlada (5.8)]. Armazón con lente transparente: ojos visibles, mirada fuera de cuadro, armazón completo y nítido, nadie se toca el armazón, nada de cartel completo en foco.
+1. **Hombre A** (barrial): de pie en una esquina de San Telmo esperando para cruzar, calle empedrada, un colectivo borroso que pasa, remera lisa y campera de trabajo lavada, una bolsa de pan en la mano; exterior, de pie.
+2. **Mujer A** (barrial, canchera): adentro de una librería de usados, parada mirando los estantes con un libro en la mano, luz de la vidriera por un costado; interior, de pie.
+3. **Hombre B** (prolijo, mayor): sentado en un banco de una plaza de barrio con termo y mate, camisa arremangada, sombras de plátanos sobre la cara y la ropa; exterior, sentado.
+4. **Mujer B** (sobria, mayor): caminando por una vereda de Palermo Viejo con una bolsa de la verdulería, blazer liso, mirando hacia un costado, un poco en movimiento; exterior, en movimiento.
 
 ### 8.3 Cómo generar desde una sola foto (una vista por vez)
 **Entradas.** La herramienta lee el repo público por su cuenta (este documento y las fotos de `public/catalog/`). Federico solo pega el prompt de arranque; después la herramienta le pide una foto del producto y la descripción técnica del proveedor, y recién ahí empieza a generar.
@@ -280,7 +320,7 @@ Entrega: WebP, 9:16, 941×1672 px, hasta 2 MB por archivo (límite de subida del
 
 **Si la herramienta pide una orden por vista**, estas son las instrucciones cortas (misma conversación):
 1. «Generá **Hero front** según la sección 3.» 2. «Generá **Side left** según la sección 3.» 3. «**Three quarter**…» 4. «**Rear three quarter**…» 5. «Generá el **detail grid** siguiendo literalmente la sección 4 (cuatro viñetas circulares 2×2).»
-6. a 9. «Generá **Lifestyle 01** (y luego 02, 03, 04) siguiendo literalmente las secciones 5, 5.7 [si es armazón], 5.8 (con su bloque de realismo) y 5.9, con esta escena: [fila del shot list]. Casting según 5.4. Mirá la hoja `lifestyle-casting-12-modelos.jpg`.»
+6. a 9. «Generá **Lifestyle 01** (y luego 02, 03, 04) siguiendo literalmente las secciones 5, 5.4, 5.7 [si es armazón], 5.8 (con su bloque de realismo), 5.9 y 5.10, con esta persona y esta escena: [fila del shot list]. Mirá las hojas de lifestyle de la sección 2.1.»
 
 Cada vez que una vista se aprueba, pasa a ser el ancla de producto para las siguientes. Si una sale mal, se corrige con una frase en el mismo chat («el lente salió con tono, tiene que ser transparente como en la imagen A»).
 

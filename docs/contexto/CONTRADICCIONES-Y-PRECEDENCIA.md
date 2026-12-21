@@ -34,6 +34,7 @@ Estados: **Resuelto** = lo define la evidencia (lo ya producido o publicado). **
 | 16 | **Lienzo del detail grid** | `06_detail_grid_system`: lienzo cuadrado 1:1. Publicado: 9:16 (941×1672) con los cuatro círculos centrados. | Vigente 9:16 (ver `DIRECCION-VISUAL-FOTOS.md`, sección 4). | Resuelto |
 | 17 | **Cuánto ocupa el producto** | Variante 3: 45 a 60 % de la altura; Visual System: 12 % de margen por lado. Publicado: el armazón ocupa 86 a 96 % del ancho y 15 a 34 % del alto, centrado. | Vigente lo publicado (sección 3 de `DIRECCION-VISUAL-FOTOS.md`). | Resuelto |
 | 18 | **Encuadre lifestyle** | LS-01: plano americano, 70 % locación y 30 % sujeto; variante 3: la persona ocupa 50 a 65 % de la altura. Publicado: plano medio corto, la persona ocupa casi todo el alto, mirada fuera de cuadro. | Vigente lo publicado (sección 5.2 de `DIRECCION-VISUAL-FOTOS.md`). | Resuelto |
+| 19 | **Casting de las lifestyle** | Publicado: las mismas dos personas (un hombre y una mujer) en los 12 modelos. Decisión de Federico (2026-12-20): cuatro personas distintas por modelo, dos hombres y dos mujeres de estilos distintos, porque la marca es sin género («a todos les queda bien»); entornos variados y menos cartelería legible. | Vigente para todo set nuevo la dirección de Federico (secciones 5.4, 5.5 y 5.10 de `DIRECCION-VISUAL-FOTOS.md`). Los 12 modelos publicados no se tocan hasta que él decida rehacerlos. | Resuelto |
 
 ## Calidad de las fuentes (qué creerle a cada una)
 
